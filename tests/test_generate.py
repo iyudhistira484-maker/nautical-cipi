@@ -436,8 +436,8 @@ class RankPackTests(unittest.TestCase):
             self.assertFalse(rp["delivery"]["kick-if-declined"])
             self.assertFalse(rp["delivery"]["strict-player-uuid-validation"])
             self.assertEqual(ce_cfg["bedrock"]["font"]["exclude"], ["^minecraft:default$"])
-            self.assertEqual(ce_cfg["image"]["offset-characters"][-256], "\uf814")
-            self.assertEqual(ce_cfg["image"]["offset-characters"][256], "\uf844")
+            self.assertEqual(ce_cfg["image"]["offset-characters"][-256], chr(92) + 'uf814')  # CE menyimpan escape mentah & decode via CharacterUtils.convertIfUnicode
+            self.assertEqual(ce_cfg["image"]["offset-characters"][256], chr(92) + 'uf844')
             self.assertIn(f"{base}/configuration/images.yml", names)
             self.assertIn("Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack", names)
 
