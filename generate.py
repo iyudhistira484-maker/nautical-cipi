@@ -42,6 +42,7 @@ from tools.font_5x5 import FONT_5X5, char_width_5x5
 from tools.font_5x7 import FONT_5X7, char_width
 from tools.logo_hd import export_logo_4k, render_logo_glyph
 from tools.nautical_ui import NAUTICAL, build_ping_sprites, hex_rgb, multi_stop_rgb
+from tools.voxel_logo import export_voxel_4k, render_voxel_stacked, render_voxel_wordmark
 
 ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / "build"
@@ -159,6 +160,17 @@ def render_extras(cfg: dict, upscale: int) -> tuple[dict[str, Image.Image], dict
             # v3.6 downscaled to 96x48 then re-upscaled with LANCZOS -> detail destroyed ("burem").
             lg = render_logo_glyph(src, w, h, upscale=1, pad_logical=pad)
             up = render_logo_glyph(src, w, h, upscale=logo_up, pad_logical=pad)
+        elif extra["kind"] in ("voxel_stacked", "voxel_wordmark"):
+            logo_up = int(extra.get("upscale", upscale))
+            if extra["kind"] == "voxel_stacked":
+                lg = render_voxel_stacked(scale=1)
+            else:
+                lg = render_voxel_wordmark(scale=1, pad_x=0)
+            if lg.size != (w, h):
+                raise ValueError(
+                    f"Extra {extra['id']}: ranks.json {w}x{h} != hasil voxel {lg.width}x{lg.height}"
+                )
+            up = lg.resize((w * logo_up, h * logo_up), Image.NEAREST)
         elif extra["kind"] == "icon":
             rows = ICONS[extra["icon"]]
             iw, ih = len(rows[0]), len(rows)
@@ -570,37 +582,36 @@ def write_plugin_configs(cfg: dict) -> None:
 
 
 def build_welcome_motd(cfg: dict) -> str:
-    """EssentialsX motd.txt content: 48px logo + 5 non-empty spacers + rank badge + welcome info.
+    """EssentialsX motd.txt content: 3D voxel CIPI/SMP emblem + 3 '&r' spacers + rank badge + info.
 
     Spacers use '&r' (NOT truly empty lines) because EssentialsX strips empty motd lines.
-    Logo bottom = (7 - ascent 8) + 48 = 47px; line 6 starts at y = 54px -> zero overlap.
+    v3.8 stacked voxel logo is 27px tall (ascent 8 -> bottom 26px < 36px at line 4): 10px clearance.
+    Slash commands stay plain ASCII so players can type them directly.
     """
     logo = _extra_char(cfg, "cipi_logo")
     paw = _extra_char(cfg, "cipi_paw")
-    pad = " " * 14  # ~42px left nudge so 96px logo sits nicely centered on Java & mobile chat
+    pad = " " * 14  # ~42px left nudge so voxel emblem sits nicely centered on Java & mobile chat
     lines = [
         f"&r{pad}{logo}&r",
-        "&r",
-        "&r",
         "&r",
         "&r",
         "&r",
         f"{pad}&b&lSelamat datang di &f&lCIPI SMP&r&b&l!&r",
         f"{pad}&7Halo, &r{{DISPLAYNAME}}&r",
         f"{pad}&7Online: &f{{ONLINE}}&7/&f{{MAXPLAYERS}} &8• &bᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ&r",
-        f"{pad}&dѕᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ &8• &9/ᴅɪѕᴄᴏʀᴅ&r",
+        f"{pad}&dѕᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ &8• &9/discord&r",
         f"{pad}&r{paw}&r &8Ketik &f/menu &8untuk mulai!&r",
     ]
     header = (
         "# ========================================================================\n"
-        "# EssentialsX Welcome MOTD berlogo CIPI SMP (Java + Bedrock/Geyser)\n"
+        "# EssentialsX Welcome MOTD berlogo CIPI SMP v3.8 (Java + Bedrock/Geyser)\n"
         "# CARA PASANG:\n"
         "#   1. Backup plugins/Essentials/motd.txt lama.\n"
         "#   2. Salin SELURUH baris TANPA tanda '#' di bawah ini ke plugins/Essentials/motd.txt.\n"
-        "#      (Hapus semua baris ber-# ini, sisakan 11 baris murni: 1 logo + 5 '&r' + 5 teks.)\n"
+        "#      (Hapus semua baris ber-# ini, sisakan 9 baris murni: 1 logo + 3 '&r' + 5 teks.)\n"
         "#   3. Jalankan /ess reload.\n"
         "# CATATAN:\n"
-        "# - 5 baris '&r' WAJIB ADA sebagai ruang kosong untuk logo 48px agar teks tidak menimpa logo.\n"
+        "# - 3 baris '&r' WAJIB ADA sebagai ruang kosong untuk logo voxel 27px agar teks tidak menimpa logo.\n"
         "# - Jangan taruh blok logo ini di 'custom-join-message' Essentials/config.yml karena itu\n"
         "#   di-broadcast ke SEMUA pemain setiap ada yang join (spam chat). motd.txt hanya dilihat\n"
         "#   oleh pemain yang baru masuk.\n"
@@ -628,50 +639,40 @@ SKIN_DISCORD = "texture:3fdfd1d694c2b4368fec021b954f2e899c6c5d308e402a6a197bf405
 
 
 def build_logo_scoreboard_lines(cfg: dict) -> list[str]:
-    """14-line Nautical right scoreboard with centered 96x48 HD CIPI SMP logo (max width ~110px).
+    """v3.8 CLEAN 8-line scoreboard: 1-row 3D voxel CIPI SMP wordmark + pixel icons, full small-caps.
 
-    Line 0 draws the logo (ascent 8 -> hangs 40px DOWN across the next ~4.5 rows).
-    Lines 1..5 are unique invisible 1-space spacers ('&0 '..'&4 ') so line 6 sits at y=54px (>47px).
-    Top & bottom separators mirror each other (pink->sky vs sky->pink) like Nautical badge rims,
-    and are distinct animation names so all 14 entries stay unique even on pre-1.20.3 fallbacks.
+    - ZERO lined elements (no ───, ┃, │, ▰▱, underline) & ZERO blank spacer rows.
+    - cipi_wordmark is 47x9 (ascent 8) -> occupies exactly ONE 9px row, never covers the title
+      and never needs the 5 empty rows that made v3.7's sidebar tall/intrusive on Bedrock & Java.
+    - Every row starts with a distinct PUA glyph (U+E717..U+E71E) -> guaranteed unique on all clients.
+    - Time '%time%' ('HH:mm') & '%date%' ('dd/MM/yy') are pure digits so everything reads small & neat.
     """
-    logo = _extra_char(cfg, "cipi_logo")
+    ch = lambda eid: _extra_char(cfg, eid)  # noqa: E731
     return [
-        f"'&r   {logo}&r'",
-        "'&0 '",
-        "'&1 '",
-        "'&2 '",
-        "'&3 '",
-        "'&4 '",
-        "'%animation:Separator%'",
-        "' %animation:Clock% &f%time% &8• &7%date%'",
-        "' %animation:Bullet% &7ʀᴀɴᴋ  &r%luckperms_prefix%'",
-        "' %animation:Bullet% &7ʙᴀʟᴀɴᴄᴇ  &#86EFAC$&f%vault_eco_balance_commas%'",
-        "' %animation:Bullet% &7ѕʜᴀʀᴅѕ  &#FDE047✦ &f%donutshard_balance%'",
-        "' %animation:Bullet% &7ᴏɴʟɪɴᴇ  &f%online%&7/&f%server_max_players%'",
-        "'%animation:Separator_Bottom%'",
-        f"'⇾ {NAUTICAL_IP_GRADIENT}'",
+        f"'&r        {ch('cipi_wordmark')}&r'",
+        f"'&r{ch('ui_clock')}&r &f%time% &8• &7%date%'",
+        f"'&r{ch('ui_star')}&r &7ʀᴀɴᴋ &r%luckperms_prefix%'",
+        f"'&r{ch('ui_coin')}&r &7ʙᴀʟᴀɴᴄᴇ &8» &#86EFAC$&f%vault_eco_balance_commas%'",
+        f"'&r{ch('ui_shard')}&r &7ѕʜᴀʀᴅѕ &8» &#FDE047%donutshard_balance%'",
+        f"'&r{ch('ui_players')}&r &7ᴏɴʟɪɴᴇ &8» &f%online%&7/&f%server_max_players%'",
+        f"'&r{ch('ui_signal')}&r &7ᴘɪɴɢ &8» &#7DD3FC%ping%&7ᴍѕ'",
+        f"'&r{ch('ui_globe')}&r {NAUTICAL_IP_GRADIENT}'",
     ]
 
 
 def build_full_scoreboard_lines(cfg: dict) -> list[str]:
-    """15-line detailed Nautical stats scoreboard (no big logo) with breathing gaps & short clock."""
+    """v3.8 CLEAN 9-line detailed stats scoreboard (tanpa logo): pixel icons + full small-caps, no lines."""
+    ch = lambda eid: _extra_char(cfg, eid)  # noqa: E731
     return [
-        "'%animation:Separator%'",
-        "' %animation:Clock% &f%time% &8• &7%date%'",
-        "'&0 '",
-        "'   %animation:SB_Heading_Profile%'",
-        "' %animation:Bullet% &7ʀᴀɴᴋ    &r%luckperms_prefix%'",
-        "' %animation:Bullet% &7ʙᴀʟᴀɴᴄᴇ   &#86EFAC$&f%vault_eco_balance_commas%'",
-        "' %animation:Bullet% &7ѕʜᴀʀᴅѕ    &#FDE047✦ &f%donutshard_balance%'",
-        "'&1 '",
-        "'   %animation:SB_Heading_Stats%'",
-        "' %animation:Bullet% &7ᴋɪʟʟѕ     &#FDA4AF%statistic_player_kills%'",
-        "' %animation:Bullet% &7ᴄʟᴀɪᴍꜱ    &#7DD3FC%griefprevention_remainingclaims_formatted%'",
-        "'&2 '",
-        "'   %animation:SB_Heading_Server%'",
-        "' %animation:Bullet% &7ᴏɴʟɪɴᴇ   &f%online%&7/&f%server_max_players% &8• &#7DD3FC%ping%&7ms'",
-        f"'⇾ {NAUTICAL_IP_GRADIENT}'",
+        f"'&r{ch('ui_clock')}&r &f%time% &8• &7%date%'",
+        f"'&r{ch('ui_star')}&r &7ʀᴀɴᴋ &r%luckperms_prefix%'",
+        f"'&r{ch('ui_coin')}&r &7ʙᴀʟᴀɴᴄᴇ &8» &#86EFAC$&f%vault_eco_balance_commas%'",
+        f"'&r{ch('ui_shard')}&r &7ѕʜᴀʀᴅѕ &8» &#FDE047%donutshard_balance%'",
+        f"'&r{ch('ui_sword')}&r &7ᴋɪʟʟѕ &8» &#FDA4AF%statistic_player_kills% &8• &7ᴅᴇᴀᴛʜѕ &f%statistic_deaths%'",
+        f"'&r{ch('ui_shield')}&r &7ᴄʟᴀɪᴍ &8» &#7DD3FC%griefprevention_remainingclaims_formatted%'",
+        f"'&r{ch('ui_players')}&r &7ᴏɴʟɪɴᴇ &8» &f%online%&7/&f%server_max_players%'",
+        f"'&r{ch('ui_signal')}&r &7ᴘɪɴɢ &8» &#7DD3FC%ping%&7ᴍѕ'",
+        f"'&r{ch('ui_globe')}&r {NAUTICAL_IP_GRADIENT}'",
     ]
 
 
@@ -693,7 +694,7 @@ def build_nautical_layout_fixed_slots(cfg: dict) -> list[str]:
         (21, "<gradient:#F472B6:#C084FC><b>✦ ᴘʀᴏꜰɪʟ ᴋᴀᴍᴜ</b></gradient>", SKIN_PROFILE),
         (22, "&f%player%", None),
         (23, "&7ʀᴀɴᴋ &8» &r%luckperms_prefix%", None),
-        (24, "&7ᴘɪɴɢ &8» &#7DD3FC%ping%&7ms &8• &7ᴅᴜɴɪᴀ &f%world%", None),
+        (24, "&7ᴘɪɴɢ &8» &#7DD3FC%ping%&7ᴍѕ &8• &7ᴅᴜɴɪᴀ &f%world%", None),
         (26, "<gradient:#C084FC:#7DD3FC><b>✦ ᴅᴏᴍᴘᴇᴛ & ꜱᴛᴀᴛ</b></gradient>", None),
         (27, "&7ʙᴀʟᴀɴᴄᴇ &8» &#86EFAC$&f%vault_eco_balance_commas%", None),
         (28, "&7ѕʜᴀʀᴅѕ &8» &#FDE047✦ &f%donutshard_balance%", None),
@@ -734,13 +735,15 @@ def patch_live_tab_config(
 ) -> str:
     """Surgically patch the live TAB config.yml (config-version 7 from main archive).
 
-    v3.7 Nautical UI kit (rank badges + TAB layout + scoreboard + animations + ping sprites):
-    - layout ON by default as a clean 3-column x 20-row Nautical design (slot-count: 60,
-      players 3-20 in col 1, viewer profile w/ rank badge in col 2, server/store/discord in col 3)
-    - empty-slot-ping-value: 1000 + transparent gui/sprites/icon/ping_1.png -> NO green dummy bars
-    - logo header pushed 5 lines DOWN so it never overlaps top bossbars
-    - time-format shortened ('hh:mm a') so scoreboard never overflows to the left
-    - right scoreboard uses HD logo + mirrored Nautical separators (pink/lilac/sky + gold accents)
+    v3.8 Clean Nautical UI kit (rebuilt scoreboard + 3D voxel CIPI SMP logo):
+    - right scoreboard: 8 clean rows (1-row 47x9 voxel wordmark + 7 pixel-icon rows), full small-caps,
+      ZERO horizontal/vertical lines, ZERO empty spacer rows -> half the height of v3.7, unobtrusive
+      on both Java & Bedrock/Geyser
+    - time-format 'HH:mm' & date-format 'dd/MM/yy' (pure digits, matches small-caps aesthetic)
+    - TAB header: 40x27 stacked 3D voxel emblem (5 rows below bossbar + 3 rows hang clearance),
+      NO Separator_Long rules in header or footer
+    - layout ON by default (60-slot 3-col Nautical, players 3-20, cached live skins,
+      empty-slot-ping-value 1000 + transparent ping_1.png -> no green dummy bars)
     - playerlist-objective kept off (incompatible with Layout fake entries -> anti-warning)
     """
     base = ROOT / "templates" / "live" / "TAB-config.base.yml"
@@ -750,24 +753,25 @@ def patch_live_tab_config(
     paw = _extra_char(cfg, "cipi_paw")
     logo = _extra_char(cfg, "cipi_logo")
     sb_lines = build_logo_scoreboard_lines(cfg) if with_logo else build_full_scoreboard_lines(cfg)
+    sb_title = "'%animation:SB_Kicker%'" if with_logo else f"'&r{paw}&r %animation:SB_Title%'"
     fixed_slot_lines = build_nautical_layout_fixed_slots(cfg)
 
     out: list[str] = [
-        "# [CIPI RANKS v3.7] Nautical UI Kit — TAB Layout + Scoreboard senada badge rank & logo HD.",
+        "# [CIPI RANKS v3.8] Clean Nautical UI Kit — Scoreboard ramping TANPA GARIS + Logo Voxel 3D.",
         "# [CIPI RANKS] Disesuaikan dari TAB/config.yml asli (main archive, config-version 7).",
-        "# [CIPI RANKS] Palet: Pink #F472B6 -> Lilac #C084FC -> Sky #7DD3FC + Gold #FDE047.",
-        "# [CIPI RANKS] WAJIB pasang juga TAB/animations.yml v3.7 & resource pack v3.7 (logo HD + ping Nautical).",
+        "# [CIPI RANKS] Palet: Pink #F472B6 -> Lilac #C084FC -> Sky #7DD3FC + Gold #FDE047; full small-caps.",
+        "# [CIPI RANKS] WAJIB pasang juga TAB/animations.yml v3.8 & resource pack v3.8 (logo voxel + ikon UI + ping).",
         "# [CIPI RANKS] Urutan grup & primary-group-finding-list diselaraskan dgn 21 rank CipiSMP,",
-        "# [CIPI RANKS] playerlist-objective off (tidak kompatibel dgn Layout), time-format 'hh:mm a',",
+        "# [CIPI RANKS] playerlist-objective off (tidak kompatibel dgn Layout), time 'HH:mm', date 'dd/MM/yy',",
         "# [CIPI RANKS] layout: " + (
             "AKTIF — Nautical 3 kolom x 20 baris (slot-count 60, pemain di kolom 1 slot 3-20, ping dummy transparan @1000)."
             if with_layout
             else "NONAKTIF — mode ringkas (hanya pemain asli, tanpa kolom info)."
         ),
         "# [CIPI RANKS] " + (
-            "Logo CIPI SMP HD di header TAB (turun 5 baris di bawah bossbar) & di scoreboard kanan (14 baris)."
+            "Scoreboard 8 baris bersih (wordmark voxel 1 baris + 7 ikon piksel, tanpa garis & tanpa baris kosong)."
             if with_logo
-            else "Tanpa logo besar: header teks Nautical + scoreboard statistik lengkap 15 baris."
+            else "Scoreboard statistik lengkap 9 baris bersih (tanpa logo, ikon piksel, tanpa garis)."
         ),
     ]
     if with_health:
@@ -851,12 +855,16 @@ def patch_live_tab_config(
                 continue
 
         if re.match(r"^  time-format:\s*.*$", line):
-            out.append("  time-format: 'hh:mm a'")
+            out.append("  time-format: 'HH:mm'")
+            continue
+
+        if re.match(r"^  date-format:\s*.*$", line):
+            out.append("  date-format: 'dd/MM/yy'")
             continue
 
         if re.match(r"^    scoreboard-1\.20\.3\+:\s*$", line):
             out.append(line)
-            out.append(f"      title: '&r{paw}&r %animation:SB_Title%'")
+            out.append(f"      title: {sb_title}")
             out.append("      lines:")
             out.extend(f"      - {entry}" for entry in sb_lines)
             skipping_sb = True
@@ -881,15 +889,10 @@ def patch_live_tab_config(
                     out.extend(
                         ["      - ''"] * 5  # jarak aman di bawah 2-3 bossbar
                         + [f"      - '&r{logo}&r'"]
-                        + ["      - ''"] * 5  # ruang tumpahan 40px ke bawah dari logo 48px
+                        + ["      - ''"] * 3  # emblem voxel 27px (ascent 8) -> bottom 26px < 27px (3 baris)
                     )
                 else:
                     out.extend(["      - ''"] * 2)  # tetap beri ruang di bawah bossbar
-                out.extend(
-                    [
-                        "      - '%animation:Separator_Long%'",
-                    ]
-                )
                 if not with_logo:
                     out.append("      - '                    %animation:Brand_Title%&r                    '")
                 out.extend(
@@ -900,6 +903,8 @@ def patch_live_tab_config(
                 )
                 skipping_header = True
                 continue
+            if in_default_design and "Separator" in line:
+                continue  # buang sisa garis Separator_Long di footer default
 
         out.append(line)
 
@@ -1007,15 +1012,19 @@ def build_server_pack(cfg: dict, ia_root: Path, mcpack_path: Path) -> Path:
     for stale in (
         "TAB-config-v3.6-SIAP-PAKAI.yml",
         "TAB-config-with-health-v3.6.yml",
+        "TAB-config-v3.7-SIAP-PAKAI.yml",
+        "TAB-config-compact-v3.7.yml",
+        "TAB-config-with-health-v3.7.yml",
+        "TAB-animations-v3.7-SIAP-PAKAI.yml",
         "TAB-config-with-layout-v3.5.1.yml",
         "TAB-config-SIAP-PAKAI-v3.5.1.yml",
     ):
         stale_path = DIST / stale
         if stale_path.exists():
             stale_path.unlink()
-    shutil.copyfile(tab_out / "config.yml", DIST / "TAB-config-v3.7-SIAP-PAKAI.yml")
-    shutil.copyfile(tab_out / "config-compact.yml", DIST / "TAB-config-compact-v3.7.yml")
-    shutil.copyfile(tab_out / "config-with-health.yml", DIST / "TAB-config-with-health-v3.7.yml")
+    shutil.copyfile(tab_out / "config.yml", DIST / "TAB-config-v3.8-SIAP-PAKAI.yml")
+    shutil.copyfile(tab_out / "config-compact.yml", DIST / "TAB-config-compact-v3.8.yml")
+    shutil.copyfile(tab_out / "config-with-health.yml", DIST / "TAB-config-with-health-v3.8.yml")
     ess_out = sp / "Essentials"
     ess_out.mkdir(parents=True, exist_ok=True)
     # Intentionally NOT named motd.txt so extracting the ZIP never overwrites the live motd.txt.
@@ -1024,13 +1033,13 @@ def build_server_pack(cfg: dict, ia_root: Path, mcpack_path: Path) -> Path:
     anim_src = ROOT / "templates" / "live" / "TAB-animations.base.yml"
     if anim_src.is_file():
         shutil.copyfile(anim_src, tab_out / "animations.yml")
-        shutil.copyfile(anim_src, DIST / "TAB-animations-v3.7-SIAP-PAKAI.yml")
+        shutil.copyfile(anim_src, DIST / "TAB-animations-v3.8-SIAP-PAKAI.yml")
 
     paw = _extra_char(cfg, "cipi_paw")
     alt_sb = "\n".join(
         [
-            "# OPSIONAL: Scoreboard statistik lengkap TANPA logo besar (15 baris, tema Nautical v3.7).",
-            "# Default config.yml sudah memakai scoreboard BERLOGO HD (14 baris).",
+            "# OPSIONAL: Scoreboard statistik lengkap TANPA logo (9 baris bersih, tema Nautical v3.8).",
+            "# Default config.yml sudah memakai scoreboard ber-wordmark voxel 1 baris (8 baris total).",
             "# Ganti blok 'scoreboard-1.20.3+:' di TAB/config.yml dengan blok ini jika ingin statistik lengkap.",
             "scoreboard-1.20.3+:",
             f"  title: '&r{paw}&r %animation:SB_Title%'",
@@ -1044,22 +1053,22 @@ def build_server_pack(cfg: dict, ia_root: Path, mcpack_path: Path) -> Path:
     build_live_luckperms(cfg, sp / "LuckPerms")
 
     readme = """================================================================
- CipiSMP Server Pack — Drop-in ke folder plugins/ (v3.7 Nautical UI Kit)
- Logo CIPI SMP HD 8x (768x384, tajam di 4K) + TAB Layout 3 kolom & Scoreboard
- senada badge rank (Pink #F472B6 -> Lilac #C084FC -> Sky #7DD3FC + Gold #FDE047).
+ CipiSMP Server Pack — Drop-in ke folder plugins/ (v3.8 Clean Nautical UI Kit)
+ Logo CIPI SMP Voxel 3D (senada referensi CLEAN SCOREBOARD, warna Nautical)
+ + Scoreboard 8 baris TANPA GARIS + ikon piksel mini + full small-caps.
 ================================================================
 
 ISI PAKET (relatif terhadap folder plugins/)
 --------------------------------------------
-ItemsAdder/contents/cipi_ranks/...          -> 21 badge rank + logo HD 8x + paw + ping Nautical
+ItemsAdder/contents/cipi_ranks/...          -> 21 badge rank + logo voxel 3D + 11 glyph UI + ping Nautical
 Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack
-TAB/config.yml                              -> DEFAULT: Layout Nautical 3 kolom + logo HD + scoreboard Nautical
-TAB/config-compact.yml                      -> OPSI: tanpa layout (hanya pemain asli) + logo HD + scoreboard Nautical
-TAB/config-no-logo.yml                      -> OPSI: tanpa layout & tanpa logo besar (scoreboard statistik 15 baris)
+TAB/config.yml                              -> DEFAULT: Layout Nautical 3 kolom + emblem voxel + scoreboard 8 baris
+TAB/config-compact.yml                      -> OPSI: tanpa layout (hanya pemain asli) + scoreboard 8 baris
+TAB/config-no-logo.yml                      -> OPSI: tanpa logo & tanpa layout (scoreboard statistik 9 baris)
 TAB/config-with-health.yml                  -> OPSI: default + darah '20 ❤' di bawah nametag
 TAB/groups.yml                              -> 21 grup LP -> badge di TAB & nametag atas kepala
-TAB/animations.yml                          -> WAJIB TIMPA: shimmer Nautical pink/lilac/sky + Separator_Bottom
-TAB/scoreboard-full-no-logo.yml             -> OPSI: blok scoreboard statistik lengkap tanpa logo (15 baris)
+TAB/animations.yml                          -> WAJIB TIMPA: SB_Kicker + UI tanpa garis/bar (bossbar live utuh)
+TAB/scoreboard-full-no-logo.yml             -> OPSI: blok scoreboard statistik lengkap tanpa logo (9 baris)
 Essentials/motd-cipi-logo.txt               -> OPSIONAL: welcome chat berlogo saat join (Java+HP)
 LuckPerms/live-update-commands.txt          -> PERINTAH AMAN untuk server live (pakai ini!)
 LuckPerms/cipismp-badges-export.json(.gz)   -> Hasil patch export 22 Nov (hanya untuk fresh install)
@@ -1069,10 +1078,10 @@ CARA PASANG (BACKUP plugins/TAB & plugins/LuckPerms DULU!)
 1. Upload & ekstrak ZIP ini di dalam folder plugins/.
    - Paket TIDAK berisi .mv.db, users.yml, playerdata.yml, skincache.yml, maupun
      Essentials/motd.txt asli -> data live tidak tertimpa.
-   - WAJIB timpa TAB/config.yml DAN TAB/animations.yml bersamaan (config v3.7 memakai
-     animasi baru 'Separator_Bottom' & palet Nautical di animations.yml v3.7).
+   - WAJIB timpa TAB/config.yml DAN TAB/animations.yml bersamaan (config v3.8 memakai
+     animasi 'SB_Kicker' & glyph U+E717..U+E720 dari resource pack v3.8).
    - PILIHAN TAB/config.yml:
-     * Default (Layout Nautical 3 kolom + logo HD): biarkan config.yml apa adanya.
+     * Default (Layout Nautical 3 kolom + scoreboard 8 baris): biarkan config.yml apa adanya.
      * Ringkas tanpa kolom info: rename config-compact.yml -> config.yml.
      * Tambah '20 ❤' di bawah nama: rename config-with-health.yml -> config.yml.
 
@@ -1158,13 +1167,13 @@ def build_vanilla_server_pack(cfg: dict, vanilla_zip_path: Path, mcpack_path: Pa
 
 ISI PAKET (relatif terhadap folder plugins/, KECUALI _UPLOAD-KE-HOSTING)
 -----------------------------------------------------------------------
-TAB/config.yml                              -> DEFAULT v3.7: Layout Nautical 3 kolom + logo HD + scoreboard Nautical
-TAB/config-compact.yml                      -> OPSI: tanpa layout (hanya pemain asli) + logo HD
-TAB/config-no-logo.yml                      -> OPSI: header teks Nautical + scoreboard 15 baris (tanpa logo)
+TAB/config.yml                              -> DEFAULT v3.8: Layout Nautical 3 kolom + scoreboard 8 baris bersih
+TAB/config-compact.yml                      -> OPSI: tanpa layout (hanya pemain asli) + scoreboard 8 baris bersih
+TAB/config-no-logo.yml                      -> OPSI: header teks Nautical + scoreboard 9 baris (tanpa logo)
 TAB/config-with-health.yml                  -> OPSI: default + '20 ❤' di bawah nametag
 TAB/groups.yml                              -> 21 grup LP -> badge di TAB & nametag
-TAB/animations.yml                          -> WAJIB TIMPA: shimmer Nautical v3.7 + Separator_Bottom
-TAB/scoreboard-full-no-logo.yml             -> OPSI: scoreboard statistik lengkap tanpa logo (default sudah berlogo HD 14 baris)
+TAB/animations.yml                          -> WAJIB TIMPA: UI v3.8 tanpa garis + SB_Kicker (bossbar utuh)
+TAB/scoreboard-full-no-logo.yml             -> OPSI: scoreboard statistik lengkap 9 baris (default sudah 8 baris berlogo)
 Essentials/motd-cipi-logo.txt               -> OPSI: welcome logo di chat saat join (Java + HP)
 LuckPerms/live-update-commands.txt          -> 49 perintah aman untuk server live (tanpa '/')
 Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack
@@ -1244,7 +1253,7 @@ CATATAN VIA-VERSION / KLIEN LAMA
 
 
 def build_craftengine_server_pack(cfg: dict, mcpack_path: Path) -> Path:
-    """Assemble native CraftEngine pack (fixed U+E700..E716) + TAB/LP/Geyser configs.
+    """Assemble native CraftEngine pack (fixed U+E700..E720) + TAB/LP/Geyser configs.
 
     CRITICAL: AbstractPackManager.generateFonts() appends bitmap providers to any existing
     assets/<ns>/font/<font>.json, or creates one with ONLY those bitmaps. Because we bind
@@ -1280,9 +1289,10 @@ def build_craftengine_server_pack(cfg: dict, mcpack_path: Path) -> Path:
         encoding="utf-8",
     )
 
+    last_cp = f"U+{(int(cfg['unicode_page'], 16) << 8) + len(cfg['ranks']) + len(cfg.get('extras', [])) - 1:04X}"
     lines = [
         "# CipiSMP Nautical Ranks — native CraftEngine images",
-        "# Kode Unicode DIPATENKAN U+E700..U+E716 agar 100% cocok dengan TAB, LuckPerms,",
+        f"# Kode Unicode DIPATENKAN U+{cfg['unicode_page']}00..{last_cp} agar 100% cocok dengan TAB, LuckPerms,",
         "# Essentials motd-cipi-logo.txt, dan Geyser CipiSMP-Ranks-Bedrock.mcpack.",
         "# Bisa juga dipanggil di GUI/item CraftEngine: <image:cipi_ranks:owner>, <image:cipi_ranks:cipi_logo>",
         "images:",
@@ -1361,7 +1371,7 @@ LANGKAH 2 — EKSTRAK PAKET INI & ATUR 5 BARIS CONFIG
 ---------------------------------------------------
 1. Upload ZIP ini ke dalam 'plugins/' -> Unarchive (Yes/Overwrite).
    Isi penting:
-     CraftEngine/resources/cipi_ranks/configuration/images.yml  (23 gambar, kode E700..E716)
+     CraftEngine/resources/cipi_ranks/configuration/images.yml  (33 gambar: 21 rank + emblem + paw + wordmark + 9 ikon UI)
      CraftEngine/resources/cipi_ranks/resourcepack/...          (PNG + default.json pelindung font)
      Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack           (untuk pemain HP)
      TAB/..., LuckPerms/live-update-commands.txt, Essentials/motd-cipi-logo.txt
@@ -1385,7 +1395,7 @@ LANGKAH 3 — START, LUCKPERMS & RELOAD
    Cek konsol: pastikan tidak ada error saat 'upload' / 'resource pack'.
 2. Salin HANYA 49 baris berawalan 'lp ' dari LuckPerms/live-update-commands.txt
    ke KONSOL TANPA '/' (terakhir 'lp sync'). Jangan pakai '/lp import' di live.
-3. PENTING (v3.7): timpa TAB/config.yml DAN TAB/animations.yml bersamaan.
+3. PENTING (v3.8): timpa TAB/config.yml DAN TAB/animations.yml bersamaan.
    - Default config.yml = Layout Nautical 3 kolom (60 slot: pemain kolom 1, profil+badge kamu
      kolom 2, info/store/discord kolom 3) + logo HD + scoreboard Nautical.
    - Ingin tanpa kolom info? Pakai TAB/config-compact.yml sebagai config.yml.
@@ -1737,6 +1747,10 @@ def draw_ui_icon(img: Image.Image, kind: str, x: int, y: int, color: tuple[int, 
     if kind == "dot":
         draw.point((x + 1, y + 2), fill=color)
         return 3
+    if kind == "check":
+        for dx, dy in ((0, 2), (1, 3), (2, 4), (3, 2), (4, 1), (5, 0)):
+            draw.point((x + dx, y + dy), fill=color)
+        return 6
     if kind == "clock":
         for dx, dy in ((1, 0), (2, 0), (3, 0), (0, 1), (4, 1), (0, 2), (4, 2), (0, 3), (4, 3), (1, 4), (2, 4), (3, 4)):
             draw.point((x + dx, y + dy), fill=color)
@@ -1753,10 +1767,10 @@ def render_live_ui_preview(
     extras_logical: dict[str, Image.Image],
     extras_rendered: dict[str, Image.Image] | None = None,
 ) -> Path:
-    """Mockup of v3.7 Nautical UI kit: 3-col TAB layout (60 slots) + 14-line scoreboard + rank palette.
+    """Mockup of v3.8 Clean Nautical UI kit: 3-col TAB + 8-row line-free scoreboard + 3D voxel logos.
 
-    Drawn at 1x logical GUI coordinates then zoomed 3x NEAREST; the HD logo is pasted AFTER zoom
-    from its real 8x (768x384) texture so the preview reflects actual in-game HD sharpness.
+    Drawn at 1x logical GUI coordinates using the exact extras_logical pixel art, then zoomed 3x
+    NEAREST — 1:1 with how Minecraft renders integer-scaled bitmap glyphs at GUI Scale 3.
     """
     by_group = {r["group"]: r for r in cfg["ranks"]}
     by_id = {r["id"]: r for r in cfg["ranks"]}
@@ -1770,10 +1784,9 @@ def render_live_ui_preview(
     gray = (176, 182, 198, 255)
     white = (245, 245, 252, 255)
     ping_sprites = {k: v.resize((10, 8), Image.Resampling.BILINEAR) for k, v in build_ping_sprites().items()}
-    logo_spots: list[tuple[int, int]] = []  # final 1x composite coords where HD logo goes
 
     # ================= LEFT: NAUTICAL 3-COLUMN TAB LAYOUT (slot-count 60) =================
-    tab_w, tab_h = 570, 394
+    tab_w, tab_h = 570, 388
     tab = Image.new("RGBA", (tab_w, tab_h), (13, 14, 20, 255))
     tdraw = ImageDraw.Draw(tab)
     # Bossbar zone at top of screen (logo must clear this)
@@ -1784,21 +1797,20 @@ def render_live_ui_preview(
     box_top = 24
     tdraw.rectangle((0, box_top, tab_w - 1, tab_h - 1), fill=(20, 19, 30, 255), outline=(52, 42, 74, 255))
     hdr_y = box_top + 4  # header line 0
-    logo_x = (tab_w - 96) // 2
-    logo_y = hdr_y + 5 * 9 + 7 - 8  # line 5 baseline (ascent 8) -> 72
-    logo_spots.append((logo_x, logo_y))
+    stacked_logo = extras_logical["cipi_logo"]  # 40x27 voxel emblem
+    logo_x = (tab_w - stacked_logo.width) // 2
+    logo_y = hdr_y + 5 * 9 + 7 - 8  # line 5 baseline (ascent 8)
+    tab.alpha_composite(stacked_logo, (logo_x, logo_y))
 
-    sep1_y = hdr_y + 11 * 9 + 3
-    draw_nautical_rule(tab, 10, tab_w - 10, sep1_y)
     sub1 = "YOU ARE PLAYING ON "
     sub2 = "CIPISMP.MY.ID"
     tot_sub = small_text_width(sub1) + 1 + small_text_width(sub2)
     sx = (tab_w - tot_sub) // 2
-    sy = hdr_y + 12 * 9 + 2
+    sy = hdr_y + 9 * 9 + 2  # line 9 (5 blank + logo + 3 blank -> tagline)
     draw_small_text(tab, sx, sy, sub1, gray)
     draw_gradient_small_text(tab, sx + small_text_width(sub1) + 1, sy, sub2, NAUTICAL_STOPS)
 
-    grid_y = hdr_y + 14 * 9  # 154 -> 20 rows * 9px = 180px (ends 334)
+    grid_y = hdr_y + 12 * 9  # 20 rows * 9px = 180px
     col_xs = [6, 196, 386]
     col_w = 178
     for i, cx in enumerate(col_xs):
@@ -1888,7 +1900,7 @@ def render_live_ui_preview(
     draw_gradient_small_text(tab, x + 17, y + 2, "INFO SERVER", NAUTICAL_STOPS_REV)
     info_rows = [
         (42, "IP", None, NAUTICAL_STOPS_REV, "CIPISMP.MY.ID"),
-        (43, "JAM", white, None, "10:03 AM"),
+        (43, "JAM", white, None, "12:23"),
         (44, "TPS", mint, None, "20.0"),
     ]
     for slot, label, vcol, vstops, val in info_rows:
@@ -1922,11 +1934,21 @@ def render_live_ui_preview(
     wx += draw_ui_icon(tab, "dot", wx, y + 2, dim) + 4
     draw_gradient_small_text(tab, wx, y + 2, "/FREERANK", [NAUTICAL["gold"], NAUTICAL["ice"]])
 
-    # --- Footer ---
-    foot_y = grid_y + 180 + 4  # 338
-    tdraw.line((0, foot_y - 2, tab_w, foot_y - 2), fill=(40, 34, 56, 255))
-    f1 = "DISCORD  |  STORE  |  FREERANK  |  HELP"
-    draw_gradient_small_text(tab, (tab_w - small_text_width(f1)) // 2, foot_y + 2, f1, NAUTICAL_STOPS)
+    # --- Footer (v3.8: tanpa garis / tanpa progress bar) ---
+    foot_y = grid_y + 180 + 6
+    cats = ["DISCORD", "STORE", "FREERANK", "HELP"]
+    cat_widths = [small_text_width(c) for c in cats]
+    f_tot = sum(cat_widths) + 3 * 8
+    fx0 = (tab_w - f_tot) // 2
+    for i, (cname, cw) in enumerate(zip(cats, cat_widths)):
+        if cname == "FREERANK":
+            draw_gradient_small_text(tab, fx0, foot_y + 2, cname, [NAUTICAL["gold"], NAUTICAL["ice"]])
+        else:
+            draw_small_text(tab, fx0, foot_y + 2, cname, gray)
+        fx0 += cw
+        if i < 3:
+            draw_ui_icon(tab, "dot", fx0 + 2, foot_y + 2, dim)
+            fx0 += 8
     f2 = "KLAIM RANK GRATIS GE CIPI SEKARANG!"
     draw_small_text(tab, (tab_w - small_text_width(f2)) // 2, foot_y + 12, f2, white)
     f3a, f3b = "/FREERANK", "GRATIS UNTUK SEMUA!"
@@ -1935,127 +1957,125 @@ def render_live_ui_preview(
     draw_gradient_small_text(tab, fx, foot_y + 22, f3a, [NAUTICAL["gold"], NAUTICAL["ice"]])
     draw_ui_icon(tab, "dot", fx + small_text_width(f3a) + 3, foot_y + 22, dim)
     draw_small_text(tab, fx + small_text_width(f3a) + 9, foot_y + 22, f3b, gray)
-    # 16-segment Nautical progress bar
-    seg_w, seg_gap = 5, 2
-    bar_w = 16 * seg_w + 15 * seg_gap
-    bx0 = (tab_w - bar_w) // 2
-    for i in range(16):
-        sx0 = bx0 + i * (seg_w + seg_gap)
-        col = (*multi_stop_rgb(NAUTICAL_STOPS, i / 15), 255) if i < 10 else (55, 50, 72, 255)
-        tdraw.rectangle((sx0, foot_y + 32, sx0 + seg_w - 1, foot_y + 34), fill=col)
-    draw_nautical_rule(tab, 10, tab_w - 10, foot_y + 42)
+    f4 = "TERIMA KASIH SUDAH BERMAIN DI CIPI SMP"
+    f4_w = small_text_width(f4)
+    fx4 = (tab_w - (f4_w + 16)) // 2
+    draw_ui_icon(tab, "star", fx4, foot_y + 32, pink)
+    draw_gradient_small_text(tab, fx4 + 8, foot_y + 32, f4, NAUTICAL_STOPS)
+    draw_ui_icon(tab, "star", fx4 + 8 + f4_w + 3, foot_y + 32, sky)
 
-    # ================= RIGHT TOP: 14-LINE NAUTICAL SCOREBOARD =================
-    sb_w = 128
-    sb_lines_n = 14
-    sb_h = 18 + sb_lines_n * 9 + 6
+    # ================= RIGHT TOP: 8-LINE CLEAN NAUTICAL SCOREBOARD (NO LINES!) =================
+    sb_w = 126
+    sb_lines_n = 8
+    sb_h = 17 + sb_lines_n * 9 + 5  # 94px (vs 150px di v3.7!)
     sb = Image.new("RGBA", (sb_w, sb_h), (22, 21, 32, 255))
     sdraw = ImageDraw.Draw(sb)
     sdraw.rectangle((0, 0, sb_w - 1, sb_h - 1), outline=(52, 42, 74, 255))
-    sdraw.rectangle((0, 0, sb_w - 1, 15), fill=(30, 27, 44, 255))
-    paw = extras_logical["cipi_paw"]
-    title_txt = "CIPI SMP"
-    title_total = paw.width + 3 + small_text_width(title_txt)
-    title_x = (sb_w - title_total) // 2
-    sb.alpha_composite(paw, (title_x, 3))
-    draw_gradient_small_text(sb, title_x + paw.width + 3, 5, title_txt, NAUTICAL_STOPS)
-    sdraw.line((0, 15, sb_w, 15), fill=(62, 50, 84, 255))
+    sdraw.rectangle((0, 0, sb_w - 1, 13), fill=(32, 28, 46, 255))
+    kick = "STATISTIK"
+    kick_w = small_text_width(kick)
+    kx = (sb_w - (kick_w + 16)) // 2
+    draw_ui_icon(sb, "star", kx, 4, pink)
+    draw_gradient_small_text(sb, kx + 8, 4, kick, NAUTICAL_STOPS)
+    draw_ui_icon(sb, "star", kx + 8 + kick_w + 3, 4, sky)
 
-    sb_logo_x, sb_logo_y = (sb_w - 96) // 2, 18 - 1
-    sep_top_y = 18 + 6 * 9 + 3
-    draw_nautical_rule(sb, 5, sb_w - 5, sep_top_y, NAUTICAL_STOPS)
-    # line 7: clock + time + date
-    y7 = 18 + 7 * 9
-    draw_ui_icon(sb, "clock", 4, y7 + 2, gold)
-    wx = 12 + draw_small_text(sb, 12, y7 + 2, "10:03 AM", white) + 3
-    wx += draw_ui_icon(sb, "dot", wx, y7 + 2, dim) + 2
-    draw_small_text(sb, wx, y7 + 2, "DEC 06", gray)
-    # line 8: rank + worst-case widest MEMBER CIPI badge (73px)
-    y8 = 18 + 8 * 9
-    draw_ui_icon(sb, "bullet", 4, y8 + 2, pink)
-    draw_small_text(sb, 8, y8 + 2, "RANK", gray)
+    body_top = 15
+    # Line 0: 1-row 3D voxel CIPI SMP wordmark (47x9, centered ~8 spaces = 32px)
+    wm = extras_logical["cipi_wordmark"]
+    sb.alpha_composite(wm, ((sb_w - wm.width) // 2, body_top))
+    # Line 1: clock + pure-digit time & date
+    y1 = body_top + 9
+    sb.alpha_composite(extras_logical["ui_clock"], (4, y1))
+    wx = 16 + draw_small_text(sb, 16, y1 + 2, "12:23", white) + 4
+    wx += draw_ui_icon(sb, "dot", wx, y1 + 2, dim) + 3
+    draw_small_text(sb, wx, y1 + 2, "06/12/26", gray)
+    # Line 2: star + rank + worst-case widest MEMBER CIPI badge (73px)
+    y2 = body_top + 18
+    sb.alpha_composite(extras_logical["ui_star"], (4, y2))
+    wx = 16 + draw_small_text(sb, 16, y2 + 2, "RANK", gray) + 3
     member_badge = logicals[by_group["default"]["id"]]
-    sb.alpha_composite(member_badge, (36, y8))
-    # lines 9..11: balance, shards, online
-    sb_stats = [
-        (9, "BALANCE", "$1,250,000", mint),
-        (10, "SHARDS", "320", gold),
-        (11, "ONLINE", "8/100", white),
+    sb.alpha_composite(member_badge, (wx, y2))
+    # Lines 3..6: coin balance, shard shards, players online, signal ping
+    sb_rows = [
+        (3, "ui_coin", "BALANCE", "$", mint, "1,250,000", white),
+        (4, "ui_shard", "SHARDS", "", gold, "320", gold),
+        (5, "ui_players", "ONLINE", "", sky, "8/100", white),
+        (6, "ui_signal", "PING", "", mint, "24MS", sky),
     ]
-    for ln, label, val, vcol in sb_stats:
-        yy = 18 + ln * 9
-        bcol = multi_stop_rgb(NAUTICAL_STOPS, (ln - 8) / 4)
-        draw_ui_icon(sb, "bullet", 4, yy + 2, (*bcol, 255))
-        draw_small_text(sb, 8, yy + 2, label, gray)
-        vx = sb_w - 6 - small_text_width(val)
-        if ln == 9:
-            draw_small_text(sb, vx, yy + 2, "$", mint)
-            draw_small_text(sb, vx + 6, yy + 2, val[1:], white)
-        elif ln == 10:
-            sx10 = vx - 8
-            draw_ui_icon(sb, "star", sx10, yy + 2, gold)
-            draw_small_text(sb, vx, yy + 2, val, white)
-        else:
-            draw_small_text(sb, vx, yy + 2, val, vcol)
-    sep_bot_y = 18 + 12 * 9 + 3
-    draw_nautical_rule(sb, 5, sb_w - 5, sep_bot_y, NAUTICAL_STOPS_REV)
-    y13 = 18 + 13 * 9 + 2
-    ip_w = small_text_width("CIPISMP.MY.ID")
-    ix = (sb_w - (ip_w + 10)) // 2
-    draw_ui_icon(sb, "rarrow", ix, y13, pink)
-    draw_gradient_small_text(sb, ix + 10, y13, "CIPISMP.MY.ID", NAUTICAL_STOPS)
+    for ln, ic_id, label, prefix, pcol, val, vcol in sb_rows:
+        yy = body_top + ln * 9
+        sb.alpha_composite(extras_logical[ic_id], (4, yy))
+        wx = 16 + draw_small_text(sb, 16, yy + 2, label, gray) + 3
+        wx += draw_ui_icon(sb, "arrow", wx, yy + 2, dim) + 4
+        if prefix:
+            wx += draw_small_text(sb, wx, yy + 2, prefix, pcol)
+        draw_small_text(sb, wx, yy + 2, val, vcol)
+    # Line 7: globe + Nautical gradient IP
+    y7 = body_top + 7 * 9
+    sb.alpha_composite(extras_logical["ui_globe"], (4, y7))
+    draw_gradient_small_text(sb, 16, y7 + 2, "CIPISMP.MY.ID", NAUTICAL_STOPS)
 
-    # ================= RIGHT BOTTOM: RANK PALETTE HARMONY CARD =================
-    right_w = 176
-    card_h = tab_h - sb_h - 24  # leaves room for section label above card
+    # ================= RIGHT BOTTOM: VOXEL LOGO + UI ICONS + RANK PALETTE CARD =================
+    right_w = 188
+    card_h = tab_h - sb_h - 22
     card = Image.new("RGBA", (right_w, card_h), (20, 19, 30, 255))
     cdraw = ImageDraw.Draw(card)
     cdraw.rectangle((0, 0, right_w - 1, card_h - 1), outline=(52, 42, 74, 255))
-    draw_nautical_rule(card, 8, right_w - 8, 8)
-    # 2x3 grid of representative badges
+    # 1) Stacked voxel emblem (2x zoom) + caption
+    emblem2 = stacked_logo.resize((stacked_logo.width * 2, stacked_logo.height * 2), Image.NEAREST)
+    ex0 = 10
+    card.alpha_composite(emblem2, (ex0, 8))
+    tx0 = ex0 + emblem2.width + 10
+    draw_small_text(card, tx0, 10, "LOGO VOXEL 3D", pink)
+    draw_small_text(card, tx0, 19, "GAYA REFERENSI,", gray)
+    draw_small_text(card, tx0, 28, "WARNA NAUTICAL:", gray)
+    for j, hx_v in enumerate((NAUTICAL["sky"], NAUTICAL["lilac"], NAUTICAL["pink"], NAUTICAL["gold"])):
+        cdraw.rectangle((tx0 + j * 11, 38, tx0 + j * 11 + 8, 44), fill=(*hex_rgb(hx_v), 255))
+    draw_small_text(card, tx0, 50, "+ PNG 4K TAJAM", gold)
+
+    # 2) UI icon strip (all 12 extras icons)
+    ic_y = 66
+    draw_small_text(card, 10, ic_y, "IKON PIXEL UI (JAVA & BEDROCK):", lilac)
+    ui_ids = [
+        "ui_clock", "ui_star", "ui_coin", "ui_shard", "ui_players", "ui_signal",
+        "ui_globe", "ui_sword", "ui_shield", "cipi_paw",
+    ]
+    for i, eid in enumerate(ui_ids):
+        r_i, c_i = divmod(i, 5)
+        card.alpha_composite(extras_logical[eid], (12 + c_i * 34, ic_y + 9 + r_i * 11))
+
+    # 3) Rank harmony 2x3 badges
+    hb_y = ic_y + 36
+    draw_small_text(card, 10, hb_y, "SENADA BADGE RANK:", sky)
     harmony_ids = ["member", "milk_cipi", "pop_cipi", "cute_cipi", "star_cipi", "free_cipi"]
     for i, rid in enumerate(harmony_ids):
         r_i, c_i = divmod(i, 2)
         b = logicals[by_id[rid]["id"]]
-        cell_x = 6 + c_i * 84
-        cell_y = 16 + r_i * 15
-        card.alpha_composite(b, (cell_x + (78 - b.width) // 2, cell_y))
-    # Palette swatches
-    sw_y = 64
-    cdraw.line((8, sw_y - 3, right_w - 8, sw_y - 3), fill=(42, 36, 58, 255))
-    swatches = [
-        ("PINK", NAUTICAL["pink"]),
-        ("LILAC", NAUTICAL["lilac"]),
-        ("SKY", NAUTICAL["sky"]),
-        ("GOLD", NAUTICAL["gold"]),
-    ]
-    for i, (nm, hx_v) in enumerate(swatches):
-        yy = sw_y + 2 + i * 12
-        cdraw.rectangle((10, yy, 18, yy + 6), fill=(*hex_rgb(hx_v), 255))
-        draw_small_text(card, 24, yy + 1, nm, (*hex_rgb(hx_v), 255))
-        draw_small_text(card, 66, yy + 1, hx_v, gray)
-    # Ping legend using actual retextured sprites
-    leg_y = sw_y + 2 + 4 * 12 + 4
-    cdraw.line((8, leg_y - 3, right_w - 8, leg_y - 3), fill=(42, 36, 58, 255))
-    draw_small_text(card, 10, leg_y, "PING BAR BARU:", lilac)
-    for i, bars in enumerate((5, 4, 3, 2, 1)):
-        card.alpha_composite(ping_sprites[f"ping_{bars}.png"], (10 + i * 18, leg_y + 9))
-    draw_small_text(card, 102, leg_y + 11, "1=DUMMY", dim)
-    note1 = "SLOT KOSONG: TANPA"
-    note2 = "BAR HIJAU (PING_1=0)"
-    draw_small_text(card, 10, leg_y + 23, note1, gray)
-    draw_small_text(card, 10, leg_y + 32, note2, gray)
-    note3 = "SKIN: CACHE LIVE"
-    draw_small_text(card, 10, leg_y + 44, note3, muted)
-    hd_y = leg_y + 55
-    cdraw.line((8, hd_y - 3, right_w - 8, hd_y - 3), fill=(42, 36, 58, 255))
-    draw_small_text(card, 10, hd_y, "LOGO HD 8X:", pink)
-    draw_small_text(card, 76, hd_y, "768X384 PX", white)
-    draw_small_text(card, 10, hd_y + 10, "DARI MASTER 1158X582", gray)
-    draw_small_text(card, 10, hd_y + 19, "+ PNG 4K 3840X1920", gold)
-    draw_small_text(card, 10, hd_y + 29, "SWOOSH TIDAK KEPOTONG", sky)
+        cell_x = 8 + c_i * 88
+        cell_y = hb_y + 9 + r_i * 11
+        card.alpha_composite(b, (cell_x + (80 - b.width) // 2, cell_y))
 
-    # ================= COMPOSE + 3x ZOOM + HD LOGO OVERLAY =================
+    # 4) Checklist v3.8 + ping sprites
+    ck_y = hb_y + 45
+    checks = [
+        ("TANPA GARIS & TANPA BAR", mint),
+        ("8 BARIS (SEBELUMNYA 14)", sky),
+        ("FULL SMALL-CAPS + ANGKA", lilac),
+        ("0 BARIS KOSONG DI SCOREBOARD", pink),
+    ]
+    for i, (txt, col) in enumerate(checks):
+        cx0 = 10
+        cy0 = ck_y + i * 9
+        draw_ui_icon(card, "check", cx0, cy0 + 1, col)
+        draw_small_text(card, cx0 + 9, cy0 + 1, txt, gray)
+    pg_y = ck_y + 40
+    draw_small_text(card, 10, pg_y, "PING:", lilac)
+    for i, bars in enumerate((5, 4, 3, 2, 1)):
+        card.alpha_composite(ping_sprites[f"ping_{bars}.png"], (36 + i * 14, pg_y - 1))
+    draw_small_text(card, 110, pg_y + 1, "1=TRANSPARAN", dim)
+    draw_small_text(card, 10, pg_y + 11, "SKIN TAB: CACHE LIVE", muted)
+
+    # ================= COMPOSE + 3x INTEGER ZOOM (1:1 GUI SCALE 3 PIXELS) =================
     pad = 12
     gap = 16
     title_h = 22
@@ -2063,43 +2083,33 @@ def render_live_ui_preview(
     comp_w = right_x + right_w + pad
     comp_h = pad + title_h + tab_h + pad
     comp = Image.new("RGBA", (comp_w, comp_h), (11, 12, 18, 255))
-    t1 = _mc_label("TAB LAYOUT NAUTICAL 3 KOLOM (60 SLOT)", (*hex_rgb(NAUTICAL["pink"]), 255), scale=2)
-    t2 = _mc_label("SCOREBOARD HD", (*hex_rgb(NAUTICAL["sky"]), 255), scale=2)
+    t1 = _mc_label("TAB NAUTICAL + LOGO VOXEL 3D", (*hex_rgb(NAUTICAL["pink"]), 255), scale=2)
+    t2 = _mc_label("SCOREBOARD v3.8", (*hex_rgb(NAUTICAL["sky"]), 255), scale=2)
     comp.alpha_composite(t1, (pad, 4))
     comp.alpha_composite(t2, (right_x, 4))
     body_y = pad + title_h
     sb_x = right_x + (right_w - sb_w) // 2
     comp.alpha_composite(tab, (pad, body_y))
     comp.alpha_composite(sb, (sb_x, body_y))
-    card_y = body_y + sb_h + 24
-    t3 = _mc_label("SENADA BADGE RANK", (*hex_rgb(NAUTICAL["lilac"]), 255), scale=1)
-    comp.alpha_composite(t3, (right_x + 4, body_y + sb_h + 7))
+    card_y = body_y + sb_h + 22
+    t3 = _mc_label("DETAIL V3.8", (*hex_rgb(NAUTICAL["lilac"]), 255), scale=1)
+    comp.alpha_composite(t3, (right_x + 4, body_y + sb_h + 6))
     comp.alpha_composite(card, (right_x, card_y))
 
-    zoom = 3
-    big = comp.resize((comp_w * zoom, comp_h * zoom), Image.NEAREST)
-    hd_src = (extras_rendered or {}).get("cipi_logo") or extras_logical["cipi_logo"]
-    hd_logo_3x = hd_src.resize((96 * zoom, 48 * zoom), Image.Resampling.BICUBIC)
-    logo_spots.append((sb_x + sb_logo_x, body_y + sb_logo_y))
-    # First spot was recorded relative to tab panel -> add tab offset
-    tab_lx, tab_ly = logo_spots[0]
-    for lx, ly in [(pad + tab_lx, body_y + tab_ly), logo_spots[1]]:
-        big.alpha_composite(hd_logo_3x, (lx * zoom, ly * zoom))
-
     out = DIST / "preview-live-tab-scoreboard.png"
-    big.convert("RGB").save(out, optimize=True)
+    comp.resize((comp_w * 3, comp_h * 3), Image.NEAREST).convert("RGB").save(out, optimize=True)
     return out
 
 
 def render_welcome_chat_preview(cfg: dict, logicals: dict[str, Image.Image], extras_logical: dict[str, Image.Image]) -> Path:
     """Mockup of the EssentialsX join MOTD in chat (1x logical, zoomed 3x) proving logo never overlaps text."""
     by_group = {r["group"]: r for r in cfg["ranks"]}
-    W, H = 246, 150
+    W, H = 246, 132
     img = Image.new("RGBA", (W, H), (14, 16, 22, 255))
     draw_small_text(img, 8, 6, "WELCOME CHAT SAAT JOIN - JAVA & HP", (255, 182, 225, 255))
 
     chat_top = 20
-    chat_h = 122
+    chat_h = 104
     # translucent chat background like Minecraft
     img.alpha_composite(Image.new("RGBA", (W - 12, chat_h), (0, 0, 0, 110)), (6, chat_top))
 
@@ -2109,7 +2119,7 @@ def render_welcome_chat_preview(cfg: dict, logicals: dict[str, Image.Image], ext
     logo_y = chat_top + 4 + 7 - ascent
     img.alpha_composite(logo, (pad_x + 10, logo_y))
 
-    base_y = chat_top + 4 + 6 * 9  # line 6: y = 24 + 54 = 78 (> logo bottom 71)
+    base_y = chat_top + 4 + 4 * 9  # line 4: y = 24 + 36 = 60 (> logo bottom 49)
     x0 = pad_x + 10
     draw_small_text(img, x0, base_y + 2, "SELAMAT DATANG DI CIPI SMP!", (125, 211, 252, 255))
 
@@ -2275,9 +2285,11 @@ def main() -> int:
         rendered[r["id"]] = render_badge(spec, upscale=upscale)
 
     extras_logical, extras_rendered = render_extras(cfg, upscale)
-    logo_extra = next((e for e in cfg.get("extras", []) if e["kind"] == "logo"), None)
+    logo_extra = next((e for e in cfg.get("extras", []) if e["id"] == "cipi_logo"), None)
     logo_4k_path: Path | None = None
-    if logo_extra is not None:
+    if logo_extra is not None and logo_extra["kind"] == "voxel_stacked":
+        logo_4k_path = export_voxel_4k(DIST / "CIPI-SMP-Logo-HD-3840x1920.png")
+    elif logo_extra is not None and logo_extra["kind"] == "logo":
         logo_master = Image.open(ROOT / logo_extra["source"]).convert("RGBA")
         logo_4k_path = export_logo_4k(logo_master, DIST / "CIPI-SMP-Logo-HD-3840x1920.png")
     pack_icon = build_pack_icon(cfg)

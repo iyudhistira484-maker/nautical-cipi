@@ -1,11 +1,11 @@
-# [CIPI RANKS v3.7] Nautical UI Kit — TAB Layout + Scoreboard senada badge rank & logo HD.
+# [CIPI RANKS v3.8] Clean Nautical UI Kit — Scoreboard ramping TANPA GARIS + Logo Voxel 3D.
 # [CIPI RANKS] Disesuaikan dari TAB/config.yml asli (main archive, config-version 7).
-# [CIPI RANKS] Palet: Pink #F472B6 -> Lilac #C084FC -> Sky #7DD3FC + Gold #FDE047.
-# [CIPI RANKS] WAJIB pasang juga TAB/animations.yml v3.7 & resource pack v3.7 (logo HD + ping Nautical).
+# [CIPI RANKS] Palet: Pink #F472B6 -> Lilac #C084FC -> Sky #7DD3FC + Gold #FDE047; full small-caps.
+# [CIPI RANKS] WAJIB pasang juga TAB/animations.yml v3.8 & resource pack v3.8 (logo voxel + ikon UI + ping).
 # [CIPI RANKS] Urutan grup & primary-group-finding-list diselaraskan dgn 21 rank CipiSMP,
-# [CIPI RANKS] playerlist-objective off (tidak kompatibel dgn Layout), time-format 'hh:mm a',
+# [CIPI RANKS] playerlist-objective off (tidak kompatibel dgn Layout), time 'HH:mm', date 'dd/MM/yy',
 # [CIPI RANKS] layout: AKTIF — Nautical 3 kolom x 20 baris (slot-count 60, pemain di kolom 1 slot 3-20, ping dummy transparan @1000).
-# [CIPI RANKS] Logo CIPI SMP HD di header TAB (turun 5 baris di bawah bossbar) & di scoreboard kanan (14 baris).
+# [CIPI RANKS] Scoreboard 8 baris bersih (wordmark voxel 1 baris + 7 ikon piksel, tanpa garis & tanpa baris kosong).
 # [CIPI RANKS] Varian DARAH: belowname-objective aktif ('20 ❤' di bawah nametag, Java + Bedrock).
 header-footer:
   enabled: true
@@ -27,9 +27,6 @@ header-footer:
       - ''
       - ''
       - ''
-      - ''
-      - ''
-      - '%animation:Separator_Long%'
       - '&7ʏᴏᴜ ᴀʀᴇ ᴘʟᴀʏɪɴɢ ᴏɴ <gradient:#F472B6:#C084FC:#7DD3FC><b>ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
       - '&r'
       footer:
@@ -40,7 +37,6 @@ header-footer:
       - '%animation:Announcement_Line3%'
       - ''
       - '%animation:Timer%'
-      - '%animation:Separator_Long%'
 tablist-name-formatting:
   enabled: true
   disable-condition: '%world%=disabledworld'
@@ -102,22 +98,16 @@ scoreboard:
   delay-on-join-milliseconds: 0
   scoreboards:
     scoreboard-1.20.3+:
-      title: '&r&r %animation:SB_Title%'
+      title: '%animation:SB_Kicker%'
       lines:
-      - '&r   &r'
-      - '&0 '
-      - '&1 '
-      - '&2 '
-      - '&3 '
-      - '&4 '
-      - '%animation:Separator%'
-      - ' %animation:Clock% &f%time% &8• &7%date%'
-      - ' %animation:Bullet% &7ʀᴀɴᴋ  &r%luckperms_prefix%'
-      - ' %animation:Bullet% &7ʙᴀʟᴀɴᴄᴇ  &#86EFAC$&f%vault_eco_balance_commas%'
-      - ' %animation:Bullet% &7ѕʜᴀʀᴅѕ  &#FDE047✦ &f%donutshard_balance%'
-      - ' %animation:Bullet% &7ᴏɴʟɪɴᴇ  &f%online%&7/&f%server_max_players%'
-      - '%animation:Separator_Bottom%'
-      - '⇾ <gradient:#F472B6:#C084FC:#7DD3FC><b>ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+      - '&r        &r'
+      - '&r&r &f%time% &8• &7%date%'
+      - '&r&r &7ʀᴀɴᴋ &r%luckperms_prefix%'
+      - '&r&r &7ʙᴀʟᴀɴᴄᴇ &8» &#86EFAC$&f%vault_eco_balance_commas%'
+      - '&r&r &7ѕʜᴀʀᴅѕ &8» &#FDE047%donutshard_balance%'
+      - '&r&r &7ᴏɴʟɪɴᴇ &8» &f%online%&7/&f%server_max_players%'
+      - '&r&r &7ᴘɪɴɢ &8» &#7DD3FC%ping%&7ᴍѕ'
+      - '&r&r <gradient:#F472B6:#C084FC:#7DD3FC><b>ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
 layout:
   enabled: true
   direction: COLUMNS
@@ -134,7 +124,7 @@ layout:
       - '21|<gradient:#F472B6:#C084FC><b>✦ ᴘʀᴏꜰɪʟ ᴋᴀᴍᴜ</b></gradient>|texture:8a6d2f471b54047148b355255c7f556e2187fd4e8338b111dbf3adcd2850c498'
       - '22|&f%player%'
       - '23|&7ʀᴀɴᴋ &8» &r%luckperms_prefix%'
-      - '24|&7ᴘɪɴɢ &8» &#7DD3FC%ping%&7ms &8• &7ᴅᴜɴɪᴀ &f%world%'
+      - '24|&7ᴘɪɴɢ &8» &#7DD3FC%ping%&7ᴍѕ &8• &7ᴅᴜɴɪᴀ &f%world%'
       - '26|<gradient:#C084FC:#7DD3FC><b>✦ ᴅᴏᴍᴘᴇᴛ & ꜱᴛᴀᴛ</b></gradient>'
       - '27|&7ʙᴀʟᴀɴᴄᴇ &8» &#86EFAC$&f%vault_eco_balance_commas%'
       - '28|&7ѕʜᴀʀᴅѕ &8» &#FDE047✦ &f%donutshard_balance%'
@@ -175,8 +165,8 @@ global-playerlist:
     - server1
     - server2
 placeholders:
-  date-format: E, MMM dd
-  time-format: 'hh:mm a'
+  date-format: 'dd/MM/yy'
+  time-format: 'HH:mm'
   time-offset: 0
   register-tab-expansion: false
   locale: en-US

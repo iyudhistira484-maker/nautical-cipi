@@ -4,14 +4,15 @@ Badge rank tekstur bergaya **Nautical Ranks** yang dibuat khusus untuk **CipiSMP
 
 ![Preview Chat & TAB](dist/preview-ingame.png)
 
-## Penyelarasan Config Live CipiSMP (v3.7 — Nautical UI Kit)
+## Penyelarasan Config Live CipiSMP (v3.8 — Clean Scoreboard + Voxel 3D Logo)
 
-Seluruh file plugin di **`CipiSMP-CraftEngine-Server-Pack.zip`** (serta varian Vanilla & ItemsAdder) dibangun langsung di atas config asli dari arsip `main` (`templates/live/`), kini menyatu sebagai **satu UI kit dengan badge rank & logo CIPI SMP** (Pink `#F472B6` → Lilac `#C084FC` → Sky `#7DD3FC` + highlight Ice `#F5F3FF` + aksen Gold `#FDE047`):
-- **Logo CIPI SMP HD / 4K (`tools/logo_hd.py`):** master transparan `1158×582` dari `image-4.png` (kabut alpha `≤22` dibersihkan, bodi `≥244` dinormalkan solid `255`) dirender **langsung** ke tekstur **8× `768×384`** di ruang premultiplied (`RGBa`) — tanpa *downscale-lalu-upscale* v3.6 yang membuat logo buram. Ukuran logis tetap `96×48` (`ascent: 8`) dengan margin 1px sehingga swoosh & mahkota tidak terpotong, tajam hingga layar 4K (GUI scale 4). Diekspor juga sebagai **`CIPI-SMP-Logo-HD-3840x1920.png`**.
-- **TAB Layout Nautical 3 kolom (`layout` aktif default, `slot-count: 60`):** kolom 1 = `✦ ᴘᴇᴍᴀɪɴ ᴏɴʟɪɴᴇ` + pemain asli ber-badge (slot `3-20`); kolom 2 = `✦ ᴘʀᴏꜰɪʟ ᴋᴀᴍᴜ` (termasuk **badge rank penonton** `%luckperms_prefix%`) + `✦ ᴅᴏᴍᴘᴇᴛ & ꜱᴛᴀᴛ`; kolom 3 = `✦ ɪɴꜰᴏ ꜱᴇʀᴠᴇʀ`, `★ ꜱᴛᴏʀᴇ ᴄɪᴘɪ`, `✦ ᴋᴏᴍᴜɴɪᴛᴀѕ`. Semua skin memakai hash yang **sudah tercache di `skincache.yml` live**. `empty-slot-ping-value: 1000` dipadukan dengan tekstur `gui/sprites/icon/ping_1.png` transparan → slot dummy tanpa bar hijau; `ping_2..5.png` (`40×32`, 4× HD) di-retexture gradasi Nautical. `playerlist-objective` tetap `false` karena tidak kompatibel dengan Layout.
-- **Header & Scoreboard Nautical:** header logo turun 5 baris di bawah zona bossbar + 5 baris ruang tumpahan 40px. Scoreboard kanan default **14 baris unik** (logo HD, separator mirror `Separator` & `Separator_Bottom`, jam emas `hh:mm a`, rank badge, balance, shards, online, IP gradasi Nautical; lebar ≤ ~110px bahkan dengan badge terlebar `MEMBER CIPI` 73px).
-- **`animations.yml` Nautical:** seluruh animasi UI di-recolor ke palet rank + rotasi footer 4 tahap sinkron (`/discord`, `/buy`, `/freerank`, `/onlinestaff`); **animasi bossbar live dipertahankan 100% identik**. Varian: `config-compact.yml` (tanpa layout), `config-with-health.yml` (`20 ❤` di bawah nametag), `config-no-logo.yml` & `scoreboard-full-no-logo.yml` (statistik lengkap 15 baris).
-- **EssentialsX (`Essentials/motd-cipi-logo.txt`):** welcome message berlogo CIPI SMP + badge rank pemain (`{DISPLAYNAME}`) di chat saat join — tampil di **Java & Bedrock/HP**, hanya dikirim ke pemain yang baru masuk (tidak spam broadcast). Dinamai `motd-cipi-logo.txt` agar ekstraksi ZIP tidak pernah menimpa `Essentials/motd.txt` live.
+Seluruh file plugin di **`CipiSMP-CraftEngine-Server-Pack.zip`** (serta varian Vanilla & ItemsAdder) dibangun langsung di atas config asli dari arsip `main` (`templates/live/`), menyatu sebagai **satu UI kit dengan badge rank & logo voxel CIPI SMP** (Pink `#F472B6` → Lilac `#C084FC` → Sky `#7DD3FC` + highlight Ice `#F5F3FF` + aksen Gold `#FDE047`):
+- **Logo CIPI SMP Voxel 3D (`tools/voxel_logo.py`):** tipografi chunky 3D prosedural di grid piksel integer — outline tinta gelap `#0B0A1A`, *extrude* 2px kanan-bawah, bevel atas es, rongga huruf terbuka, dan *twinkle* emas 4-titik. `CIPI` memakai gradasi es→sky→lilac, `SMP` pink pucat→pink→ungu. Emblem stacked **`40×27` logis** dirender **8× NEAREST `320×216`** (tajam 100% tanpa blur anti-alias, margin 1px di keempat sisi) + wordmark 1-baris **`47×9` logis** (`376×72` @8×) + PNG transparan **`CIPI-SMP-Logo-HD-3840x1920.png`**. Ukuran CraftEngine pack turun dari ±387 KB menjadi **±105 KB**.
+- **Clean Scoreboard Kanan (8 baris unik, NOL garis & NOL baris kosong):** judul `✦ ꜱᴛᴀᴛɪꜱᴛɪᴋ ✦` + wordmark voxel `CIPI SMP` 1 baris + 7 baris berikon pixel 7×7 (`ui_clock` `HH:mm · dd/MM/yy`, `ui_star` rank badge, `ui_coin` balance, `ui_shard` shards, `ui_players` online, `ui_signal` ping `ᴍѕ`, `ui_globe` IP). Tanpa `───`, `┃`, `▰▱`, tanpa logo 48px yang menutupi judul, dan tanpa 5 spacer kosong. Tampilan full small-caps; **semua slash command tetap ASCII murni** (`/discord`, `/buy`, `/freerank`, `/onlinestaff`, `/help`, `/menu`).
+- **TAB Layout Nautical 3 kolom (`layout` aktif default, `slot-count: 60`):** kolom 1 = `✦ ᴘᴇᴍᴀɪɴ ᴏɴʟɪɴᴇ` + pemain asli ber-badge (slot `3-20`); kolom 2 = `✦ ᴘʀᴏꜰɪʟ ᴋᴀᴍᴜ` (termasuk **badge rank penonton** `%luckperms_prefix%`) + `✦ ᴅᴏᴍᴘᴇᴛ & ꜱᴛᴀᴛ`; kolom 3 = `✦ ɪɴꜰᴏ ꜱᴇʀᴠᴇʀ`, `★ ꜱᴛᴏʀᴇ ᴄɪᴘɪ`, `✦ ᴋᴏᴍᴜɴɪᴛᴀѕ`. Semua skin memakai hash yang **sudah tercache di `skincache.yml` live**. `empty-slot-ping-value: 1000` + `gui/sprites/icon/ping_1.png` transparan → slot dummy tanpa bar hijau; `ping_2..5.png` (`40×32`, 4×) gradasi Nautical. `playerlist-objective` tetap `false`.
+- **Header & Footer TAB tanpa garis:** header turun 5 baris di bawah bossbar + emblem voxel 27px + **3 baris** ruang tumpahan (bukan 5) + tagline IP. Footer bebas `Separator_Long`/`Separator_Slimmer`.
+- **`animations.yml` Nautical:** animasi UI bebas karakter garis (`Separator*`, `Bullet`, `Clock` dihapus); rotasi footer 4 tahap sinkron; **animasi bossbar live dipertahankan 100% identik**. Varian: `config-compact.yml` (tanpa layout), `config-with-health.yml` (`20 ❤`), `config-no-logo.yml` & `scoreboard-full-no-logo.yml` (9 baris: tambah `ui_sword` kills/deaths & `ui_shield` klaim).
+- **EssentialsX (`Essentials/motd-cipi-logo.txt`):** emblem voxel + **3 baris `&r`** + badge rank `{DISPLAYNAME}` di chat saat join (Java & Bedrock/HP), hanya untuk pemain yang baru masuk. Dinamai `motd-cipi-logo.txt` agar ZIP tidak pernah menimpa `Essentials/motd.txt` live.
 
 ![Preview Welcome Chat](dist/preview-welcome-chat.png)
 
@@ -25,9 +26,9 @@ Seluruh file plugin di **`CipiSMP-CraftEngine-Server-Pack.zip`** (serta varian V
 
 ![Preview TAB & Scoreboard Live](dist/preview-live-tab-scoreboard.png)
 
-## Daftar 21 Badge + 2 Glyph Tambahan
+## Daftar 21 Badge + 12 Glyph UI & Logo
 
-Sesuai grup LuckPerms live (`owner` s/d `trainee`, `legend`/`elite`/`mvp`/`vip`, `freerank`, `default`) ditambah 6 grup konten/tambahan (`youtube`, `twitch`, `creator`, `builder`, `developer`, `event`), plus **`cipi_logo`** (`U+E715`) dan **`cipi_paw`** (`U+E716`).
+Sesuai grup LuckPerms live (`owner` s/d `trainee`, `legend`/`elite`/`mvp`/`vip`, `freerank`, `default`) ditambah 6 grup konten/tambahan (`youtube`, `twitch`, `creator`, `builder`, `developer`, `event`), plus **12 glyph tambahan**: `cipi_logo` (`U+E715`), `cipi_paw` (`U+E716`), `cipi_wordmark` (`U+E717`), dan 9 ikon UI `ui_clock`..`ui_shield` (`U+E718`..`U+E720`).
 
 ![Galeri Badge](dist/preview-badges.png)
 
@@ -46,11 +47,11 @@ Tabel lengkap karakter Unicode & placeholder: **[`dist/glyph-map.md`](dist/glyph
 
 ## Cara Kerja (Kenapa Bisa Sama di Java & HP/Bedrock)
 
-Semua badge memakai **karakter Unicode PUA yang dikunci** di halaman **`U+E700`–`U+E716`** (`U+E700`–`U+E714` untuk 21 rank, `U+E715` logo CIPI SMP, `U+E716` ikon paw):
+Semua badge memakai **karakter Unicode PUA yang dikunci** di halaman **`U+E700`–`U+E720`** (`U+E700`–`U+E714` untuk 21 rank, `U+E715`–`U+E720` untuk logo & ikon UI):
 - **Java** membaca karakter tersebut lewat `font_images` ItemsAdder (atau `assets/minecraft/font/default.json` pada pack vanilla).
 - **Bedrock/HP (via Geyser)** membaca **karakter yang sama** lewat `font/glyph_E7.png` di dalam `.mcpack` yang dikirim Geyser.
 - Karena LuckPerms & TAB menyimpan **karakter Unicode aslinya** (`&r &r`), badge otomatis tampil di chat, TAB list, hologram, dan plugin lain **tanpa perlu menerjemahkan `:placeholder:` untuk Bedrock**.
-- Semua PNG badge diskalakan dengan **kelipatan bulat (integer)** (`upscale: 4`), sedangkan logo memakai **`upscale: 8` (`768×384`)** yang di-*downsample* langsung dari master `1158×582` dalam ruang premultiplied alpha (`tools/logo_hd.py`) — plus sprite ping Nautical `gui/sprites/icon/ping_*.png` di ketiga pack Java.
+- Semua PNG badge & ikon UI diskalakan dengan **kelipatan bulat (integer)** (`upscale: 4`), sedangkan emblem voxel & wordmark memakai **`upscale: 8` NEAREST** (`320×216` & `376×72`, alpha murni `0`/`255` tanpa blur) dari generator prosedural `tools/voxel_logo.py` — plus sprite ping Nautical `gui/sprites/icon/ping_*.png` di ketiga pack Java.
 
 ---
 
@@ -61,21 +62,21 @@ Semua badge memakai **karakter Unicode PUA yang dikunci** di halaman **`U+E700`�
 | File | Fungsi |
 |---|---|
 | `CipiSMP-Vanilla-Server-Pack.zip` | **Rekomendasi utama untuk Paper 26.3 (100% gratis, TANPA ItemsAdder).** Relatif ke `plugins/` berisi `Geyser-Spigot/packs/`, `TAB/` (logo + `config-with-health.yml` + `config-no-logo.yml` + `playerlist-objective` off agar bebas warning TAB 6.2.1), `Essentials/motd-cipi-logo.txt`, `LuckPerms/live-update-commands.txt`, plus `_UPLOAD-KE-HOSTING/` (resource pack Java format `97.1` + `SHA1.txt` untuk `server.properties`). |
-| `CipiSMP-CraftEngine-Server-Pack.zip` | Alternatif gratis untuk **CraftEngine Community Edition** (support MC 26.3). Berisi `CraftEngine/resources/cipi_ranks/` (`images.yml` dengan kode `U+E700..E716` tetap + `default.json` berisi referensi font vanilla agar CraftEngine *append* dan tidak menghapus teks vanilla), `CraftEngine/config-cipi-patch.yml` (referensi `mcpacks`, `min: 1.21.4`, `strict-player-uuid-validation: false` — `config.yml` asli tidak ditimpa), serta `TAB/`, `LuckPerms/`, `Essentials/`, dan `Geyser-Spigot/packs/`. |
+| `CipiSMP-CraftEngine-Server-Pack.zip` | Alternatif gratis untuk **CraftEngine Community Edition** (support MC 26.3). Berisi `CraftEngine/resources/cipi_ranks/` (`images.yml` dengan kode `U+E700..E720` (21 rank + 12 glyph UI/logo) + `default.json` berisi referensi font vanilla agar CraftEngine *append* dan tidak menghapus teks vanilla), `CraftEngine/config-cipi-patch.yml` (referensi `mcpacks`, `min: 1.21.4`, `strict-player-uuid-validation: false` — `config.yml` asli tidak ditimpa), serta `TAB/`, `LuckPerms/`, `Essentials/`, dan `Geyser-Spigot/packs/`. |
 | `CipiSMP-Server-Pack.zip` | Alternatif **hanya jika sudah memakai ItemsAdder versi baru yang support MC 26.3** (`4.0.18` hanya support ≤ `26.2`). Berisi tambahan `ItemsAdder/contents/cipi_ranks/`. Tidak menyertakan `.mv.db`, `users.yml`, `playerdata.yml`, `skincache.yml`, atau `Essentials/motd.txt`. |
 | `CipiSMP-Ranks-ItemsAdder.zip` | Berisi `contents/cipi_ranks/...` untuk diekstrak ke `plugins/ItemsAdder/`. Style default `compact` (9px, tidak menumpuk antar-baris chat/TAB). |
 | `CipiSMP-Ranks-Bedrock.mcpack` | Taruh di `plugins/Geyser-Spigot/packs/` agar pemain HP/Bedrock melihat badge yang sama (1× piksel logis di tengah sel 128×128, sama seperti pack Nautical asli). |
 | `CipiSMP-Ranks-Java-Vanilla.zip` | Alternatif **tanpa ItemsAdder** (resource pack Java mandiri). Jangan dipakai bersamaan dengan pack ItemsAdder. |
 | `CipiSMP-Ranks-*-chunky.*` | Varian `chunky` (**11px**, bingkai ganda + celah 1px persis proporsi gambar referensi). Cocok untuk **GUI/scoreboard/menu/hologram** — jangan dipakai untuk chat/TAB 9px karena barisnya akan saling meniban 2px. |
-| `TAB-config-v3.7-SIAP-PAKAI.yml` | Siap timpa ke `plugins/TAB/config.yml` (Layout Nautical 3 kolom + logo HD + scoreboard 14 baris). |
-| `TAB-animations-v3.7-SIAP-PAKAI.yml` | **Wajib ditimpa bersama config** ke `plugins/TAB/animations.yml` (palet Nautical + `Separator_Bottom`). |
-| `TAB-config-compact-v3.7.yml` / `TAB-config-with-health-v3.7.yml` | Varian `config.yml`: tanpa kolom info / dengan `20 ❤` di bawah nametag. |
-| `CIPI-SMP-Logo-HD-3840x1920.png` | Logo CIPI SMP transparan **4K (`3840×1920`)** untuk thumbnail, banner, & Discord. |
+| `TAB-config-v3.8-SIAP-PAKAI.yml` | Siap timpa ke `plugins/TAB/config.yml` (Layout Nautical 3 kolom + clean scoreboard 8 baris berikon). |
+| `TAB-animations-v3.8-SIAP-PAKAI.yml` | **Wajib ditimpa bersama config** ke `plugins/TAB/animations.yml` (palet Nautical tanpa garis). |
+| `TAB-config-compact-v3.8.yml` / `TAB-config-with-health-v3.8.yml` | Varian `config.yml`: tanpa kolom info / dengan `20 ❤` di bawah nametag. |
+| `CIPI-SMP-Logo-HD-3840x1920.png` | Logo CIPI SMP voxel 3D transparan **4K (`3840×1920`)** untuk thumbnail, banner, & Discord. |
 | `CipiSMP-Ranks-Configs.zip` | Semua file di `configs/` + `glyph-map.md` dalam satu unduhan. |
-| `CARA-PAKAI.txt` | Panduan singkat v3.7 + langkah upgrade dari v3.6 (juga di Google Drive). |
+| `CARA-PAKAI.txt` | Panduan singkat v3.8 + langkah upgrade dari v3.7 (juga di Google Drive). |
 | `configs/luckperms-commands.txt` | Perintah `lp group ... meta setprefix` siap tempel di konsol. |
 | `configs/TAB-groups.yml` | Drop-in `plugins/TAB/groups.yml` (prefix semua grup + fallback `_DEFAULT_`). |
-| `configs/TAB-config-ready.yml` | Varian Nautical tanpa logo besar (header teks Nautical + scoreboard 15 baris, layout 3 kolom). |
+| `configs/TAB-config-ready.yml` | Varian Nautical tanpa logo (header teks Nautical + clean scoreboard 8 baris, layout off). |
 | `configs/TAB-config-snippet.yml` | Cuplikan 2 bagian saja kalau kamu ingin menyalin manual ke `config.yml`. |
 | `configs/EssentialsX-chat-snippet.yml` | Contoh format chat EssentialsX. |
 
@@ -87,8 +88,8 @@ Semua badge memakai **karakter Unicode PUA yang dikunci** di halaman **`U+E700`�
 
 ### Jalur Utama — CraftEngine 26.11 (Setup Live CipiSMP Saat Ini)
 
-1. Timpa `plugins/TAB/config.yml` dengan `dist/TAB-config-v3.7-SIAP-PAKAI.yml` **dan** `plugins/TAB/animations.yml` dengan `dist/TAB-animations-v3.7-SIAP-PAKAI.yml` (jangan hapus `skincache.yml`).
-2. Dari `dist/CipiSMP-CraftEngine-Server-Pack.zip`, timpa `plugins/CraftEngine/resources/cipi_ranks/` (berisi logo `768×384` & sprite ping Nautical). `CraftEngine/config.yml` v148 tidak berubah di v3.7; LuckPerms juga tidak berubah.
+1. Timpa `plugins/TAB/config.yml` dengan `dist/TAB-config-v3.8-SIAP-PAKAI.yml` **dan** `plugins/TAB/animations.yml` dengan `dist/TAB-animations-v3.8-SIAP-PAKAI.yml` (jangan hapus `skincache.yml`).
+2. Dari `dist/CipiSMP-CraftEngine-Server-Pack.zip`, timpa `plugins/CraftEngine/resources/cipi_ranks/` (berisi emblem voxel `320×216`, wordmark, 9 ikon `ui_*`, & sprite ping Nautical). `CraftEngine/config.yml` v148 tidak berubah di v3.8; LuckPerms juga tidak berubah (prefix rank `E700..E714` tetap).
 3. Jalankan di konsol (tanpa `/`): `tab reload` lalu `ce reload all`. Tunggu upload pack baru ke `mcpacks.dev` selesai.
 4. **Wajib rejoin & Accept resource pack** (atau `F3+T` di Java) karena tekstur & SHA1 pack berubah — `tab reload` saja tidak memperbarui logo/ping. Jika `Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack` ikut diganti, lakukan restart penuh.
 
@@ -120,12 +121,12 @@ Semua badge memakai **karakter Unicode PUA yang dikunci** di halaman **`U+E700`�
    - Bobot sudah diatur agar **staff selalu menang di atas rank donasi** (misal `admin` = 600 > `legend` = 140 > `default` = 10).
 
 4. **Sinkronkan TAB**
-   - Dari `CipiSMP-Server-Pack.zip`: `TAB/config.yml` memakai Layout Nautical 3 kolom + logo HD + scoreboard Nautical 14 baris, dan **`TAB/animations.yml` wajib ikut ditimpa**. Pilihan lain: `TAB/config-compact.yml` (tanpa kolom info), `TAB/config-no-logo.yml` (tanpa logo besar, statistik 15 baris), atau `TAB/config-with-health.yml` (**`20 ❤` di bawah nametag**). `TAB/groups.yml` sudah bersih dari grup palsu `Player`/`world1`.
+   - Dari `CipiSMP-Server-Pack.zip`: `TAB/config.yml` memakai Layout Nautical 3 kolom + clean scoreboard 8 baris berikon, dan **`TAB/animations.yml` wajib ikut ditimpa**. Pilihan lain: `TAB/config-compact.yml` (tanpa kolom info), `TAB/config-no-logo.yml` (tanpa logo, 8 baris berikon), atau `TAB/config-with-health.yml` (**`20 ❤` di bawah nametag**). `TAB/groups.yml` sudah bersih dari grup palsu `Player`/`world1`.
    - Jika memasang manual ke config yang sudah kamu edit lagi setelah arsip `main`, cukup salin `sorting-types` dan `primary-group-finding-list` dari `dist/configs/TAB-config-snippet.yml` dan ganti `groups.yml` dengan `dist/configs/TAB-groups.yml`.
    - Jalankan `/tab reload`.
 
 5. **(Opsional) Welcome logo di chat saat join — tampil di Java & HP**
-   - Backup `plugins/Essentials/motd.txt` lama, lalu salin 11 baris tanpa `#` dari `Essentials/motd-cipi-logo.txt` ke dalamnya (pertahankan 5 baris `&r` sebagai ruang kosong logo 48px).
+   - Backup `plugins/Essentials/motd.txt` lama, lalu salin 9 baris tanpa `#` dari `Essentials/motd-cipi-logo.txt` ke dalamnya (pertahankan 3 baris `&r` sebagai ruang kosong logo voxel 27px).
    - Jalankan `/ess reload`. Jangan taruh logo di `custom-join-message` karena akan di-broadcast ke semua pemain.
 
 6. **Restart server**
@@ -171,7 +172,7 @@ Semua definisi rank ada di **`ranks.json`**:
   - `compact` (default, **9px**, `ascent: 8`) — pas 1 baris chat/TAB tanpa meniban baris lain.
   - `chunky` (**11px**, `ascent: 9`) — bingkai ganda + celah 1px persis proporsi referensi; gunakan untuk GUI/menu/scoreboard/hologram dengan jarak baris ≥ 12px.
 - **Batas lebar:** maksimal **124px logis** agar muat di sel Bedrock 128×128 tanpa menyentuh tepi (terlebar saat ini: `MEMBER CIPI` = 73px).
-- **Glyph tambahan (`extras`):** `cipi_logo` diambil dari master bersih `assets/cipi-logo.png` (**`1158×582` RGBA**, disiapkan oleh `python tools/logo_hd.py <raw.png> assets/cipi-logo.png`) lalu dirender langsung via `render_logo_glyph()` ke **`768×384` (`upscale: 8`, `pad: 1`)** untuk Java dan `96×48` untuk sel Bedrock `glyph_E7.png` — plus diekspor sebagai `CIPI-SMP-Logo-HD-3840x1920.png`. `cipi_paw` berukuran `9×9` logis. Keduanya memakai `ascent: 8`; karena logo setinggi 48px memakan ±6 baris teks di header TAB/scoreboard, generator otomatis menyisipkan 5 baris kosong sebelum & sesudahnya (header) / sesudahnya (scoreboard) agar tidak ada teks yang menimpa logo.
+- **Glyph tambahan (`extras`, 12 glyph `E715..E720`):** `cipi_logo` (`voxel_stacked`, `40×27` logis → `320×216` @8× NEAREST) & `cipi_wordmark` (`voxel_wordmark`, `47×9` logis → `376×72` @8×) dirender prosedural oleh `tools/voxel_logo.py`; `cipi_paw` + 9 ikon UI 7×7 (`ui_clock`, `ui_star`, `ui_coin`, `ui_shard`, `ui_players`, `ui_signal`, `ui_globe`, `ui_sword`, `ui_shield`) pada kanvas `9×9` (`36×36` @4×). Semuanya `ascent: 8`. Emblem 27px hanya membutuhkan **3 baris** ruang tumpahan di header TAB & MOTD, sedangkan wordmark 9px pas 1 baris scoreboard tanpa spacer sama sekali.
 - **Jangan ubah `unicode_page` (`E7`) atau UUID Bedrock** setelah dipasang kecuali kamu tahu konsekuensinya: urutan array `ranks` menentukan kode `U+E700`, `U+E701`, dst. Menyisipkan rank baru **paling aman di akhir array** agar kode rank lama tidak bergeser.
 
 ### Regenerate
@@ -204,5 +205,5 @@ python -m unittest discover -s tests -v
 
 ## Status Verifikasi
 
-- ✅ **Sudah diverifikasi otomatis (13 unit test + CI):** validitas JSON/YAML, kecocokan 23 kode Unicode (21 rank + logo + paw) di ItemsAdder ↔ Vanilla Java ↔ CraftEngine ↔ Bedrock `.mcpack`, **kesamaan piksel 1:1 antara glyph logis Java dan sel Bedrock `glyph_E7.png`**, **logo HD `768×384` tidak terpotong di keempat sisi + bodi opaque solid + PNG 4K `3840×1920`**, **sprite ping Nautical di ketiga pack Java (`ping_1` transparan penuh, `ping_5` tanpa hijau neon)**, pelestarian font vanilla (`include/default` & `unifont`), **21 gradasi isi & border unik tanpa piksel hitam pekat / latar gelap**, bobot prefix LuckPerms, pelestarian 100% setting live di luar field yang di-patch, invariant layout 60 slot (fixed-slot tak menimpa `3-20`, skin hanya dari cache live), semua `%animation:...%` terdaftar & bossbar live identik, batas 15 baris scoreboard unik, serta pelestarian 100% user, track, dan node non-prefix LuckPerms.
-- ✅ **Sudah berjalan di live Paper 26.3 (CraftEngine 26.11 v148 + TAB 6.2.1 + Geyser):** badge rank, bossbar, & format font `reference` terkonfirmasi tampil di game; v3.7 meningkatkan ketajaman logo & menyatukan tema TAB layout + scoreboard + ping bar. Setelah update v3.7, cukup cek ulang posisi kolom di GUI Scale kamu (disarankan GUI Scale 2–3).
+- ✅ **Sudah diverifikasi otomatis (13 unit test + CI):** validitas JSON/YAML, kecocokan 33 kode Unicode (21 rank + 12 glyph logo/UI) di ItemsAdder ↔ Vanilla Java ↔ CraftEngine ↔ Bedrock `.mcpack`, **kesamaan piksel 1:1 antara glyph logis Java dan sel Bedrock `glyph_E7.png`**, **logo voxel `320×216` tidak terpotong di keempat sisi + alpha murni 0/255 (NEAREST 8×) + PNG 4K `3840×1920`**, **nol elemen bergaris (`─`, `┃`, `▰`, dsb.) di scoreboard/header/footer/animasi UI & semua slash command ASCII murni**, **sprite ping Nautical di ketiga pack Java (`ping_1` transparan penuh, `ping_5` tanpa hijau neon)**, pelestarian font vanilla (`include/default` & `unifont`), **21 gradasi isi & border unik**, bobot prefix LuckPerms, pelestarian 100% setting live di luar field yang di-patch, invariant layout 60 slot (fixed-slot tak menimpa `3-20`, skin hanya dari cache live), semua `%animation:...%` terdaftar & bossbar live identik, scoreboard 8 baris unik tanpa baris kosong, serta pelestarian 100% user, track, dan node non-prefix LuckPerms.
+- ✅ **Sudah berjalan di live Paper 26.3 (CraftEngine 26.11 v148 + TAB 6.2.1 + Geyser):** badge rank, bossbar, & format font `reference` terkonfirmasi tampil di game; v3.8 mengganti scoreboard 14 baris berlogo besar menjadi clean scoreboard 8 baris berikon + logo voxel 3D sesuai referensi. Setelah update v3.8, jalankan `tab reload` + `ce reload all`, lalu rejoin & accept pack (disarankan GUI Scale 2–3).

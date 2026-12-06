@@ -835,7 +835,7 @@ bedrock:
   font:
     # Fonts matching these full-ID regexes use native Bedrock glyphs, including through font references.
     # Layout keeps Java advances, including positive and negative spacing.
-    # [CIPI] glyph Bedrock E700..E716 sudah diurus CipiSMP-Ranks-Bedrock.mcpack
+    # [CIPI] glyph Bedrock E700..E720 sudah diurus CipiSMP-Ranks-Bedrock.mcpack
     exclude: ["^minecraft:default$"]
     # Bitmap glyphs drawn in their source colors as standalone images in CraftEngine container titles and HUDs.
     # Select only backgrounds/icons used exclusively in these layouts. Chat, books, text displays

@@ -238,20 +238,23 @@ class RankPackTests(unittest.TestCase):
         sb_new = no_logo["scoreboard"]["scoreboards"]["scoreboard-1.20.3+"]
         base["scoreboard"]["scoreboards"]["scoreboard-1.20.3+"] = sb_new
         base["header-footer"]["designs"]["default"]["header"] = no_logo["header-footer"]["designs"]["default"]["header"]
+        base["header-footer"]["designs"]["default"]["footer"] = no_logo["header-footer"]["designs"]["default"]["footer"]
         self.assertTrue(base["layout"]["enabled"], "Base live awalnya memakai layout")
         self.assertFalse(no_logo["layout"]["enabled"], "config-no-logo: layout OFF (mode paling ringkas)")
         self.assertFalse(no_logo["playerlist-objective"]["enabled"])
-        self.assertEqual(no_logo["placeholders"]["time-format"], "hh:mm a")
+        self.assertEqual(no_logo["placeholders"]["time-format"], "HH:mm")
+        self.assertEqual(no_logo["placeholders"]["date-format"], "dd/MM/yy")
         base["layout"] = no_logo["layout"]
         base["playerlist-objective"]["enabled"] = False
-        base["placeholders"]["time-format"] = "hh:mm a"
+        base["placeholders"]["time-format"] = "HH:mm"
+        base["placeholders"]["date-format"] = "dd/MM/yy"
         self.assertEqual(base, no_logo, "Ada pengaturan lain di TAB config live yang ikut berubah!")
 
-        # Default v3.7: Nautical 3-column layout ON
+        # Default v3.8: Nautical 3-column layout ON
         with_logo = yaml.safe_load((sp_tab / "config.yml").read_text(encoding="utf-8"))
         compact = yaml.safe_load((sp_tab / "config-compact.yml").read_text(encoding="utf-8"))
         with_hp = yaml.safe_load((sp_tab / "config-with-health.yml").read_text(encoding="utf-8"))
-        self.assertTrue(with_logo["layout"]["enabled"], "v3.7 default: Nautical 3-kolom layout AKTIF")
+        self.assertTrue(with_logo["layout"]["enabled"], "v3.8 default: Nautical 3-kolom layout AKTIF")
         self.assertFalse(compact["layout"]["enabled"], "config-compact: layout OFF")
         compact_norm = yaml.safe_load((sp_tab / "config-compact.yml").read_text(encoding="utf-8"))
         compact_norm["layout"]["enabled"] = True
@@ -271,7 +274,7 @@ class RankPackTests(unittest.TestCase):
         lay = with_logo["layout"]
         self.assertFalse(with_logo["playerlist-objective"]["enabled"], "PLO wajib OFF saat Layout aktif")
         self.assertEqual(lay["direction"], "COLUMNS")
-        self.assertEqual(lay["empty-slot-ping-value"], 1000, "1000+ -> ping_1 (transparan di pack v3.7)")
+        self.assertEqual(lay["empty-slot-ping-value"], 1000, "1000+ -> ping_1 (transparan di pack v3.8)")
         self.assertEqual(lay["default-skin"], "mineskin:37e93c8e12cd426cb28fce31969e0674", "Pakai skin yg sudah tercache di live")
         self.assertIn("%s", lay["remaining-players-text"])
         lay_def = lay["layouts"]["default"]
@@ -303,42 +306,63 @@ class RankPackTests(unittest.TestCase):
         self.assertIn("%online%", by_slot[2])
         self.assertIn("/freerank", by_slot[52])
 
-        # v3.7 header: 5 blank lines ABOVE logo (bossbar clearance) + 5 blank lines BELOW logo (40px hang)
+        # v3.8 header: 5 blank lines ABOVE logo (bossbar clearance) + 3 blank lines BELOW logo (24px hang)
         hdr = with_logo["header-footer"]["designs"]["default"]["header"]
         logo_char = next(e["char"] for e in cfg_run["extras"] if e["id"] == "cipi_logo")
+        wordmark_char = next(e["char"] for e in cfg_run["extras"] if e["id"] == "cipi_wordmark")
         self.assertEqual(hdr[:5], ["", "", "", "", ""])
         self.assertIn(logo_char, hdr[5])
-        self.assertEqual(hdr[6:11], ["", "", "", "", ""])
-        self.assertEqual(hdr[11], "%animation:Separator_Long%")
-        self.assertIn("#F472B6", hdr[12])
+        self.assertEqual(hdr[6:9], ["", "", ""])
+        self.assertIn("ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ", hdr[9])
+        self.assertIn("#F472B6", hdr[9])
+        self.assertEqual(len(hdr), 11)
+        self.assertEqual(hdr[10], "&r")
         self.assertEqual(hdr, compact["header-footer"]["designs"]["default"]["header"])
-        logo_bottom = (7 - 8) + 48  # 47px
-        self.assertLess(logo_bottom, 6 * 9)
+        logo_bottom = (7 - 8) + 27  # 26px
+        self.assertLess(logo_bottom, 4 * 9)
+        ftr = with_logo["header-footer"]["designs"]["default"]["footer"]
 
-        # Default scoreboard: HD logo + mirrored Nautical separators (14 unique lines)
+        # Default scoreboard v3.8: 8 unique icon rows, 0 blank lines, 0 line/bar elements
         sb_logo = with_logo["scoreboard"]["scoreboards"]["scoreboard-1.20.3+"]
+        self.assertEqual(sb_logo["title"], "%animation:SB_Kicker%")
         logo_lines = sb_logo["lines"]
-        self.assertEqual(len(logo_lines), 14)
-        self.assertIn(logo_char, logo_lines[0])
-        self.assertEqual(logo_lines[1:6], ["&0 ", "&1 ", "&2 ", "&3 ", "&4 "])
-        self.assertIn("%animation:Separator%", logo_lines)
-        self.assertIn("%animation:Separator_Bottom%", logo_lines)
-        self.assertIn("%luckperms_prefix%", logo_lines[8])
+        self.assertEqual(len(logo_lines), 8)
+        self.assertIn(wordmark_char, logo_lines[0])
+        self.assertTrue(all(line.strip() for line in logo_lines), "Tidak boleh ada baris kosong di scoreboard v3.8")
+        for line in logo_lines:
+            self.assertTrue(any(0xE715 <= ord(ch) <= 0xE720 for ch in line), f"Baris tanpa ikon PUA: {line}")
+        self.assertIn("%luckperms_prefix%", logo_lines[2])
         for doc_lines in (sb_new["lines"], logo_lines):
             self.assertLessEqual(len(doc_lines), 15)
             self.assertEqual(len(doc_lines), len(set(doc_lines)))
 
         alt = yaml.safe_load((sp_tab / "scoreboard-full-no-logo.yml").read_text(encoding="utf-8"))
         alt_lines = alt["scoreboard-1.20.3+"]["lines"]
-        self.assertLessEqual(len(alt_lines), 15)
+        self.assertEqual(len(alt_lines), 9)
         self.assertEqual(len(alt_lines), len(set(alt_lines)), "Baris scoreboard alternatif harus unik")
+        self.assertTrue(any("%statistic_player_kills%" in l for l in alt_lines))
+        self.assertTrue(any("griefprevention" in l for l in alt_lines))
 
-        # animations.yml: Nautical palette, Separator_Bottom exists, bossbar untouched, no dangling %animation:X%
+        # Zero line/bar glyphs & zero Separator refs anywhere in UI (bossbar plugin config excluded)
+        forbidden_lines = ("─", "━", "┃", "│", "▰", "▱", "┄", "╌", "﹘", "﹣")
+        forbidden_refs = ("Separator", "%animation:Bullet%", "%animation:Clock%")
+        for blob in (hdr, ftr, logo_lines, alt_lines, sb_new["lines"], fixed):
+            joined = "\n".join(blob)
+            for bad in forbidden_lines + forbidden_refs:
+                self.assertNotIn(bad, joined)
+            plain = re.sub(r"<[^>]*>", "", joined)
+            for cmd in re.findall(r"/[^\s&%'\"]+", plain):
+                self.assertRegex(cmd, r"^/[A-Za-z0-9_]+$", f"Slash command di TAB wajib ASCII murni: {cmd}")
+
+        # animations.yml: Nautical palette, line-free UI, bossbar untouched, no dangling %animation:X%
         anim_raw = (sp_tab / "animations.yml").read_text(encoding="utf-8")
         anims = yaml.safe_load(anim_raw)
         base_anims = yaml.safe_load((ROOT / "templates" / "live" / "TAB-animations.base.yml").read_text(encoding="utf-8"))
         self.assertEqual(anims, base_anims)
-        self.assertIn("Separator_Bottom", anims)
+        self.assertIn("SB_Kicker", anims)
+        self.assertNotIn("Separator", anims)
+        self.assertNotIn("Separator_Long", anims)
+        self.assertNotIn("Separator_Bottom", anims)
         orig_anim_raw = subprocess.run(
             ["git", "show", "HEAD:templates/live/TAB-animations.base.yml"],
             cwd=ROOT, capture_output=True, text=True, check=True,
@@ -348,9 +372,12 @@ class RankPackTests(unittest.TestCase):
             self.assertEqual(anims[bb_key], orig_anims[bb_key], f"Animasi bossbar live {bb_key} tidak boleh berubah")
         for hex_col in ("#F472B6", "#C084FC", "#7DD3FC", "#FDE047"):
             self.assertIn(hex_col.upper(), anim_raw.upper())
-        ui_anim_json = json.dumps(
+        ui_anim_raw = json.dumps(
             {k: v for k, v in anims.items() if not k.startswith(("BB_", "Bossbar"))}, ensure_ascii=False
-        ).upper()
+        )
+        for bad in forbidden_lines:
+            self.assertNotIn(bad, ui_anim_raw, f"UI animation masih punya elemen bergaris: {bad!r}")
+        ui_anim_json = ui_anim_raw.upper()
         for stale_hex in ("#7DB7E5", "#AED3F1", "#5FA8DC", "#5CFC76"):
             self.assertNotIn(stale_hex.upper(), ui_anim_json, "Sisa palet Ice Blue lama di UI animations")
             for doc in (with_logo, compact, no_logo):
@@ -400,7 +427,7 @@ class RankPackTests(unittest.TestCase):
         nt_doc = ROOT / "docs" / "nametag-explained.png"
         self.assertTrue(nt_doc.is_file() and nt_doc.stat().st_size > 5000)
         logo_4k = DIST / "CIPI-SMP-Logo-HD-3840x1920.png"
-        self.assertTrue(logo_4k.is_file() and logo_4k.stat().st_size > 100_000)
+        self.assertTrue(logo_4k.is_file() and logo_4k.stat().st_size > 15_000)
         with Image.open(logo_4k) as im4k:
             self.assertEqual(im4k.size, (3840, 1920))
             self.assertEqual(im4k.mode, "RGBA")
@@ -474,11 +501,13 @@ class RankPackTests(unittest.TestCase):
 
             motd_raw = zf.read("Essentials/motd-cipi-logo.txt").decode("utf-8").splitlines()
             motd_lines = [ln for ln in motd_raw if ln and not ln.startswith("#")]
-            self.assertEqual(len(motd_lines), 11)
+            self.assertEqual(len(motd_lines), 9)
             logo_char = next(e["char"] for e in cfg_run["extras"] if e["id"] == "cipi_logo")
             self.assertIn(logo_char, motd_lines[0])
-            self.assertEqual(motd_lines[1:6], ["&r"] * 5, "5 spacer '&r' wajib agar teks tidak menimpa logo 48px")
-            self.assertIn("{DISPLAYNAME}", motd_lines[7])
+            self.assertEqual(motd_lines[1:4], ["&r"] * 3, "3 spacer '&r' wajib agar teks tidak menimpa logo voxel 27px")
+            self.assertIn("{DISPLAYNAME}", motd_lines[5])
+            for cmd in re.findall(r"(?<!<)/[^\s&]+", "\n".join(motd_lines)):
+                self.assertRegex(cmd, r"^/[A-Za-z0-9_]+$", f"Slash command di MOTD wajib ASCII murni: {cmd}")
 
     def test_11_vanilla_server_pack_no_itemsadder(self) -> None:
         vp_zip = DIST / "CipiSMP-Vanilla-Server-Pack.zip"
@@ -554,34 +583,44 @@ class RankPackTests(unittest.TestCase):
                 self.assertIn(tex_path, names)
 
     def test_13_hd_logo_and_nautical_ping_sprites(self) -> None:
-        """v3.7: 768x384 (8x) unclipped HD logo from master + Nautical ping sprites in all Java packs."""
+        """v3.8: 320x216 (8x) crisp 3D voxel logo, 47x9 wordmark, 9 pixel UI icons + Nautical ping sprites."""
         ns = self.cfg["namespace"]
         targets = [
-            (DIST / "CipiSMP-Ranks-Java-Vanilla.zip", f"assets/{ns}/textures/font/rank/cipi_logo.png", "assets/minecraft/textures/gui/sprites/icon/"),
-            (DIST / "CipiSMP-Ranks-ItemsAdder.zip", f"contents/{ns}/resourcepack/assets/{ns}/textures/font/rank/cipi_logo.png", f"contents/{ns}/resourcepack/assets/minecraft/textures/gui/sprites/icon/"),
+            (DIST / "CipiSMP-Ranks-Java-Vanilla.zip", f"assets/{ns}/textures/font/rank/", "assets/minecraft/textures/gui/sprites/icon/"),
+            (DIST / "CipiSMP-Ranks-ItemsAdder.zip", f"contents/{ns}/resourcepack/assets/{ns}/textures/font/rank/", f"contents/{ns}/resourcepack/assets/minecraft/textures/gui/sprites/icon/"),
             (
                 DIST / "CipiSMP-CraftEngine-Server-Pack.zip",
-                f"CraftEngine/resources/cipi_ranks/resourcepack/assets/{ns}/textures/font/rank/cipi_logo.png",
+                f"CraftEngine/resources/cipi_ranks/resourcepack/assets/{ns}/textures/font/rank/",
                 "CraftEngine/resources/cipi_ranks/resourcepack/assets/minecraft/textures/gui/sprites/icon/",
             ),
         ]
-        for zip_path, logo_path, icon_prefix in targets:
+        ui_ids = ("ui_clock", "ui_star", "ui_coin", "ui_shard", "ui_players", "ui_signal", "ui_globe", "ui_sword", "ui_shield")
+        extras_by_id = {e["id"]: e for e in self.cfg["extras"]}
+        for zip_path, rank_prefix, icon_prefix in targets:
             with zipfile.ZipFile(zip_path) as zf:
-                with Image.open(io.BytesIO(zf.read(logo_path))) as logo:
+                with Image.open(io.BytesIO(zf.read(rank_prefix + "cipi_logo.png"))) as logo:
                     logo = logo.convert("RGBA")
-                    self.assertEqual(logo.size, (768, 384), f"{zip_path.name}: logo bukan 8x HD 768x384")
+                    self.assertEqual(logo.size, (320, 216), f"{zip_path.name}: logo bukan 8x voxel 320x216")
                     alpha = logo.getchannel("A")
                     bbox = alpha.getbbox()
                     self.assertIsNotNone(bbox)
                     x0, y0, x1, y1 = bbox  # type: ignore[misc]
-                    self.assertGreaterEqual(x0, 8, "Swoosh kiri menyentuh tepi tekstur (terpotong)")
-                    self.assertLessEqual(x1, 760, "Swoosh kanan menyentuh tepi tekstur (terpotong)")
-                    self.assertGreaterEqual(y0, 4)
-                    self.assertLessEqual(y1, 380)
+                    self.assertGreaterEqual(x0, 8, "Outline kiri menyentuh tepi tekstur (terpotong)")
+                    self.assertLessEqual(x1, 312, "Twinkle kanan menyentuh tepi tekstur (terpotong)")
+                    self.assertGreaterEqual(y0, 8)
+                    self.assertLessEqual(y1, 208)
                     hist = alpha.histogram()
-                    self.assertGreater(hist[255], 30_000, "Bodi logo HD harus solid opaque (bukan alpha ~250 pudar)")
-                    self.assertGreater(sum(hist[1:255]), 5_000, "Tepi anti-aliased HD hilang")
-
+                    self.assertGreater(hist[255], 10_000, "Bodi logo voxel harus solid opaque")
+                    self.assertEqual(sum(hist[1:255]), 0, "Voxel 8x NEAREST harus tajam 100% (tanpa alpha tepi blur)")
+                with Image.open(io.BytesIO(zf.read(rank_prefix + "cipi_wordmark.png"))) as wm:
+                    self.assertEqual(wm.size, (376, 72), f"{zip_path.name}: wordmark bukan 8x 376x72")
+                for uid in ui_ids:
+                    ex = extras_by_id[uid]
+                    up = ex.get("upscale", self.cfg.get("upscale", 4))
+                    expected = (ex["width"] * up, ex["height"] * up)
+                    with Image.open(io.BytesIO(zf.read(f"{rank_prefix}{uid}.png"))) as uim:
+                        self.assertEqual(uim.size, expected, f"{zip_path.name}: {uid} bukan {expected}")
+                        self.assertIsNotNone(uim.convert("RGBA").getbbox(), f"{uid} kosong/transparan")
                 for name in ("ping_1.png", "ping_2.png", "ping_3.png", "ping_4.png", "ping_5.png", "ping_unknown.png"):
                     self.assertIn(icon_prefix + name, zf.namelist(), f"{zip_path.name} kurang sprite {name}")
                 with Image.open(io.BytesIO(zf.read(icon_prefix + "ping_1.png"))) as p1:
@@ -597,6 +636,10 @@ class RankPackTests(unittest.TestCase):
                         any(g > 220 and r < 120 and b < 120 for r, g, b in opaque),
                         "Masih ada hijau neon vanilla pada ping_5",
                     )
+        logo4k = DIST / "CIPI-SMP-Logo-HD-3840x1920.png"
+        self.assertTrue(logo4k.is_file())
+        with Image.open(logo4k) as l4:
+            self.assertEqual(l4.size, (3840, 1920))
 
 
 if __name__ == "__main__":

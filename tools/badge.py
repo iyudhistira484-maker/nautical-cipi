@@ -154,6 +154,61 @@ ICONS: Dict[str, Tuple[str, ...]] = {
         ".MMMMM.",
         "..DDD..",
     ),
+    # --- v3.8 Clean Scoreboard UI icons (7x7, no text bars/lines) ---
+    "clock": (
+        "..MMM..",
+        ".MHHHM.",
+        "MHHDMMD",
+        "MHMDDDM",
+        "MMMMMDD",
+        ".MDDDM.",
+        "..DDD..",
+    ),
+    "coin": (
+        "..MMM..",
+        ".MHHHM.",
+        "MHHDMMD",
+        "MHHDMMD",
+        "MDHDMMD",
+        ".MDDDM.",
+        "..DDD..",
+    ),
+    "shard": (
+        "...H...",
+        "..HHM..",
+        ".HHMMD.",
+        "HHMMMDD",
+        ".MMMDD.",
+        "..MDD..",
+        "...D...",
+    ),
+    "players": (
+        ".MM.MMM",
+        "MHMHHHM",
+        ".M.HHDM",
+        "HHHHHDD",
+        "HHHHHHM",
+        "HHHHHMM",
+        "DDDDDDD",
+    ),
+    "globe": (
+        "..MMM..",
+        ".MHHHM.",
+        "MHMHMDM",
+        "HHHHHHH",
+        "MDMDMDM",
+        ".MDDDM.",
+        "..DDD..",
+    ),
+    "signal": (
+        ".....HH",
+        ".....HM",
+        "..H..HM",
+        "..HM.HM",
+        "HHHM.HM",
+        "HHHMDDM",
+        "DDDDDDD",
+    ),
 }
 
 ICON_THEMES: Dict[str, Dict[str, str]] = {
@@ -163,6 +218,7 @@ ICON_THEMES: Dict[str, Dict[str, str]] = {
     "rose": {"H": "#FFF1F2", "M": "#FBCFE8", "D": "#F472B6"},
     "mint": {"H": "#ECFEFF", "M": "#A7F3D0", "D": "#34D399"},
     "lilac": {"H": "#FAF5FF", "M": "#E9D5FF", "D": "#C084FC"},
+    "sky": {"H": "#F0F9FF", "M": "#7DD3FC", "D": "#38BDF8"},
 }
 
 BLACK: RGBA = (0, 0, 0, 255)

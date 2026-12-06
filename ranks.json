@@ -35,7 +35,17 @@
     { "id": "free_cipi",   "group": "freerank",     "label": "GE CIPI",     "color": "#B45309", "color_to": "#D97706", "rim": "#FCD34D", "rim_to": "#FEF08A", "icon_left": "sparkle", "icon_theme": "cream", "weight": 100,  "category": "free",   "tab_sort": true, "store_name": "GE Cipi (Freerank)" }
   ],
   "extras": [
-    { "id": "cipi_logo", "kind": "logo", "source": "assets/cipi-logo.png", "width": 96, "height": 48, "ascent": 8, "upscale": 8, "pad": 1, "description": "Logo CIPI SMP HD (master 1158x582 RGBA -> tekstur 768x384 / 8x, siap layar 4K) untuk header TAB / scoreboard" },
-    { "id": "cipi_paw",  "kind": "icon", "icon": "paw", "icon_theme": "lilac", "width": 9, "height": 9, "ascent": 8, "description": "Ikon jejak kucing CIPI SMP untuk judul scoreboard / teks" }
+    { "id": "cipi_logo",     "kind": "voxel_stacked",  "width": 40, "height": 27, "ascent": 8, "upscale": 8, "description": "Emblem voxel 3D CIPI / SMP (sky-lilac & pink-lilac) untuk header TAB & MOTD" },
+    { "id": "cipi_paw",      "kind": "icon",           "icon": "paw",     "icon_theme": "lilac", "width": 9, "height": 9, "ascent": 8, "description": "Ikon jejak kucing CIPI SMP untuk judul / teks" },
+    { "id": "cipi_wordmark", "kind": "voxel_wordmark", "width": 47, "height": 9,  "ascent": 8, "upscale": 8, "description": "Wordmark voxel 3D CIPI SMP 1 baris (47x9) khusus scoreboard — tanpa spacer & tanpa menutupi judul" },
+    { "id": "ui_clock",      "kind": "icon",           "icon": "clock",   "icon_theme": "cream", "width": 9, "height": 9, "ascent": 8, "description": "Ikon jam untuk scoreboard / TAB" },
+    { "id": "ui_star",       "kind": "icon",           "icon": "star",    "icon_theme": "gold",  "width": 9, "height": 9, "ascent": 8, "description": "Ikon bintang emas untuk baris rank" },
+    { "id": "ui_coin",       "kind": "icon",           "icon": "coin",    "icon_theme": "gold",  "width": 9, "height": 9, "ascent": 8, "description": "Ikon koin emas untuk baris balance" },
+    { "id": "ui_shard",      "kind": "icon",           "icon": "shard",   "icon_theme": "lilac", "width": 9, "height": 9, "ascent": 8, "description": "Ikon kristal shard untuk baris shards" },
+    { "id": "ui_players",    "kind": "icon",           "icon": "players", "icon_theme": "sky",   "width": 9, "height": 9, "ascent": 8, "description": "Ikon pemain untuk baris online" },
+    { "id": "ui_signal",     "kind": "icon",           "icon": "signal",  "icon_theme": "mint",  "width": 9, "height": 9, "ascent": 8, "description": "Ikon sinyal untuk baris ping" },
+    { "id": "ui_globe",      "kind": "icon",           "icon": "globe",   "icon_theme": "sky",   "width": 9, "height": 9, "ascent": 8, "description": "Ikon globe untuk IP server" },
+    { "id": "ui_sword",      "kind": "icon",           "icon": "sword",   "icon_theme": "rose",  "width": 9, "height": 9, "ascent": 8, "description": "Ikon pedang untuk kills/deaths" },
+    { "id": "ui_shield",     "kind": "icon",           "icon": "shield",  "icon_theme": "sky",   "width": 9, "height": 9, "ascent": 8, "description": "Ikon perisai untuk klaim tanah" }
   ]
 }

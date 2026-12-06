@@ -1,227 +1,162 @@
 # ═══════════════════════════════════════════════════════════════
-#  ᴄɪᴘɪ sᴍᴘ — TAB Animations (v3.7 Nautical Rank UI Kit)
-#  Palette senada badge rank & logo CIPI SMP:
-#  Pink #F472B6 (MEMBER CIPI rim) → Lilac #C084FC → Sky #7DD3FC (POP CIPI rim)
-#  Highlight Ice #F5F3FF (MILK CIPI) + aksen Gold #FDE047 (STAR CIPI)
-#  Prinsip: smooth 3-stop shimmer, wave motion, breathing accents.
-#  CATATAN: root keys adalah nama animasi langsung (TANPA wrapper 'animations:').
+#  ᴄɪᴘɪ sᴍᴘ — TAB ANIMATIONS (V3.8 CLEAN NAUTICAL UI KIT)
+#  PALETTE SENADA BADGE RANK & LOGO VOXEL 3D CIPI SMP:
+#  PINK #F472B6 → LILAC #C084FC → SKY #7DD3FC + ICE #F5F3FF + GOLD #FDE047
+#  ATURAN V3.8: TANPA GARIS (tanpa ─── / ┃ / │ / ▰▱ / underline),
+#  FULL SMALL-CAPS untuk teks tampilan; perintah /cmd tetap ASCII biasa.
+#  BAGIAN BOSSBAR DI BAWAH DIPERTAHANKAN 100% DARI LIVE.
 # ═══════════════════════════════════════════════════════════════
 
-# ─── Brand Title (16-frame Nautical shimmer) ───
+# ─── BRAND TITLE (TAB header fallback tanpa logo) ───
 Brand_Title:
-  change-interval: 150
+  change-interval: 180
   texts:
-    - '<gradient:#F49ACD:#C289FC:#C2E6FE><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F4A9D5:#C084FC:#B9E3FD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F5B6DD:#C185FC:#ACDFFD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F5BFE2:#C38BFC:#9DDCFD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F5C2E3:#C895FC:#90D8FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F5BFE2:#CEA2FD:#85D5FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F5B6DD:#D5AFFD:#7ED3FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F4A9D5:#DABBFD:#7DD3FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F49ACD:#DFC4FE:#82D4FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F48BC4:#E1C9FE:#8CD7FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F47EBD:#E0C8FE:#99DAFD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F475B8:#DDC2FE:#A7DEFD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F472B6:#D9B8FD:#B5E2FD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F475B8:#D3ABFD:#C0E5FE><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F47EBD:#CC9EFD:#C6E7FE><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F48BC4:#C691FC:#C7E7FE><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F4ACD7:#D1A7FD:#86D5FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F4A8D5:#D6B1FD:#92D9FD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F49ECF:#D8B6FD:#A0DCFD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F48FC6:#D7B4FD:#ACE0FD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F481BE:#D3ACFD:#B2E1FD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F476B8:#CDA0FD:#B2E1FD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F472B6:#C793FC:#AADFFD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F476B8:#C289FC:#9EDCFD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F481BE:#C084FC:#90D8FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F48FC6:#C186FC:#84D5FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F49ECF:#C58EFC:#7ED3FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F4A8D5:#CB9AFD:#7ED3FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
 
-# ─── Scoreboard Title (13-frame Nautical shimmer, alt phase) ───
+# ─── SCOREBOARD KICKER (di atas wordmark voxel CIPI SMP) ───
+SB_Kicker:
+  change-interval: 180
+  texts:
+    - '<gradient:#F4A0D0:#D8B5FD:#9EDCFD><b>✦ ꜱᴛᴀᴛɪꜱᴛɪᴋ ✦</b></gradient>'
+    - '<gradient:#F492C8:#D7B5FD:#AADFFD><b>✦ ꜱᴛᴀᴛɪꜱᴛɪᴋ ✦</b></gradient>'
+    - '<gradient:#F483C0:#D4AEFD:#B2E1FD><b>✦ ꜱᴛᴀᴛɪꜱᴛɪᴋ ✦</b></gradient>'
+    - '<gradient:#F478B9:#CEA2FD:#B2E1FD><b>✦ ꜱᴛᴀᴛɪꜱᴛɪᴋ ✦</b></gradient>'
+    - '<gradient:#F472B6:#C895FC:#ACE0FD><b>✦ ꜱᴛᴀᴛɪꜱᴛɪᴋ ✦</b></gradient>'
+    - '<gradient:#F475B7:#C38AFC:#A0DCFD><b>✦ ꜱᴛᴀᴛɪꜱᴛɪᴋ ✦</b></gradient>'
+    - '<gradient:#F47EBD:#C085FC:#92D9FD><b>✦ ꜱᴛᴀᴛɪꜱᴛɪᴋ ✦</b></gradient>'
+    - '<gradient:#F48CC5:#C185FC:#86D5FC><b>✦ ꜱᴛᴀᴛɪꜱᴛɪᴋ ✦</b></gradient>'
+    - '<gradient:#F49BCD:#C48CFC:#7ED3FC><b>✦ ꜱᴛᴀᴛɪꜱᴛɪᴋ ✦</b></gradient>'
+    - '<gradient:#F4A7D4:#C998FD:#7ED3FC><b>✦ ꜱᴛᴀᴛɪꜱᴛɪᴋ ✦</b></gradient>'
+    - '<gradient:#F4ACD7:#D0A5FD:#84D5FC><b>✦ ꜱᴛᴀᴛɪꜱᴛɪᴋ ✦</b></gradient>'
+    - '<gradient:#F4AAD5:#D5B0FD:#90D8FC><b>✦ ꜱᴛᴀᴛɪꜱᴛɪᴋ ✦</b></gradient>'
+
+# ─── SCOREBOARD TITLE (dipakai varian tanpa wordmark) ───
 SB_Title:
-  change-interval: 150
+  change-interval: 180
   texts:
-    - '<gradient:#F5C2E3:#C895FC:#90D8FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F5BDE1:#D0A5FD:#83D5FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F4B1D9:#D7B5FD:#7DD3FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F49FCF:#DEC2FE:#80D4FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F48CC5:#E1C8FE:#8BD7FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F47CBC:#E0C7FE:#9BDBFD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F473B7:#DCBEFE:#ADE0FD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F473B7:#D5B0FD:#BCE4FE><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F47CBC:#CDA0FD:#C5E6FE><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F48CC5:#C691FC:#C7E7FE><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F49FCF:#C187FC:#C0E5FE><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F4B1D9:#C084FC:#B2E1FD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
-    - '<gradient:#F5BDE1:#C389FC:#A1DDFD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F47EBD:#D2A9FD:#B3E1FD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F475B7:#CC9DFD:#B1E1FD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F472B6:#C690FC:#A8DEFD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F478B9:#C287FC:#9BDBFD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F483C0:#C084FC:#8DD7FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F492C8:#C287FC:#82D4FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F4A0D0:#C691FC:#7DD3FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F4AAD5:#CC9DFD:#7FD4FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F4ACD7:#D2AAFD:#88D6FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F4A7D4:#D6B3FD:#95D9FD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F49BCD:#D8B6FD:#A3DDFD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#F48CC5:#D6B3FD:#AEE0FD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
 
-# ─── Separator atas (pink → lilac → sky) ───
-Separator:
-  change-interval: 200
-  texts:
-    - '<gradient:#DB2777:#C084FC:#0284C7>&m──────────────────&r'
-    - '<gradient:#DD2E7D:#C58FFC:#0E8CCC>&m──────────────────&r'
-    - '<gradient:#E4418D:#D2AAFD:#2C9FD9>&m──────────────────&r'
-    - '<gradient:#EB58A0:#E3CDFE:#53B8EA>&m──────────────────&r'
-    - '<gradient:#F26BB0:#F0E8FF:#71CBF7>&m──────────────────&r'
-    - '<gradient:#F472B6:#F5F3FF:#7DD3FC>&m──────────────────&r'
-    - '<gradient:#F26BB0:#F0E8FF:#71CBF7>&m──────────────────&r'
-    - '<gradient:#EB58A0:#E3CDFE:#53B8EA>&m──────────────────&r'
-    - '<gradient:#E4418D:#D2AAFD:#2C9FD9>&m──────────────────&r'
-    - '<gradient:#DD2E7D:#C58FFC:#0E8CCC>&m──────────────────&r'
-
-# ─── Separator bawah (mirror: sky → lilac → pink, unik anti-duplikat) ───
-Separator_Bottom:
-  change-interval: 200
-  texts:
-    - '<gradient:#0284C7:#C084FC:#DB2777>&m──────────────────&r'
-    - '<gradient:#0E8CCC:#C58FFC:#DD2E7D>&m──────────────────&r'
-    - '<gradient:#2C9FD9:#D2AAFD:#E4418D>&m──────────────────&r'
-    - '<gradient:#53B8EA:#E3CDFE:#EB58A0>&m──────────────────&r'
-    - '<gradient:#71CBF7:#F0E8FF:#F26BB0>&m──────────────────&r'
-    - '<gradient:#7DD3FC:#F5F3FF:#F472B6>&m──────────────────&r'
-    - '<gradient:#71CBF7:#F0E8FF:#F26BB0>&m──────────────────&r'
-    - '<gradient:#53B8EA:#E3CDFE:#EB58A0>&m──────────────────&r'
-    - '<gradient:#2C9FD9:#D2AAFD:#E4418D>&m──────────────────&r'
-    - '<gradient:#0E8CCC:#C58FFC:#DD2E7D>&m──────────────────&r'
-
-# ─── Header/footer full separator (60 spasi strikethrough) ───
-Separator_Long:
-  change-interval: 200
-  texts:
-    - '<gradient:#EC4899:#C084FC:#38BDF8>&m                                                            &r'
-    - '<gradient:#EF60A8:#C798FC:#58C7F9>&m                                                            &r'
-    - '<gradient:#F690C5:#D6C2FE:#9ADCFC>&m                                                            &r'
-    - '<gradient:#F9A8D4:#DDD6FE:#BAE6FD>&m                                                            &r'
-    - '<gradient:#F690C5:#D6C2FE:#9ADCFC>&m                                                            &r'
-    - '<gradient:#EF60A8:#C798FC:#58C7F9>&m                                                            &r'
-
-# ─── Section Heading — Profile (Cute/Member pink-lilac) ───
+# ─── SECTION HEADINGS (tanpa garis, small-caps bold) ───
 SB_Heading_Profile:
   change-interval: 250
   texts:
     - '<gradient:#F472B6:#C084FC>&lᴘʀᴏꜰɪʟᴇ</gradient>'
-    - '<gradient:#F583BF:#C490FC>&lᴘʀᴏꜰɪʟᴇ</gradient>'
-    - '<gradient:#F8ACD4:#CEADFD>&lᴘʀᴏꜰɪʟᴇ</gradient>'
-    - '<gradient:#FBD6EA:#D9CAFE>&lᴘʀᴏꜰɪʟᴇ</gradient>'
-    - '<gradient:#FCE7F3:#DDD6FE>&lᴘʀᴏꜰɪʟᴇ</gradient>'
-    - '<gradient:#FBD6EA:#D9CAFE>&lᴘʀᴏꜰɪʟᴇ</gradient>'
-    - '<gradient:#F8ACD4:#CEADFD>&lᴘʀᴏꜰɪʟᴇ</gradient>'
-    - '<gradient:#F583BF:#C490FC>&lᴘʀᴏꜰɪʟᴇ</gradient>'
+    - '<gradient:#F47DBC:#C48DFC>&lᴘʀᴏꜰɪʟᴇ</gradient>'
+    - '<gradient:#F48BC4:#CA99FD>&lᴘʀᴏꜰɪʟᴇ</gradient>'
+    - '<gradient:#F49DCE:#D1A9FD>&lᴘʀᴏꜰɪʟᴇ</gradient>'
+    - '<gradient:#F4AED8:#D9B8FD>&lᴘʀᴏꜰɪʟᴇ</gradient>'
+    - '<gradient:#F49DCE:#D1A9FD>&lᴘʀᴏꜰɪʟᴇ</gradient>'
+    - '<gradient:#F48BC4:#CA99FD>&lᴘʀᴏꜰɪʟᴇ</gradient>'
+    - '<gradient:#F47DBC:#C48DFC>&lᴘʀᴏꜰɪʟᴇ</gradient>'
 
-# ─── Section Heading — Statistics (Milk Cipi violet) ───
 SB_Heading_Stats:
   change-interval: 250
   texts:
-    - '<gradient:#C084FC:#8B5CF6>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
-    - '<gradient:#C894FC:#9369F7>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
-    - '<gradient:#DABCFE:#A888FA>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
-    - '<gradient:#EDE3FF:#BCA8FC>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
-    - '<gradient:#F5F3FF:#C4B5FD>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
-    - '<gradient:#EDE3FF:#BCA8FC>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
-    - '<gradient:#DABCFE:#A888FA>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
-    - '<gradient:#C894FC:#9369F7>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
+    - '<gradient:#C084FC:#7DD3FC>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
+    - '<gradient:#C48DFC:#87D6FC>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
+    - '<gradient:#CA99FD:#94D9FD>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
+    - '<gradient:#D1A9FD:#A5DEFD>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
+    - '<gradient:#D9B8FD:#B5E2FD>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
+    - '<gradient:#D1A9FD:#A5DEFD>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
+    - '<gradient:#CA99FD:#94D9FD>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
+    - '<gradient:#C48DFC:#87D6FC>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
 
-# ─── Section Heading — Server (Pop Cipi sky) ───
 SB_Heading_Server:
   change-interval: 250
   texts:
-    - '<gradient:#7DD3FC:#38BDF8>&lꜱᴇʀᴠᴇʀ</gradient>'
-    - '<gradient:#8ED9FC:#4BC3F9>&lꜱᴇʀᴠᴇʀ</gradient>'
-    - '<gradient:#B6E6FE:#79D2FA>&lꜱᴇʀᴠᴇʀ</gradient>'
-    - '<gradient:#DFF3FF:#A7E0FC>&lꜱᴇʀᴠᴇʀ</gradient>'
-    - '<gradient:#F0F9FF:#BAE6FD>&lꜱᴇʀᴠᴇʀ</gradient>'
-    - '<gradient:#DFF3FF:#A7E0FC>&lꜱᴇʀᴠᴇʀ</gradient>'
-    - '<gradient:#B6E6FE:#79D2FA>&lꜱᴇʀᴠᴇʀ</gradient>'
-    - '<gradient:#8ED9FC:#4BC3F9>&lꜱᴇʀᴠᴇʀ</gradient>'
+    - '<gradient:#7DD3FC:#C084FC>&lѕᴇʀᴠᴇʀ</gradient>'
+    - '<gradient:#87D6FC:#C48DFC>&lѕᴇʀᴠᴇʀ</gradient>'
+    - '<gradient:#94D9FD:#CA99FD>&lѕᴇʀᴠᴇʀ</gradient>'
+    - '<gradient:#A5DEFD:#D1A9FD>&lѕᴇʀᴠᴇʀ</gradient>'
+    - '<gradient:#B5E2FD:#D9B8FD>&lѕᴇʀᴠᴇʀ</gradient>'
+    - '<gradient:#A5DEFD:#D1A9FD>&lѕᴇʀᴠᴇʀ</gradient>'
+    - '<gradient:#94D9FD:#CA99FD>&lѕᴇʀᴠᴇʀ</gradient>'
+    - '<gradient:#87D6FC:#C48DFC>&lѕᴇʀᴠᴇʀ</gradient>'
 
-# ─── Section Heading — Footer IP ───
 SB_Heading_Footer:
   change-interval: 250
   texts:
-    - '<gradient:#F472B6:#38BDF8>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
-    - '<gradient:#E776C8:#58C7F9>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
-    - '<gradient:#CD80EA:#9ADCFC>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
-    - '<gradient:#C084FC:#BAE6FD>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
-    - '<gradient:#CD80EA:#9ADCFC>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
-    - '<gradient:#E776C8:#58C7F9>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
+    - '<gradient:#F472B6:#7DD3FC>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
+    - '<gradient:#F47DBC:#87D6FC>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
+    - '<gradient:#F48BC4:#94D9FD>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
+    - '<gradient:#F49DCE:#A5DEFD>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
+    - '<gradient:#F4AED8:#B5E2FD>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
+    - '<gradient:#F49DCE:#A5DEFD>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
+    - '<gradient:#F48BC4:#94D9FD>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
+    - '<gradient:#F47DBC:#87D6FC>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
 
-# ─── Bullet ┃ traveling Nautical pulse ───
-Bullet:
-  change-interval: 250
-  texts:
-    - '<#F472B6>┃'
-    - '<#E179CF>┃'
-    - '<#CE7FE9>┃'
-    - '<#BA8BFC>┃'
-    - '<#A2A8FC>┃'
-    - '<#89C5FC>┃'
-    - '<#89C5FC>┃'
-    - '<#A2A8FC>┃'
-    - '<#BA8BFC>┃'
-    - '<#CE7FE9>┃'
-    - '<#E179CF>┃'
-    - '<#F472B6>┃'
-
-# ─── Clock icon (Star Cipi gold breath) ───
-Clock:
-  change-interval: 500
-  texts:
-    - '<#FDE047>⌚'
-    - '<#F9BF29>⌚'
-    - '<#F59E0B>⌚'
-    - '<#F9BF29>⌚'
-
-# ─── Progress Timer (16 frame smooth Nautical) ───
-Timer:
-  change-interval: 400
-  texts:
-    - '<gradient:#F472B6:#C084FC:#7DD3FC>▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱</gradient>'
-    - '<gradient:#F472B6:#C084FC:#7DD3FC>▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱</gradient>'
-    - '<gradient:#F472B6:#C084FC:#7DD3FC>▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱</gradient>'
-    - '<gradient:#F472B6:#C084FC:#7DD3FC>▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱</gradient>'
-    - '<gradient:#F472B6:#C084FC:#7DD3FC>▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱</gradient>'
-    - '<gradient:#F472B6:#C084FC:#7DD3FC>▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱</gradient>'
-    - '<gradient:#F472B6:#C084FC:#7DD3FC>▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱</gradient>'
-    - '<gradient:#F472B6:#C084FC:#7DD3FC>▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱</gradient>'
-    - '<gradient:#F472B6:#C084FC:#7DD3FC>▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱</gradient>'
-    - '<gradient:#F472B6:#C084FC:#7DD3FC>▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱</gradient>'
-    - '<gradient:#F472B6:#C084FC:#7DD3FC>▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱</gradient>'
-    - '<gradient:#F472B6:#C084FC:#7DD3FC>▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱</gradient>'
-    - '<gradient:#F472B6:#C084FC:#7DD3FC>▰▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱</gradient>'
-    - '<gradient:#F9A8D4:#DDD6FE:#BAE6FD>▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱▱</gradient>'
-    - '<gradient:#FDE047:#F5F3FF:#FDE047>▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱</gradient>'
-    - '<gradient:#F472B6:#C084FC:#7DD3FC>▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰</gradient>'
-
-# ─── Announcement rotator — kategori (sinkron dgn Line2 & Line3) ───
+# ─── Announcement rotator — kategori aktif bergradasi (pemisah titik •, tanpa │ / underline) ───
 Announcement_Line1:
   change-interval: 15000
   texts:
-    - '&7&nᴅɪꜱᴄᴏʀᴅ&r &8│ &fꜱᴛᴏʀᴇ &8│ &fꜰʀᴇᴇʀᴀɴᴋ &8│ &fʜᴇʟᴘ'
-    - '&fᴅɪꜱᴄᴏʀᴅ &8│ &7&nꜱᴛᴏʀᴇ&r &8│ &fꜰʀᴇᴇʀᴀɴᴋ &8│ &fʜᴇʟᴘ'
-    - '&fᴅɪꜱᴄᴏʀᴅ &8│ &fꜱᴛᴏʀᴇ &8│ &7&nꜰʀᴇᴇʀᴀɴᴋ&r &8│ &fʜᴇʟᴘ'
-    - '&fᴅɪꜱᴄᴏʀᴅ &8│ &fꜱᴛᴏʀᴇ &8│ &fꜰʀᴇᴇʀᴀɴᴋ &8│ &7&nʜᴇʟᴘ&r'
+    - '<gradient:#F472B6:#C084FC><b>ᴅɪѕᴄᴏʀᴅ</b></gradient> &8• &7ѕᴛᴏʀᴇ &8• &7ꜰʀᴇᴇʀᴀɴᴋ &8• &7ʜᴇʟᴘ'
+    - '&7ᴅɪѕᴄᴏʀᴅ &8• <gradient:#FDE047:#F472B6><b>ѕᴛᴏʀᴇ</b></gradient> &8• &7ꜰʀᴇᴇʀᴀɴᴋ &8• &7ʜᴇʟᴘ'
+    - '&7ᴅɪѕᴄᴏʀᴅ &8• &7ѕᴛᴏʀᴇ &8• <gradient:#FCD34D:#FEF08A><b>ꜰʀᴇᴇʀᴀɴᴋ</b></gradient> &8• &7ʜᴇʟᴘ'
+    - '&7ᴅɪѕᴄᴏʀᴅ &8• &7ѕᴛᴏʀᴇ &8• &7ꜰʀᴇᴇʀᴀɴᴋ &8• <gradient:#7DD3FC:#C084FC><b>ʜᴇʟᴘ</b></gradient>'
 
-# ─── Announcement rotator — deskripsi ───
+# ─── Announcement rotator — deskripsi (sinkron 15 detik) ───
 Announcement_Line2:
   change-interval: 15000
   texts:
-    - '&fɢᴀʙᴜɴɢ ᴅɪꜱᴄᴏʀᴅ ᴜɴᴛᴜᴋ ɪɴꜰᴏ ᴇᴠᴇɴᴛ & ɢɪᴠᴇᴀᴡᴀʏ!'
+    - '&fɢᴀʙᴜɴɢ ᴅɪѕᴄᴏʀᴅ ᴜɴᴛᴜᴋ ɪɴꜰᴏ ᴇᴠᴇɴᴛ & ɢɪᴠᴇᴀᴡᴀʏ!'
     - '&fᴅɪѕᴋᴏɴ 30%% ꜱᴇᴍᴜᴀ ʀᴀɴᴋ — ᴅᴜᴋᴜɴɢ ꜱᴇʀᴠᴇʀ!'
     - '&fᴋʟᴀɪᴍ ʀᴀɴᴋ ɢʀᴀᴛɪѕ GE CIPI ꜱᴇᴋᴀʀᴀɴɢ!'
     - '&fʙᴜᴛᴜʜ ʙᴀɴᴛᴜᴀɴ? ʜᴜʙᴜɴɢɪ ꜱᴛᴀꜰꜰ ʏᴀɴɢ ᴏɴʟɪɴᴇ!'
 
-# ─── Announcement rotator — perintah ───
+# ─── Announcement rotator — perintah (ASCII biasa agar mudah diketik) ───
 Announcement_Line3:
   change-interval: 15000
   texts:
-    - '<gradient:#C084FC:#7DD3FC><b>/discord</b></gradient> &8• &7ᴅɪѕᴄᴏʀᴅ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ'
-    - '<gradient:#FDE047:#F472B6><b>/buy</b></gradient> &8• &7ѕᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ'
+    - '<gradient:#C084FC:#7DD3FC><b>/discord</b></gradient> &8• <gradient:#C084FC:#7DD3FC>ᴅɪѕᴄᴏʀᴅ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
+    - '<gradient:#FDE047:#F472B6><b>/buy</b></gradient> &8• <gradient:#FDE047:#F59E0B>ѕᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
     - '<gradient:#FCD34D:#FEF08A><b>/freerank</b></gradient> &8• &7ɢʀᴀᴛɪѕ ᴜɴᴛᴜᴋ ꜱᴇᴍᴜᴀ!'
-    - '<gradient:#F472B6:#C084FC:#7DD3FC><b>/onlinestaff</b></gradient> &8• &7ᴀᴛᴀᴜ &f/ʜᴇʟᴘ'
+    - '<gradient:#F472B6:#C084FC:#7DD3FC><b>/onlinestaff</b></gradient> &8• &7ᴀᴛᴀᴜ &f/help'
 
-# ─── Footer brand tag (Nautical star blink) ───
-Footer_Tag:
-  change-interval: 500
+# ─── Footer tagline (menggantikan progress-bar ▰▱ lama — tanpa blok bar) ───
+Timer:
+  change-interval: 350
   texts:
-    - '&8[<gradient:#F472B6:#C084FC:#7DD3FC>&l✦</gradient>&8] &fcipismp.my.id'
-    - '&8[<gradient:#F68E9A:#CDA0FD:#9DD6CF>&l✦</gradient>&8] &fcipismp.my.id'
-    - '&8[<gradient:#FBC463:#E8D7FE:#DDDD74>&l✦</gradient>&8] &fcipismp.my.id'
-    - '&8[<gradient:#FDE047:#F5F3FF:#FDE047>&l✦</gradient>&8] &fcipismp.my.id'
-    - '&8[<gradient:#FBC563:#E8D7FE:#DDDD74>&l✦</gradient>&8] &fcipismp.my.id'
-    - '&8[<gradient:#F68E9A:#CDA0FD:#9DD6CF>&l✦</gradient>&8] &fcipismp.my.id'
+    - '<gradient:#F4ACD7:#D1A7FD:#86D5FC><b>✦ ᴛᴇʀɪᴍᴀ ᴋᴀѕɪʜ ꜱᴜᴅᴀʜ ʙᴇʀᴍᴀɪɴ ᴅɪ ᴄɪᴘɪ sᴍᴘ ✦</b></gradient>'
+    - '<gradient:#F4A4D2:#D7B4FD:#9ADBFD><b>✦ ᴛᴇʀɪᴍᴀ ᴋᴀѕɪʜ ꜱᴜᴅᴀʜ ʙᴇʀᴍᴀɪɴ ᴅɪ ᴄɪᴘɪ sᴍᴘ ✦</b></gradient>'
+    - '<gradient:#F48FC6:#D7B4FD:#ACE0FD><b>✦ ᴛᴇʀɪᴍᴀ ᴋᴀѕɪʜ ꜱᴜᴅᴀʜ ʙᴇʀᴍᴀɪɴ ᴅɪ ᴄɪᴘɪ sᴍᴘ ✦</b></gradient>'
+    - '<gradient:#F47BBB:#D0A6FD:#B3E1FD><b>✦ ᴛᴇʀɪᴍᴀ ᴋᴀѕɪʜ ꜱᴜᴅᴀʜ ʙᴇʀᴍᴀɪɴ ᴅɪ ᴄɪᴘɪ sᴍᴘ ✦</b></gradient>'
+    - '<gradient:#F472B6:#C793FC:#AADFFD><b>✦ ᴛᴇʀɪᴍᴀ ᴋᴀѕɪʜ ꜱᴜᴅᴀʜ ʙᴇʀᴍᴀɪɴ ᴅɪ ᴄɪᴘɪ sᴍᴘ ✦</b></gradient>'
+    - '<gradient:#F47BBB:#C186FC:#96DAFD><b>✦ ᴛᴇʀɪᴍᴀ ᴋᴀѕɪʜ ꜱᴜᴅᴀʜ ʙᴇʀᴍᴀɪɴ ᴅɪ ᴄɪᴘɪ sᴍᴘ ✦</b></gradient>'
+    - '<gradient:#F48FC6:#C186FC:#84D5FC><b>✦ ᴛᴇʀɪᴍᴀ ᴋᴀѕɪʜ ꜱᴜᴅᴀʜ ʙᴇʀᴍᴀɪɴ ᴅɪ ᴄɪᴘɪ sᴍᴘ ✦</b></gradient>'
+    - '<gradient:#F4A4D2:#C894FC:#7DD3FC><b>✦ ᴛᴇʀɪᴍᴀ ᴋᴀѕɪʜ ꜱᴜᴅᴀʜ ʙᴇʀᴍᴀɪɴ ᴅɪ ᴄɪᴘɪ sᴍᴘ ✦</b></gradient>'
 
+# ─── Footer brand tag (full small-caps, tanpa kurung siku bergaris) ───
+Footer_Tag:
+  change-interval: 400
+  texts:
+    - '<gradient:#F4ACD7:#D1A7FD:#86D5FC><b>✦ ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ ✦</b></gradient>'
+    - '<gradient:#F49ECF:#D8B6FD:#A0DCFD><b>✦ ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ ✦</b></gradient>'
+    - '<gradient:#F481BE:#D3ACFD:#B2E1FD><b>✦ ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ ✦</b></gradient>'
+    - '<gradient:#F472B6:#C793FC:#AADFFD><b>✦ ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ ✦</b></gradient>'
+    - '<gradient:#F481BE:#C084FC:#90D8FC><b>✦ ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ ✦</b></gradient>'
+    - '<gradient:#F49ECF:#C58EFC:#7ED3FC><b>✦ ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ ✦</b></gradient>'
 
 # ═══════════════════════════════════════════════════════════════
 #  ᴄɪᴘɪ sᴍᴘ — BOSS BAR ANIMATIONS
