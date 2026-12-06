@@ -9,102 +9,102 @@
 "owner":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<FF2E4C><b>OWNER</b> <r>"
+  # tagprefix: "<gradient:#B91C1C:#F97316><b>OWNER</b></gradient> <r>"
 
 "co-owner":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<FF7A1A><b>CO-OWNER</b> <r>"
+  # tagprefix: "<gradient:#C2410C:#F43F5E><b>CO-OWNER</b></gradient> <r>"
 
 "manager":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<D946EF><b>MANAGER</b> <r>"
+  # tagprefix: "<gradient:#A21CAF:#D946EF><b>MANAGER</b></gradient> <r>"
 
 "sr-admin":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<F43F5E><b>SR-ADMIN</b> <r>"
+  # tagprefix: "<gradient:#9F1239:#E11D48><b>SR-ADMIN</b></gradient> <r>"
 
 "admin":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<22C55E><b>ADMIN</b> <r>"
+  # tagprefix: "<gradient:#15803D:#16A34A><b>ADMIN</b></gradient> <r>"
 
 "sr-moderator":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<3B82F6><b>SR-MOD</b> <r>"
+  # tagprefix: "<gradient:#1E40AF:#2563EB><b>SR-MOD</b></gradient> <r>"
 
 "moderator":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<06B6D4><b>MOD</b> <r>"
+  # tagprefix: "<gradient:#0E7490:#0891B2><b>MOD</b></gradient> <r>"
 
 "helper":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<84CC16><b>HELPER</b> <r>"
+  # tagprefix: "<gradient:#3F6212:#65A30D><b>HELPER</b></gradient> <r>"
 
 "trainee":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<94A3B8><b>TRAINEE</b> <r>"
+  # tagprefix: "<gradient:#475569:#64748B><b>TRAINEE</b></gradient> <r>"
 
 "legend":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<FFC400><b>STAR CIPI</b> <r>"
+  # tagprefix: "<gradient:#A16207:#CA8A04><b>STAR CIPI</b></gradient> <r>"
 
 "elite":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<B79CFF><b>MILK CIPI</b> <r>"
+  # tagprefix: "<gradient:#5B21B6:#8B5CF6><b>MILK CIPI</b></gradient> <r>"
 
 "mvp":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<2EC4FF><b>POP CIPI</b> <r>"
+  # tagprefix: "<gradient:#0369A1:#0284C7><b>POP CIPI</b></gradient> <r>"
 
 "vip":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<FF5CB3><b>CUTE CIPI</b> <r>"
+  # tagprefix: "<gradient:#BE185D:#EC4899><b>CUTE CIPI</b></gradient> <r>"
 
 "default":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<CBD5E1><b>MEMBER</b> <r>"
+  # tagprefix: "<gradient:#7E22CE:#DB2777><b>MEMBER CIPI</b></gradient> <r>"
 
 "youtube":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<FF0033><b>YOUTUBE</b> <r>"
+  # tagprefix: "<gradient:#7F1D1D:#FF0033><b>YOUTUBE</b></gradient> <r>"
 
 "twitch":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<9146FF><b>TWITCH</b> <r>"
+  # tagprefix: "<gradient:#4C1D95:#7C3AED><b>TWITCH</b></gradient> <r>"
 
 "media":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<38BDF8><b>MEDIA</b> <r>"
+  # tagprefix: "<gradient:#0369A1:#0D9488><b>MEDIA</b></gradient> <r>"
 
 "builder":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<F59E0B><b>BUILDER</b> <r>"
+  # tagprefix: "<gradient:#451A03:#92400E><b>BUILDER</b></gradient> <r>"
 
 "developer":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<6366F1><b>DEVELOPER</b> <r>"
+  # tagprefix: "<gradient:#1E1B4B:#4F46E5><b>DEVELOPER</b></gradient> <r>"
 
 "event":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<10B981><b>EVENT</b> <r>"
+  # tagprefix: "<gradient:#0F766E:#059669><b>EVENT</b></gradient> <r>"
 
 _DEFAULT_:
   tabprefix: "%luckperms_prefix% "

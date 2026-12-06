@@ -14,6 +14,15 @@ Tabel lengkap karakter Unicode & placeholder: **[`dist/glyph-map.md`](dist/glyph
 
 ---
 
+## Desain v3 — Full Gradasi (Sesuai Referensi)
+
+- **Tanpa latar hitam & tanpa cap samping:** seluruh isi badge adalah **gradasi warna kiri → kanan** yang cerah, dengan **border 1px terang sewarna gradasi** di keempat sisinya + *inner bevel* halus.
+- **20 rank = 20 gradasi unik:** setiap rank punya pasangan warna isi (`color` → `color_to`) dan border (`rim` → `rim_to`) yang berbeda satu sama lain — diuji otomatis agar tidak ada yang kembar.
+- **Ikon 7×7 per rank:** mahkota, petir, berlian, pedang, perisai, bintang emas (dengan kilau putih seperti referensi `MEMBER CIPI`), hati, tombol play YouTube, bubble chat Twitch, kamera, palu, dan kode `<>`.
+- **Font piksel 5×5 gaya Nautical:** huruf putih bersih dengan bayangan 1px sewarna gelap (bukan blok hitam).
+
+---
+
 ## Cara Kerja (Kenapa Bisa Sama di Java & HP/Bedrock)
 
 Semua badge memakai **karakter Unicode PUA yang dikunci** di halaman **`U+E700`–`U+E713`**:
@@ -30,10 +39,10 @@ Semua badge memakai **karakter Unicode PUA yang dikunci** di halaman **`U+E700`�
 
 | File | Fungsi |
 |---|---|
-| `CipiSMP-Ranks-ItemsAdder.zip` | **Direkomendasikan.** Berisi `contents/cipi_ranks/...` untuk diekstrak ke `plugins/ItemsAdder/`. Style default `compact` (9px, jarak 1px antar-baris chat/TAB). |
-| `CipiSMP-Ranks-Bedrock.mcpack` | Taruh di `plugins/Geyser-Spigot/packs/` agar pemain HP/Bedrock melihat badge yang sama. |
+| `CipiSMP-Ranks-ItemsAdder.zip` | **Direkomendasikan.** Berisi `contents/cipi_ranks/...` untuk diekstrak ke `plugins/ItemsAdder/`. Style default `compact` (9px, tidak menumpuk antar-baris chat/TAB). |
+| `CipiSMP-Ranks-Bedrock.mcpack` | Taruh di `plugins/Geyser-Spigot/packs/` agar pemain HP/Bedrock melihat badge yang sama (1× piksel logis di tengah sel 128×128, sama seperti pack Nautical asli). |
 | `CipiSMP-Ranks-Java-Vanilla.zip` | Alternatif **tanpa ItemsAdder** (resource pack Java mandiri). Jangan dipakai bersamaan dengan pack ItemsAdder. |
-| `CipiSMP-Ranks-*-chunky.*` | Varian `chunky` (10px, bingkai hitam penuh seperti galeri Nautical V3; badge menempel rapat antar-baris). |
+| `CipiSMP-Ranks-*-chunky.*` | Varian `chunky` (**11px**, bingkai ganda + celah 1px persis proporsi gambar referensi). Cocok untuk **GUI/scoreboard/menu/hologram** — jangan dipakai untuk chat/TAB 9px karena barisnya akan saling meniban 2px. |
 | `CipiSMP-Ranks-Configs.zip` | Semua file di `configs/` + `glyph-map.md` dalam satu unduhan. |
 | `CARA-PAKAI.txt` | Panduan singkat 5 langkah (juga tersedia di folder Google Drive). |
 | `configs/luckperms-commands.txt` | Perintah `lp group ... meta setprefix` siap tempel di konsol. |
@@ -98,22 +107,31 @@ Semua definisi rank ada di **`ranks.json`**:
 
 ```json
 {
-  "id": "star_cipi",
-  "group": "legend",
-  "label": "STAR CIPI",
-  "color": "#FFC400",
+  "id": "member",
+  "group": "default",
+  "label": "MEMBER CIPI",
+  "color": "#7E22CE",
+  "color_to": "#DB2777",
+  "rim": "#C084FC",
+  "rim_to": "#F472B6",
   "icon_left": "star",
-  "weight": 140,
-  "category": "donasi",
+  "icon_theme": "gold",
+  "weight": 10,
+  "category": "member",
   "tab_sort": true
 }
 ```
 
-- **Ikon yang tersedia (`icon_left` / `icon_right`):** `""` (kosong), `"star"`, `"sparkle"`, `"heart"`, `"crown"`, `"cross"`, `"gem"`, `"bolt"`.
+- **Warna gradasi:**
+  - `color` → `color_to`: gradasi isi badge dari kiri ke kanan (pilih warna menengah agar teks putih tetap kontras).
+  - `rim` → `rim_to`: gradasi border terang dari kiri ke kanan.
+  - Jika `color_to`/`rim`/`rim_to` dikosongkan, renderer otomatis membuat gradasi dari `color`. Pastikan tiap rank tetap punya kombinasi unik.
+- **Ikon (`icon_left` / `icon_right`):** `""` (kosong), `"star"`, `"crown"`, `"bolt"`, `"gem"`, `"heart"`, `"sparkle"`, `"shield"`, `"sword"`, `"play"`, `"chat"`, `"camera"`, `"hammer"`, `"code"`, `"cross"`.
+- **Tema warna ikon (`icon_theme`):** `"gold"` (emas ala referensi), `"cream"` (emas-putih untuk latar hangat), `"ice"` (putih-perak), `"rose"` (pink lembut), `"mint"` (hijau mint), `"lilac"` (ungu muda).
 - **Style:**
-  - `compact` (default, **9px**, `ascent: 8`) — pas 1 baris chat/TAB dengan jarak 1px antar-baris.
-  - `chunky` (**10px**, `ascent: 9`) — bingkai hitam penuh di atas & bawah seperti galeri Nautical.
-- **Batas lebar:** usahakan total teks + ikon **≤ 62px logis** (contoh terlebar saat ini: `STAR CIPI` + bintang = 62px). Jika lebih lebar, skala integer di sheet Bedrock turun ke 1× dan generator akan memberi peringatan.
+  - `compact` (default, **9px**, `ascent: 8`) — pas 1 baris chat/TAB tanpa meniban baris lain.
+  - `chunky` (**11px**, `ascent: 9`) — bingkai ganda + celah 1px persis proporsi referensi; gunakan untuk GUI/menu/scoreboard/hologram dengan jarak baris ≥ 12px.
+- **Batas lebar:** maksimal **124px logis** agar muat di sel Bedrock 128×128 tanpa menyentuh tepi (terlebar saat ini: `MEMBER CIPI` = 75px).
 - **Jangan ubah `unicode_page` (`E7`) atau UUID Bedrock** setelah dipasang kecuali kamu tahu konsekuensinya: urutan array `ranks` menentukan kode `U+E700`, `U+E701`, dst. Menyisipkan rank baru **paling aman di akhir array** agar kode rank lama tidak bergeser.
 
 ### Regenerate
@@ -127,7 +145,7 @@ pip install -r requirements.txt
 python generate.py --style chunky
 python generate.py
 
-# Jalankan 8 pengujian otomatis
+# Jalankan 9 pengujian otomatis
 python -m unittest discover -s tests -v
 ```
 
@@ -140,9 +158,9 @@ python -m unittest discover -s tests -v
 - **Badge berwarna aneh (ketint merah/abu):** prefix di generator sudah dibungkus `&r<glyph> &r`. Pastikan tidak ada kode warna MiniMessage/legacy lain yang menimpa prefix setelahnya.
 - **Posisi badge terlalu naik/turun 1px di chat:** ubah `y_position` (ItemsAdder) atau `ascent` (vanilla) sebesar `+1`/`-1`, dengan syarat `y_position <= scale_ratio`.
 - **Warning soal `shadow` di ItemsAdder lama:** opsi `shadow.enabled: false` membutuhkan ItemsAdder 4.0.12+ & MC 1.21.4+ (server CipiSMP 26.3 sudah memenuhi syarat MC). Jika versi ItemsAdder kamu lebih lama dan memprotes kunci `shadow`, hapus 2 baris `shadow:` di `cipi_ranks.yml`; badge tetap jalan, hanya bayangan chat bawaan yang ikut tergambar.
-- **Nametag di atas kepala:** secara default `tagprefix` juga memakai badge. Jika kamu lebih suka teks berwarna di atas kepala, di `TAB-groups.yml` sudah disediakan baris komentar `tagprefix: "<#HEX><b>NAMA</b> <r>"` untuk tiap grup.
+- **Nametag di atas kepala:** secara default `tagprefix` juga memakai badge. Jika kamu lebih suka teks berwarna di atas kepala, di `TAB-groups.yml` sudah disediakan baris komentar `tagprefix: "<gradient:#HEX1:#HEX2><b>NAMA</b></gradient> <r>"` untuk tiap grup.
 
 ## Status Verifikasi
 
-- ✅ **Sudah diverifikasi otomatis (8 unit test + CI):** validitas JSON/YAML, kecocokan 20 kode Unicode di ItemsAdder ↔ Vanilla Java ↔ Bedrock `.mcpack`, dimensi PNG kelipatan bulat, pelestarian font vanilla (`include/default` & `unifont`), tinggi seragam & tanpa piksel bocor antar-sel `glyph_E7.png`, bobot prefix LuckPerms, serta `TAB-config-ready.yml` yang terbukti hanya mengubah 2 daftar grup.
+- ✅ **Sudah diverifikasi otomatis (9 unit test + CI):** validitas JSON/YAML, kecocokan 20 kode Unicode di ItemsAdder ↔ Vanilla Java ↔ Bedrock `.mcpack`, **kesamaan piksel 1:1 antara badge logis Java dan sel Bedrock `glyph_E7.png`**, dimensi PNG kelipatan bulat, pelestarian font vanilla (`include/default` & `unifont`), **20 gradasi isi & border unik tanpa piksel hitam pekat / latar gelap**, bobot prefix LuckPerms, serta `TAB-config-ready.yml` yang terbukti hanya mengubah 2 daftar grup.
 - ⏳ **Belum dites langsung di klien Minecraft 26.3 & HP Bedrock live:** setelah dipasang, cek dengan 1 akun Java dan 1 akun Bedrock/Geyser. Kalau ada pergeseran vertikal 1px di klien nyata, cukup sesuaikan `y_position`/`ascent`.

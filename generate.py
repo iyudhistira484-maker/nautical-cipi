@@ -3,8 +3,8 @@
 
 Usage:
     python3 generate.py                  # build dengan style default di ranks.json
-    python3 generate.py --style compact  # paksa semua badge 9px (jarak 1px antar baris)
-    python3 generate.py --style chunky   # paksa semua badge 10px (frame hitam penuh ala Nautical V3)
+    python3 generate.py --style compact  # paksa semua badge 9px (aman untuk chat/TAB 9px)
+    python3 generate.py --style chunky   # paksa semua badge 11px (double-rim ala referensi, untuk GUI/menu)
 
 Dependency: Pillow (pip install pillow)
 """
@@ -23,12 +23,12 @@ from PIL import Image, ImageDraw
 
 from tools.badge import (
     ICONS,
+    ICON_THEMES,
     STYLE_ASCENT,
     STYLE_HEIGHTS,
     BadgeSpec,
     hex_rgba,
     mix,
-    palette,
     render_badge,
     render_badge_logical,
 )
@@ -58,7 +58,7 @@ def parse_args() -> argparse.Namespace:
         "--style",
         choices=sorted(STYLE_HEIGHTS),
         default=None,
-        help="Override badge style (compact=9px, chunky=10px).",
+        help="Override badge style (compact=9px chat/TAB, chunky=11px GUI/menu).",
     )
     return parser.parse_args()
 
@@ -101,6 +101,12 @@ def load_config(style_override: str | None) -> dict:
             icon = rank.get(icon_key, "")
             if icon and icon not in ICONS:
                 raise ValueError(f"Ikon {icon!r} tidak dikenal pada rank {rank['id']}")
+        theme = rank.get("icon_theme", "")
+        if theme and theme not in ICON_THEMES:
+            raise ValueError(f"icon_theme {theme!r} tidak dikenal pada rank {rank['id']}")
+        for color_key in ("color", "color_to", "rim", "rim_to"):
+            if rank.get(color_key):
+                hex_rgba(rank[color_key])
 
     return cfg
 
@@ -109,8 +115,12 @@ def spec_for(rank: dict) -> BadgeSpec:
     return BadgeSpec(
         text=rank["label"],
         color=rank["color"],
+        color_to=rank.get("color_to", ""),
+        rim=rank.get("rim", ""),
+        rim_to=rank.get("rim_to", ""),
         icon_left=rank.get("icon_left", ""),
         icon_right=rank.get("icon_right", ""),
+        icon_theme=rank.get("icon_theme", ""),
         style=rank["style"],
         bold=bool(rank.get("bold", False)),
     )
@@ -160,14 +170,13 @@ def build_pack_icon(cfg: dict) -> Image.Image:
     title = _mc_label("CIPI RANKS", (255, 255, 255, 255), scale=2, shadow=True)
     icon.alpha_composite(title, ((size - title.width) // 2, 22))
 
-    star = next(r for r in cfg["ranks"] if r["id"] == "star_cipi")
-    cute = next(r for r in cfg["ranks"] if r["id"] == "cute_cipi")
-    for rank, scale, cy in [(star, 2, 84), (cute, 2, 140)]:
-        badge = render_badge(spec_for(rank), upscale=scale)
+    by_id = {r["id"]: r for r in cfg["ranks"]}
+    for rank_id, cy in [("star_cipi", 68), ("cute_cipi", 110), ("member", 152)]:
+        badge = render_badge(spec_for(by_id[rank_id]), upscale=2)
         icon.alpha_composite(badge, ((size - badge.width) // 2, cy))
 
     sub = _mc_label("JAVA + GEYSER", (255, 182, 225, 255), scale=2)
-    icon.alpha_composite(sub, ((size - sub.width) // 2, 204))
+    icon.alpha_composite(sub, ((size - sub.width) // 2, 210))
     return icon
 
 
@@ -262,23 +271,20 @@ def write_bedrock(cfg: dict, logicals: dict[str, Image.Image], pack_icon: Image.
     cell = 128
     notes: list[str] = []
 
-    # ONE uniform integer scale for ALL badges so every rank has identical height on Bedrock.
-    k_uniform = max(
-        1,
-        min(min(124 // lg.width, 112 // lg.height) for lg in logicals.values()),
-    )
+    # Bedrock renders 1 texture px = 1 logical GUI px in HD sheets (same as Nautical glyph_E5.png),
+    # so badges are placed at exact 1x logical resolution centered in each 128x128 cell.
     for idx, rank in enumerate(cfg["ranks"]):
         row, col = divmod(idx, 16)
         logical = logicals[rank["id"]]
-        tile = logical.resize((logical.width * k_uniform, logical.height * k_uniform), Image.NEAREST)
-        ox = col * cell + (cell - tile.width) // 2
-        oy = row * cell + (cell - tile.height) // 2
-        sheet.alpha_composite(tile, (ox, oy))
-        if k_uniform < 2:
+        if logical.width > cell - 4 or logical.height > cell - 4:
             notes.append(
-                f"PERINGATAN: {rank['label']} terlalu lebar ({logical.width}px logis), "
-                f"skala integer Bedrock turun ke {k_uniform}x. Persingkat teks agar <= 62px."
+                f"PERINGATAN: {rank['label']} terlalu besar ({logical.width}x{logical.height}px logis) "
+                f"untuk sel Bedrock {cell}x{cell}. Persingkat teks agar lebar <= {cell - 4}px."
             )
+            continue
+        ox = col * cell + (cell - logical.width) // 2
+        oy = row * cell + (cell - logical.height) // 2
+        sheet.alpha_composite(logical, (ox, oy))
 
     sheet.save(font_dir / f"glyph_{page}.png", optimize=True)
     pack_icon.save(base / "pack_icon.png", optimize=True)
@@ -364,12 +370,17 @@ def write_plugin_configs(cfg: dict) -> None:
     ]
     for r in ranks:
         prefix = f"&r{r['char']} &r"
-        color = r["color"].upper().lstrip("#")
+        c_from = r["color"].upper().lstrip("#")
+        c_to = r.get("color_to", r["color"]).upper().lstrip("#")
+        if c_from != c_to:
+            mm_name = f"<gradient:#{c_from}:#{c_to}><b>{r['label']}</b></gradient>"
+        else:
+            mm_name = f"<#{c_from}><b>{r['label']}</b>"
         tg_lines += [
             f'"{r["group"]}":',
             f'  tabprefix: "{prefix}"',
             f'  tagprefix: "{prefix}"',
-            f'  # tagprefix: "<{color}><b>{r["label"]}</b> <r>"',
+            f'  # tagprefix: "{mm_name} <r>"',
             "",
         ]
     tg_lines += [
@@ -556,8 +567,11 @@ def render_ingame_preview(cfg: dict, logicals: dict[str, Image.Image]) -> Path:
         ("vip", "CutiePie", "Haii semuanya!"),
         ("default", "NewMember", "Cara klaim tanah gimana?"),
     ]
-    line_h = 9
-    chat_w = 315
+    line_h = max(9, STYLE_HEIGHTS[cfg["style"]] + 1)
+    chat_w = max(
+        4 + logicals[by_group[grp]["id"]].width + 3 + sum(char_width(c) for c in f"{name} > {msg}") + 6
+        for grp, name, msg in chat_lines
+    )
     chat_h = len(chat_lines) * line_h + 8
     chat = Image.new("RGBA", (chat_w, chat_h), (20, 20, 24, 255))
 
@@ -591,14 +605,22 @@ def render_ingame_preview(cfg: dict, logicals: dict[str, Image.Image]) -> Path:
         ("vip", "CutiePie", 28),
         ("default", "NewMember", 74),
     ]
-    tab_w = 168
-    row_h = 9
+    tab_w = max(
+        172,
+        max(
+            2 + logicals[by_group[grp]["id"]].width + 3 + sum(char_width(c) for c in name) + 18
+            for grp, name, _ in tab_entries
+        ),
+    )
+    row_h = line_h
     tab_h = 14 + len(tab_entries) * row_h + 6
     tab = Image.new("RGBA", (tab_w, tab_h), (32, 32, 36, 255))
     # Tab header strip
     ImageDraw.Draw(tab).rectangle((0, 0, tab_w, 12), fill=(22, 24, 32, 255))
     draw_mc_text(tab, 6, 3, "CIPISMP.MY.ID", (125, 211, 252, 255))
-    draw_mc_text(tab, tab_w - 46, 3, "14/100", (200, 200, 210, 255))
+    counter_txt = "14/100"
+    counter_w = sum(char_width(c) for c in counter_txt) - 1
+    draw_mc_text(tab, tab_w - counter_w - 4, 3, counter_txt, (200, 200, 210, 255))
 
     for i, (grp, name, ping) in enumerate(tab_entries):
         r = by_group[grp]

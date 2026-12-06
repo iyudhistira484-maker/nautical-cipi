@@ -111,9 +111,19 @@ class RankPackTests(unittest.TestCase):
                     self.assertLessEqual(x1, 127, "Glyph menyentuh tepi kanan sel (risiko bleed)")
                     self.assertGreaterEqual(y0, 1)
                     self.assertLessEqual(y1, 127)
-                    # Vertically centered within +-1 px
+                    # Vertically & horizontally centered within +-1 px
                     self.assertLessEqual(abs((y0 + y1) - 128), 2)
+                    self.assertLessEqual(abs((x0 + x1) - 128), 2)
                     heights.add(y1 - y0)
+
+                    # 1:1 pixel parity with Java logical badge (Bedrock HD sheet = 1 tex px per GUI px)
+                    from generate import load_config, spec_for
+                    from tools.badge import render_badge_logical
+
+                    cfg_run = load_config(self.cfg["default_style"])
+                    logical = render_badge_logical(spec_for(cfg_run["ranks"][idx]))
+                    self.assertEqual((x1 - x0, y1 - y0), logical.size)
+                    self.assertEqual(cell.crop(bbox).tobytes(), logical.tobytes())
 
                 self.assertEqual(len(heights), 1, f"Tinggi glyph Bedrock tidak seragam: {heights}")
 
@@ -176,7 +186,33 @@ class RankPackTests(unittest.TestCase):
         base["scoreboard-teams"]["sorting-types"][0] = "GROUPS:" + ",".join(expected_groups)
         self.assertEqual(base, ready, "Ada pengaturan lain di TAB config yang ikut berubah!")
 
-    def test_08_previews_exist(self) -> None:
+    def test_08_unique_gradients_and_bright_fills(self) -> None:
+        from generate import load_config, spec_for
+        from tools.badge import render_badge_logical
+
+        fill_pairs = [(r["color"].upper(), r["color_to"].upper()) for r in self.ranks]
+        rim_pairs = [(r["rim"].upper(), r["rim_to"].upper()) for r in self.ranks]
+        self.assertEqual(len(set(fill_pairs)), len(self.ranks), "Ada gradasi isi yang kembar antar rank!")
+        self.assertEqual(len(set(rim_pairs)), len(self.ranks), "Ada gradasi border yang kembar antar rank!")
+
+        cfg_run = load_config("compact")
+        for r in cfg_run["ranks"]:
+            lg = render_badge_logical(spec_for(r)).convert("RGB")
+            pixels = list(lg.tobytes()[i:i+3] for i in range(0, len(lg.tobytes()), 3))
+            self.assertFalse(
+                any(max(px) < 12 for px in pixels),
+                f"{r['id']}: masih ada piksel hampir hitam pekat pada badge",
+            )
+            # Interior rows (y=2..6), excluding 1px outer border on left/right
+            interior = [lg.getpixel((x, y)) for y in range(2, 7) for x in range(1, lg.width - 1)]
+            avg_lum = sum(0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2] for p in interior) / len(interior)
+            self.assertGreater(avg_lum, 55, f"{r['id']}: bagian dalam badge terlalu gelap (lum={avg_lum:.1f})")
+
+        member = next(r for r in self.ranks if r["group"] == "default")
+        self.assertEqual(member["label"], "MEMBER CIPI")
+        self.assertEqual(member["icon_left"], "star")
+
+    def test_09_previews_exist(self) -> None:
         for name in (
             "preview-ingame.png",
             "preview-badges.png",

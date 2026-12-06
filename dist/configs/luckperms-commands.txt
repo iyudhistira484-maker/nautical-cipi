@@ -55,7 +55,7 @@ lp group mvp meta setprefix 120 "&r &r"
 # lp creategroup vip
 lp group vip meta setprefix 110 "&r &r"
 
-# [MEMBER] MEMBER -> grup 'default' (U+E70D)
+# [MEMBER] MEMBER CIPI -> grup 'default' (U+E70D)
 lp group default meta setprefix 10 "&r &r"
 
 # [EXTRA] YOUTUBE -> grup 'youtube' (U+E70E)

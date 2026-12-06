@@ -1,6 +1,9 @@
 ================================================================
  CipiSMP Nautical Ranks — CARA PAKAI SINGKAT (Java + Geyser)
- Dibuat: 6 Desember 2026 · Style default: compact (9px, ascent 8)
+ Revisi v3 (6 Des 2026): Full gradasi cerah + border terang sewarna,
+ 20 rank = 20 gradasi unik + ikon 7x7, tanpa latar hitam / cap samping.
+ Style default: compact (9px, ascent 8) — aman untuk chat & TAB.
+ File *-chunky.* (11px) hanya untuk GUI/menu/scoreboard (jarak >=12px).
 ================================================================
 
 ISI FOLDER INI
@@ -43,7 +46,7 @@ CATATAN
 -------
 - Jangan aktifkan pack Vanilla Java terpisah jika sudah pakai pack ItemsAdder.
 - Di Discord/konsol karakter badge terlihat kotak kosong — itu normal.
-- Jika ingin ganti warna/teks/ikon: edit ranks.json di repo GitHub lalu jalankan
-  generate.py (8 unit test otomatis tersedia).
+- Jika ingin ganti gradasi (color/color_to/rim/rim_to), teks, atau ikon: edit
+  ranks.json di repo GitHub lalu jalankan generate.py (9 unit test otomatis).
 - Sudah lolos validasi file/JSON/YAML/dimensi/kode Unicode otomatis; tetap tes
   dengan 1 akun Java + 1 akun Bedrock setelah restart pertama.
