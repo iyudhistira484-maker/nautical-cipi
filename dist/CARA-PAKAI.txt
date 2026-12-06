@@ -79,14 +79,20 @@ Kamu harus memperbarui TAB config+animations DAN resource pack CraftEngine.
    - Di 'plugins/CraftEngine/config.yml', set 'resource-pack.cache-resource-files: false'
      (ZIP memakai mtime tetap; jika true, CraftEngine bisa memakai cache tekstur lama).
    - Hapus folder 'plugins/CraftEngine/.cache/' jika ada (aman, dibuat ulang otomatis).
-5. RELOAD DI KONSOL (tanpa '/'):
-     ce reload all
-     tab reload
-   Tunggu 15-60 detik sampai CraftEngine selesai generate & upload pack baru ke mcpacks.dev
-   (pastikan tidak ada error merah saat 'upload').
-6. KELUAR (disconnect) lalu MASUK LAGI ke server -> ACCEPT resource pack.
-   Jika masih di dalam game setelah pack terkirim, tekan F3+T (Java) untuk reload tekstur.
-   Jika tidak ada prompt pack baru sama sekali, RESTART penuh server sekali.
+5. PALING PENTING — RESTART SAJA TIDAK CUKUP!
+   CraftEngine 26.11 TIDAK meng-generate/upload pack saat startup; ia langsung memakai
+   URL lama di 'plugins/CraftEngine/cache/mcpacks_default.json'.
+   - Hapus dulu 'plugins/CraftEngine/cache/mcpacks_default.json' (aman, dibuat ulang).
+   - Jika .mcpack Bedrock baru saja diganti: START/RESTART server dulu sampai 'Done'.
+   - LALU WAJIB jalankan di KONSOL (tanpa '/'):
+       ce reload all
+       tab reload
+     Tunggu sampai muncul log upload selesai & reload pack sukses (15-90 detik).
+6. SETELAH reload pack sukses: KELUAR (disconnect) lalu MASUK LAGI -> ACCEPT resource pack
+   (atau tekan F3+T di Java). Jika pemain HP masih melihat ikon lama, restart server,
+   lalu jalankan 'ce reload all' lagi setelah 'Done'.
+   Alat cek otomatis: salin 'diagnosa-pack.py' dari Server-Pack ke root server,
+   lalu jalankan 'python3 diagnosa-pack.py' di terminal (mendeteksi JAR korup & cache basi).
 7. LuckPerms TIDAK berubah di v3.8 (prefix rank E700..E714 tetap) -> TIDAK perlu menjalankan
    ulang perintah 'lp '. Essentials/motd.txt live juga tidak ditimpa otomatis oleh ZIP.
 

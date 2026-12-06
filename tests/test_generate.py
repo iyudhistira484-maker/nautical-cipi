@@ -377,6 +377,8 @@ class RankPackTests(unittest.TestCase):
         )
         for bad in forbidden_lines + ("—",):
             self.assertNotIn(bad, ui_anim_raw, f"UI animation masih punya elemen bergaris: {bad!r}")
+        for m in re.finditer(r"^\s*change-interval:\s*(\d+)", anim_raw, re.MULTILINE):
+            self.assertEqual(int(m.group(1)) % 50, 0, f"change-interval {m.group(1)} harus kelipatan 50 (aturan TAB)")
         ui_anim_json = ui_anim_raw.upper()
         for stale_hex in ("#7DB7E5", "#AED3F1", "#5FA8DC", "#5CFC76"):
             self.assertNotIn(stale_hex.upper(), ui_anim_json, "Sisa palet Ice Blue lama di UI animations")

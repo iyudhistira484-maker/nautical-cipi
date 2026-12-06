@@ -1325,33 +1325,41 @@ def build_craftengine_server_pack(cfg: dict, mcpack_path: Path) -> Path:
     fix_guide = """================================================================
  CIPI SMP v3.8 — FIX CEPAT LOGO LAMA / IKON KOTAK (□)
 ================================================================
-Gejala di game: logo header masih logo lama, ikon scoreboard jadi □, ping hijau.
-Artinya: klien masih menerima resource pack LAMA (config TAB sudah v3.8).
+PENTING (terbukti dari source code CraftEngine 26.11):
+  RESTART SERVER SAJA **TIDAK** MEMBUAT/MENG-UPLOAD RESOURCE PACK BARU!
+  Saat startup, CraftEngine hanya membaca URL LAMA dari:
+      plugins/CraftEngine/cache/mcpacks_default.json
+  Satu-satunya pemicu generate + zip + upload ke mcpacks.dev adalah perintah
+  di KONSOL (tanpa '/'):  ce reload all   (atau: ce reload pack)
 
 LAKUKAN URUTAN INI (2 MENIT):
-1. Buka 'server.properties' di root server -> pastikan KOSONG (tidak ada URL lama!):
+1. Buka 'server.properties' di root server -> pastikan KOSONG:
      resource-pack=
      resource-pack-sha1=
-   (Pack dari server.properties selalu MENIMPA pack CraftEngine!)
-2. Hapus folder lama 'plugins/CraftEngine/resources/cipi_ranks/' (jangan ditumpuk),
-   lalu ekstrak 'CipiSMP-CE-ResourcePack-v3.8.zip' ke 'plugins/CraftEngine/resources/'
-   sehingga terbentuk: plugins/CraftEngine/resources/cipi_ranks/configuration/images.yml
+2. Pastikan 'plugins/CraftEngine/resources/cipi_ranks/configuration/images.yml'
+   sudah versi baru (ada baris 'file: cipi_ranks:font/v38_fix/cipi_logo.png').
 3. Di 'plugins/CraftEngine/config.yml', pastikan:
      resource-pack.cache-resource-files: false
-   Hapus juga folder cache 'plugins/CraftEngine/.cache/' jika ada (aman, dibuat ulang).
-4. Jalankan di KONSOL (tanpa '/'):
+4. Hapus file cache URL lama 'plugins/CraftEngine/cache/mcpacks_default.json'
+   (aman — dibuat ulang otomatis saat upload berikutnya; mencegah pemain yang
+   login duluan mendapat URL pack lama).
+5. START server, tunggu muncul 'Done (...s)!', LALU di KONSOL jalankan:
      ce reload all
-     tab reload
-   TUNGGU sampai log CraftEngine selesai 'upload' pack ke mcpacks.dev (bisa 15-60 detik).
-   Pastikan tidak ada error merah saat generate/upload.
-5. Keluar (disconnect) -> MASUK LAGI -> klik ACCEPT saat diminta resource pack.
-   Jika tidak muncul prompt & tampilan masih lama, RESTART penuh server sekali
-   (ini juga memuat ulang Geyser .mcpack Bedrock yang baru).
+   WAJIB TUNGGU sampai muncul pesan upload selesai & reload pack sukses di konsol
+   (biasanya 15-90 detik). Jika gagal upload ke mcpacks.dev, baca error-nya.
+6. SETELAH reload pack sukses -> Keluar (disconnect) -> MASUK LAGI -> ACCEPT pack.
+   Di dalam game bisa juga tekan F3+T (Java).
 
-Catatan: semua tekstur di pack ini memakai path BARU 'font/v38_fix/' sehingga
-cache logo lama ('font/rank/cipi_logo.png') tidak mungkin terpakai lagi.
+DIAGNOSA OTOMATIS (OPSIONAL):
+  Salin 'diagnosa-pack.py' ke root server (sejajar server.properties), lalu di
+  terminal panel jalankan: python3 diagnosa-pack.py
+  Script ini read-only: menunjuk JAR korup ('zip END header not found'), mengecek
+  apakah cache mcpacks_default.json lebih tua dari images.yml, dan cek .mcpack Geyser.
 """
     (pack_root / "CE-FIX-CEPAT.txt").write_text(fix_guide, encoding="utf-8")
+    diag_src = ROOT / "tools" / "diagnosa_pack.py"
+    if diag_src.is_file():
+        shutil.copyfile(diag_src, cp / "diagnosa-pack.py")
     zip_dir(
         pack_root.parent,
         DIST / "CipiSMP-CE-ResourcePack-v3.8.zip",
@@ -1450,7 +1458,9 @@ LANGKAH 3 — START, LUCKPERMS & RELOAD
    CATATAN LOGO VOXEL & PING NAUTICAL: tekstur berubah -> resource pack & SHA1 BARU wajib
    terunduh ke klien (rejoin lalu Accept pack / tekan F3+T). 'tab reload' saja tidak cukup!
    Jika logo lama masih muncul / ikon jadi kotak □, baca cipi_ranks/CE-FIX-CEPAT.txt.
-7. RESTART penuh server -> masuk dari Java 26.3 & HP -> Accept resource pack.
+7. PENTING: restart penuh server saja TIDAK meng-upload pack baru (CraftEngine memakai
+   cache/mcpacks_default.json lama saat startup). Setelah server 'Done', SELALU jalankan
+   'ce reload all' di konsol & tunggu upload selesai -> baru masuk dari Java 26.3 & HP -> Accept.
 
 CATATAN BEDROCK / HP
 --------------------

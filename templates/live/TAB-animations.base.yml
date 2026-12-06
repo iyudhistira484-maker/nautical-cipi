@@ -9,7 +9,7 @@
 
 # ─── BRAND TITLE (TAB header fallback tanpa logo) ───
 Brand_Title:
-  change-interval: 180
+  change-interval: 200
   texts:
     - '<gradient:#F4ACD7:#D1A7FD:#86D5FC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
     - '<gradient:#F4A8D5:#D6B1FD:#92D9FD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
@@ -26,7 +26,7 @@ Brand_Title:
 
 # ─── SCOREBOARD KICKER (di atas wordmark voxel CIPI SMP) ───
 SB_Kicker:
-  change-interval: 180
+  change-interval: 200
   texts:
     - '<gradient:#F4A0D0:#D8B5FD:#9EDCFD><b>✦ ꜱᴛᴀᴛɪꜱᴛɪᴋ ✦</b></gradient>'
     - '<gradient:#F492C8:#D7B5FD:#AADFFD><b>✦ ꜱᴛᴀᴛɪꜱᴛɪᴋ ✦</b></gradient>'
@@ -43,7 +43,7 @@ SB_Kicker:
 
 # ─── SCOREBOARD TITLE (dipakai varian tanpa wordmark) ───
 SB_Title:
-  change-interval: 180
+  change-interval: 200
   texts:
     - '<gradient:#F47EBD:#D2A9FD:#B3E1FD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
     - '<gradient:#F475B7:#CC9DFD:#B1E1FD><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
