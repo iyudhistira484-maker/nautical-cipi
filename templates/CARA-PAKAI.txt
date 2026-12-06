@@ -66,22 +66,29 @@ Kamu harus memperbarui TAB config+animations DAN resource pack CraftEngine.
    - 'TAB-config-v3.8-SIAP-PAKAI.yml'     -> rename/timpa ke 'plugins/TAB/config.yml'
    - 'TAB-animations-v3.8-SIAP-PAKAI.yml' -> rename/timpa ke 'plugins/TAB/animations.yml'
    (JANGAN hapus plugins/TAB/skincache.yml — skin kepala layout sudah tercache di sana.)
-3. PERBARUI RESOURCE PACK CRAFTENGINE:
-   - Buka 'CipiSMP-CraftEngine-Server-Pack.zip' -> salin folder
-     'CraftEngine/resources/cipi_ranks/' menimpa 'plugins/CraftEngine/resources/cipi_ranks/'
-     (berisi cipi_logo.png voxel baru, cipi_wordmark.png, ui_*.png & gui/sprites/icon/ping_*.png).
-   - CraftEngine/config.yml v148 TIDAK berubah di v3.8 (rentang gambar tetap E700..E7FF).
+3. PERBARUI RESOURCE PACK CRAFTENGINE (PAKAI ZIP 1-KLIK):
+   - Hapus folder lama 'plugins/CraftEngine/resources/cipi_ranks/' (jangan ditumpuk).
+   - Ekstrak 'CipiSMP-CE-ResourcePack-v3.8.zip' ke 'plugins/CraftEngine/resources/'
+     (atau ambil folder 'CraftEngine/resources/cipi_ranks/' dari Server-Pack).
+   - Tekstur memakai path BARU 'font/v38_fix/' -> kebal cache logo lama.
    - Jika .mcpack Bedrock juga diganti dari ZIP, restart penuh agar Geyser memuatnya.
-4. RELOAD DI KONSOL (tanpa '/'):
-     tab reload
+4. WAJIB CEK AGAR LOGO LAMA TIDAK MUNCUL LAGI / IKON TIDAK JADI KOTAK (□):
+   - Buka 'server.properties' -> KOSONGKAN 'resource-pack=' dan 'resource-pack-sha1='!
+     Pack dari server.properties SELALU menimpa pack CraftEngine (inilah penyebab umum
+     logo lama menang, ikon baru jadi □, dan bar ping tetap hijau vanilla).
+   - Di 'plugins/CraftEngine/config.yml', set 'resource-pack.cache-resource-files: false'
+     (ZIP memakai mtime tetap; jika true, CraftEngine bisa memakai cache tekstur lama).
+   - Hapus folder 'plugins/CraftEngine/.cache/' jika ada (aman, dibuat ulang otomatis).
+5. RELOAD DI KONSOL (tanpa '/'):
      ce reload all
-   Tunggu sampai CraftEngine selesai generate & upload pack baru ke mcpacks.dev (SHA1 baru).
-5. KELUAR (disconnect) lalu MASUK LAGI ke server -> ACCEPT resource pack.
+     tab reload
+   Tunggu 15-60 detik sampai CraftEngine selesai generate & upload pack baru ke mcpacks.dev
+   (pastikan tidak ada error merah saat 'upload').
+6. KELUAR (disconnect) lalu MASUK LAGI ke server -> ACCEPT resource pack.
    Jika masih di dalam game setelah pack terkirim, tekan F3+T (Java) untuk reload tekstur.
-6. LuckPerms TIDAK berubah di v3.8 (prefix rank E700..E714 tetap) -> TIDAK perlu menjalankan
+   Jika tidak ada prompt pack baru sama sekali, RESTART penuh server sekali.
+7. LuckPerms TIDAK berubah di v3.8 (prefix rank E700..E714 tetap) -> TIDAK perlu menjalankan
    ulang perintah 'lp '. Essentials/motd.txt live juga tidak ditimpa otomatis oleh ZIP.
-7. Jika masih melihat angka merah 14..1 di kanan scoreboard: pastikan 'tab reload' sudah jalan
-   & tidak ada plugin scoreboard lain (mis. FeatherBoard/SimpleScore) yang aktif bersamaan.
 
 ================================================================
 JALUR ALTERNATIF

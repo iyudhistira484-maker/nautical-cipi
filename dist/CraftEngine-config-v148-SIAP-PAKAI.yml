@@ -101,7 +101,9 @@ resource-pack:
   exclude-files: []
   exclude-file-extensions: [ "md", "psd", "bbmodel", "db", "ini", "DS_Store", "zip", "gz", "tar", "jar" ]
   # Cache the resource files in memory to speed up pack generation.
-  cache-resource-files: true
+  # [CIPI] WAJIB false: pack cipi_ranks hanya ~105 KB, dan ZIP deterministik memakai mtime tetap.
+  # Jika true, CraftEngine bisa memakai cache tekstur lama (logo lama tetap muncul / ikon baru jadi kotak □).
+  cache-resource-files: false
 
   # Remove 1.21.5+ tinted_leaves particles
   remove-tinted-leaves-particle: true

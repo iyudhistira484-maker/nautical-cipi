@@ -68,6 +68,7 @@ Semua badge memakai **karakter Unicode PUA yang dikunci** di halaman **`U+E700`�
 | `CipiSMP-Ranks-Bedrock.mcpack` | Taruh di `plugins/Geyser-Spigot/packs/` agar pemain HP/Bedrock melihat badge yang sama (1× piksel logis di tengah sel 128×128, sama seperti pack Nautical asli). |
 | `CipiSMP-Ranks-Java-Vanilla.zip` | Alternatif **tanpa ItemsAdder** (resource pack Java mandiri). Jangan dipakai bersamaan dengan pack ItemsAdder. |
 | `CipiSMP-Ranks-*-chunky.*` | Varian `chunky` (**11px**, bingkai ganda + celah 1px persis proporsi gambar referensi). Cocok untuk **GUI/scoreboard/menu/hologram** — jangan dipakai untuk chat/TAB 9px karena barisnya akan saling meniban 2px. |
+| `CipiSMP-CE-ResourcePack-v3.8.zip` | **ZIP 1-klik khusus CraftEngine:** hapus `plugins/CraftEngine/resources/cipi_ranks/` lama, lalu ekstrak ini ke `plugins/CraftEngine/resources/` (path `font/v38_fix/` anti-cache + `CE-FIX-CEPAT.txt`). |
 | `TAB-config-v3.8-SIAP-PAKAI.yml` | Siap timpa ke `plugins/TAB/config.yml` (Layout Nautical 3 kolom + clean scoreboard 8 baris berikon). |
 | `TAB-animations-v3.8-SIAP-PAKAI.yml` | **Wajib ditimpa bersama config** ke `plugins/TAB/animations.yml` (palet Nautical tanpa garis). |
 | `TAB-config-compact-v3.8.yml` / `TAB-config-with-health-v3.8.yml` | Varian `config.yml`: tanpa kolom info / dengan `20 ❤` di bawah nametag. |
@@ -89,7 +90,7 @@ Semua badge memakai **karakter Unicode PUA yang dikunci** di halaman **`U+E700`�
 ### Jalur Utama — CraftEngine 26.11 (Setup Live CipiSMP Saat Ini)
 
 1. Timpa `plugins/TAB/config.yml` dengan `dist/TAB-config-v3.8-SIAP-PAKAI.yml` **dan** `plugins/TAB/animations.yml` dengan `dist/TAB-animations-v3.8-SIAP-PAKAI.yml` (jangan hapus `skincache.yml`).
-2. Dari `dist/CipiSMP-CraftEngine-Server-Pack.zip`, timpa `plugins/CraftEngine/resources/cipi_ranks/` (berisi emblem voxel `320×216`, wordmark, 9 ikon `ui_*`, & sprite ping Nautical). `CraftEngine/config.yml` v148 tidak berubah di v3.8; LuckPerms juga tidak berubah (prefix rank `E700..E714` tetap).
+2. **Hapus** folder lama `plugins/CraftEngine/resources/cipi_ranks/`, lalu ekstrak **`dist/CipiSMP-CE-ResourcePack-v3.8.zip`** ke `plugins/CraftEngine/resources/` (berisi emblem voxel `320×216`, wordmark, 9 ikon `ui_*`, & sprite ping Nautical di path anti-cache `font/v38_fix/`). Pastikan `resource-pack=` & `resource-pack-sha1=` di `server.properties` **kosong** dan `resource-pack.cache-resource-files: false` di `CraftEngine/config.yml` agar pack lama tidak menimpa/ter-cache. LuckPerms tidak berubah (prefix rank `E700..E714` tetap).
 3. Jalankan di konsol (tanpa `/`): `tab reload` lalu `ce reload all`. Tunggu upload pack baru ke `mcpacks.dev` selesai.
 4. **Wajib rejoin & Accept resource pack** (atau `F3+T` di Java) karena tekstur & SHA1 pack berubah — `tab reload` saja tidak memperbarui logo/ping. Jika `Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack` ikut diganti, lakukan restart penuh.
 

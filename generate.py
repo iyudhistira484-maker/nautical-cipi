@@ -1274,10 +1274,13 @@ def build_craftengine_server_pack(cfg: dict, mcpack_path: Path) -> Path:
     geyser_packs.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(mcpack_path, geyser_packs / mcpack_path.name)
 
+    # Versioned texture path: bypasses CraftEngine's cache-resource-files (and any stale overlay)
+    # even if the admin extracts over an existing cipi_ranks folder with preserved ZIP mtimes.
+    ce_tex_rel = "font/v38_fix"
     pack_root = cp / "CraftEngine" / "resources" / "cipi_ranks"
     cfg_dir = pack_root / "configuration"
     font_dir = pack_root / "resourcepack" / "assets" / "minecraft" / "font"
-    tex_dir = pack_root / "resourcepack" / "assets" / ns / "textures" / "font" / "rank"
+    tex_dir = pack_root / "resourcepack" / "assets" / ns / "textures" / ce_tex_rel
     cfg_dir.mkdir(parents=True, exist_ok=True)
     font_dir.mkdir(parents=True, exist_ok=True)
     tex_dir.mkdir(parents=True, exist_ok=True)
@@ -1311,13 +1314,49 @@ def build_craftengine_server_pack(cfg: dict, mcpack_path: Path) -> Path:
         shutil.copyfile(vanilla_tex / f"{img_id}.png", tex_dir / f"{img_id}.png")
         lines += [
             f"  {ns}:{img_id}:",
-            f"    file: {ns}:font/rank/{img_id}.png",
+            f"    file: {ns}:{ce_tex_rel}/{img_id}.png",
             f"    height: {height}",
             f"    ascent: {ascent}",
             "    font: minecraft:default",
             f"    char: '{char}'  # U+{ord(char):04X} {label}",
         ]
     (cfg_dir / "images.yml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    fix_guide = """================================================================
+ CIPI SMP v3.8 — FIX CEPAT LOGO LAMA / IKON KOTAK (□)
+================================================================
+Gejala di game: logo header masih logo lama, ikon scoreboard jadi □, ping hijau.
+Artinya: klien masih menerima resource pack LAMA (config TAB sudah v3.8).
+
+LAKUKAN URUTAN INI (2 MENIT):
+1. Buka 'server.properties' di root server -> pastikan KOSONG (tidak ada URL lama!):
+     resource-pack=
+     resource-pack-sha1=
+   (Pack dari server.properties selalu MENIMPA pack CraftEngine!)
+2. Hapus folder lama 'plugins/CraftEngine/resources/cipi_ranks/' (jangan ditumpuk),
+   lalu ekstrak 'CipiSMP-CE-ResourcePack-v3.8.zip' ke 'plugins/CraftEngine/resources/'
+   sehingga terbentuk: plugins/CraftEngine/resources/cipi_ranks/configuration/images.yml
+3. Di 'plugins/CraftEngine/config.yml', pastikan:
+     resource-pack.cache-resource-files: false
+   Hapus juga folder cache 'plugins/CraftEngine/.cache/' jika ada (aman, dibuat ulang).
+4. Jalankan di KONSOL (tanpa '/'):
+     ce reload all
+     tab reload
+   TUNGGU sampai log CraftEngine selesai 'upload' pack ke mcpacks.dev (bisa 15-60 detik).
+   Pastikan tidak ada error merah saat generate/upload.
+5. Keluar (disconnect) -> MASUK LAGI -> klik ACCEPT saat diminta resource pack.
+   Jika tidak muncul prompt & tampilan masih lama, RESTART penuh server sekali
+   (ini juga memuat ulang Geyser .mcpack Bedrock yang baru).
+
+Catatan: semua tekstur di pack ini memakai path BARU 'font/v38_fix/' sehingga
+cache logo lama ('font/rank/cipi_logo.png') tidak mungkin terpakai lagi.
+"""
+    (pack_root / "CE-FIX-CEPAT.txt").write_text(fix_guide, encoding="utf-8")
+    zip_dir(
+        pack_root.parent,
+        DIST / "CipiSMP-CE-ResourcePack-v3.8.zip",
+        strip_prefix=pack_root.parent,
+    )
 
     patch_snippet = """# REFERENSI SAJA — JANGAN timpa CraftEngine/config.yml dengan file ini!
 # (___version___ di config.yml harus tetap milik versi JAR CraftEngine kamu.)
@@ -1397,18 +1436,21 @@ LANGKAH 3 — START, LUCKPERMS & RELOAD
    ke KONSOL TANPA '/' (terakhir 'lp sync'). Jangan pakai '/lp import' di live.
 3. PENTING (v3.8): timpa TAB/config.yml DAN TAB/animations.yml bersamaan.
    - Default config.yml = Layout Nautical 3 kolom (60 slot: pemain kolom 1, profil+badge kamu
-     kolom 2, info/store/discord kolom 3) + logo HD + scoreboard Nautical.
+     kolom 2, info/store/discord kolom 3) + emblem voxel 3D + clean scoreboard 8 baris berikon.
    - Ingin tanpa kolom info? Pakai TAB/config-compact.yml sebagai config.yml.
    - Ingin '20 ❤' di bawah nametag? Pakai TAB/config-with-health.yml sebagai config.yml.
-4. Pilih SATU welcome: Essentials motd.txt (salin 11 baris non-'#' dari
-   Essentials/motd-cipi-logo.txt, pertahankan 5 baris '&r') ATAU WelcomeText lama.
-5. Di konsol jalankan:
+4. Pilih SATU welcome: Essentials motd.txt (salin 9 baris non-'#' dari
+   Essentials/motd-cipi-logo.txt, pertahankan 3 baris '&r') ATAU WelcomeText lama.
+5. Pastikan 'resource-pack=' & 'resource-pack-sha1=' di server.properties KOSONG,
+   dan 'resource-pack.cache-resource-files: false' di CraftEngine/config.yml.
+6. Di konsol jalankan:
      ce reload all
      ess reload
      tab reload
-   CATATAN LOGO HD & PING NAUTICAL: tekstur berubah -> resource pack & SHA1 BARU wajib
+   CATATAN LOGO VOXEL & PING NAUTICAL: tekstur berubah -> resource pack & SHA1 BARU wajib
    terunduh ke klien (rejoin lalu Accept pack / tekan F3+T). 'tab reload' saja tidak cukup!
-6. RESTART penuh server -> masuk dari Java 26.3 & HP -> Accept resource pack.
+   Jika logo lama masih muncul / ikon jadi kotak □, baca cipi_ranks/CE-FIX-CEPAT.txt.
+7. RESTART penuh server -> masuk dari Java 26.3 & HP -> Accept resource pack.
 
 CATATAN BEDROCK / HP
 --------------------

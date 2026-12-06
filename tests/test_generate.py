@@ -375,7 +375,7 @@ class RankPackTests(unittest.TestCase):
         ui_anim_raw = json.dumps(
             {k: v for k, v in anims.items() if not k.startswith(("BB_", "Bossbar"))}, ensure_ascii=False
         )
-        for bad in forbidden_lines:
+        for bad in forbidden_lines + ("—",):
             self.assertNotIn(bad, ui_anim_raw, f"UI animation masih punya elemen bergaris: {bad!r}")
         ui_anim_json = ui_anim_raw.upper()
         for stale_hex in ("#7DB7E5", "#AED3F1", "#5FA8DC", "#5CFC76"):
@@ -556,6 +556,7 @@ class RankPackTests(unittest.TestCase):
             self.assertTrue(rp["override-uniform-font"])
             self.assertFalse(rp["delivery"]["kick-if-declined"])
             self.assertFalse(rp["delivery"]["strict-player-uuid-validation"])
+            self.assertFalse(rp["cache-resource-files"], "Cache CE harus OFF agar logo lama tidak nyangkut")
             self.assertEqual(ce_cfg["bedrock"]["font"]["exclude"], ["^minecraft:default$"])
             self.assertEqual(ce_cfg["image"]["offset-characters"][-256], chr(92) + 'uf814')  # CE menyimpan escape mentah & decode via CharacterUtils.convertIfUnicode
             self.assertEqual(ce_cfg["image"]["offset-characters"][256], chr(92) + 'uf844')
@@ -590,7 +591,7 @@ class RankPackTests(unittest.TestCase):
             (DIST / "CipiSMP-Ranks-ItemsAdder.zip", f"contents/{ns}/resourcepack/assets/{ns}/textures/font/rank/", f"contents/{ns}/resourcepack/assets/minecraft/textures/gui/sprites/icon/"),
             (
                 DIST / "CipiSMP-CraftEngine-Server-Pack.zip",
-                f"CraftEngine/resources/cipi_ranks/resourcepack/assets/{ns}/textures/font/rank/",
+                f"CraftEngine/resources/cipi_ranks/resourcepack/assets/{ns}/textures/font/v38_fix/",
                 "CraftEngine/resources/cipi_ranks/resourcepack/assets/minecraft/textures/gui/sprites/icon/",
             ),
         ]
@@ -636,6 +637,18 @@ class RankPackTests(unittest.TestCase):
                         any(g > 220 and r < 120 and b < 120 for r, g, b in opaque),
                         "Masih ada hijau neon vanilla pada ping_5",
                     )
+        ce_only = DIST / "CipiSMP-CE-ResourcePack-v3.8.zip"
+        self.assertTrue(ce_only.is_file(), "ZIP 1-klik khusus CraftEngine wajib ada")
+        with zipfile.ZipFile(ce_only) as zf:
+            names = zf.namelist()
+            self.assertIn("cipi_ranks/configuration/images.yml", names)
+            self.assertIn("cipi_ranks/CE-FIX-CEPAT.txt", names)
+            im_yml = zf.read("cipi_ranks/configuration/images.yml").decode("utf-8")
+            self.assertIn(f"file: {ns}:font/v38_fix/cipi_logo.png", im_yml)
+            self.assertNotIn("font/rank/", im_yml, "Path lama font/rank/ berisiko kena cache CE")
+            logo_p = f"cipi_ranks/resourcepack/assets/{ns}/textures/font/v38_fix/cipi_logo.png"
+            with Image.open(io.BytesIO(zf.read(logo_p))) as lg:
+                self.assertEqual(lg.size, (320, 216))
         logo4k = DIST / "CIPI-SMP-Logo-HD-3840x1920.png"
         self.assertTrue(logo4k.is_file())
         with Image.open(logo4k) as l4:
