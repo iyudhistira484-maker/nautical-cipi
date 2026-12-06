@@ -1047,6 +1047,161 @@ CATATAN VIA-VERSION / KLIEN LAMA
     return vp
 
 
+def build_craftengine_server_pack(cfg: dict, mcpack_path: Path) -> Path:
+    """Assemble native CraftEngine pack (fixed U+E700..E716) + TAB/LP/Geyser configs.
+
+    CRITICAL: AbstractPackManager.generateFonts() appends bitmap providers to any existing
+    assets/<ns>/font/<font>.json, or creates one with ONLY those bitmaps. Because we bind
+    to minecraft:default (so TAB/Essentials/LuckPerms need no custom font tag), we MUST ship
+    assets/minecraft/font/default.json containing VANILLA_FONT_REFS, otherwise vanilla text
+    would disappear from the client.
+    """
+    ns = cfg["namespace"]
+    cp = BUILD / "craftengine-server-pack"
+    if cp.exists():
+        shutil.rmtree(cp)
+    cp.mkdir(parents=True)
+
+    vp = BUILD / "vanilla-server-pack"
+    for folder in ("TAB", "LuckPerms", "Essentials"):
+        shutil.copytree(vp / folder, cp / folder)
+    geyser_packs = cp / "Geyser-Spigot" / "packs"
+    geyser_packs.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(mcpack_path, geyser_packs / mcpack_path.name)
+
+    pack_root = cp / "CraftEngine" / "resources" / "cipi_ranks"
+    cfg_dir = pack_root / "configuration"
+    font_dir = pack_root / "resourcepack" / "assets" / "minecraft" / "font"
+    tex_dir = pack_root / "resourcepack" / "assets" / ns / "textures" / "font" / "rank"
+    cfg_dir.mkdir(parents=True, exist_ok=True)
+    font_dir.mkdir(parents=True, exist_ok=True)
+    tex_dir.mkdir(parents=True, exist_ok=True)
+
+    # Preserve vanilla glyphs (space + default + unifont) so CraftEngine appends, never wipes text.
+    (font_dir / "default.json").write_text(
+        json.dumps({"providers": list(VANILLA_FONT_REFS)}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    lines = [
+        "# CipiSMP Nautical Ranks — native CraftEngine images",
+        "# Kode Unicode DIPATENKAN U+E700..U+E716 agar 100% cocok dengan TAB, LuckPerms,",
+        "# Essentials motd-cipi-logo.txt, dan Geyser CipiSMP-Ranks-Bedrock.mcpack.",
+        "# Bisa juga dipanggil di GUI/item CraftEngine: <image:cipi_ranks:owner>, <image:cipi_ranks:cipi_logo>",
+        "images:",
+    ]
+    vanilla_tex = BUILD / "vanilla" / "assets" / ns / "textures" / "font" / "rank"
+    entries = [
+        (r["id"], r["char"], STYLE_HEIGHTS[r["style"]], STYLE_ASCENT[r["style"]], r["label"])
+        for r in cfg["ranks"]
+    ] + [
+        (e["id"], e["char"], int(e["height"]), int(e["ascent"]), e["id"])
+        for e in cfg.get("extras", [])
+    ]
+    for img_id, char, height, ascent, label in entries:
+        if height < ascent:
+            raise ValueError(f"CraftEngine mewajibkan height >= ascent pada {img_id}")
+        shutil.copyfile(vanilla_tex / f"{img_id}.png", tex_dir / f"{img_id}.png")
+        lines += [
+            f"  {ns}:{img_id}:",
+            f"    file: {ns}:font/rank/{img_id}.png",
+            f"    height: {height}",
+            f"    ascent: {ascent}",
+            "    font: minecraft:default",
+            f"    char: '{char}'  # U+{ord(char):04X} {label}",
+        ]
+    (cfg_dir / "images.yml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    patch_snippet = """# REFERENSI SAJA — JANGAN timpa CraftEngine/config.yml dengan file ini!
+# (___version___ di config.yml harus tetap milik versi JAR CraftEngine kamu.)
+# Edit 5 bagian ini di plugins/CraftEngine/config.yml lalu restart server:
+
+resource-pack:
+  packs:
+    default:
+      type: mcpacks          # semula: self (TCPShield tidak meneruskan port HTTP self-host)
+  supported-version:
+    min: 1.21.4              # semula: server (agar klien ViaBackwards 1.21.4+ tetap kompatibel)
+    max: latest
+  override-uniform-font: true  # badge tetap tampil walau pemain menyalakan Force Unicode Font
+  delivery:
+    send-on-join: true
+    kick-if-declined: false      # semula: true (jangan tendang pemain saat masa tes)
+    strict-player-uuid-validation: false  # WAJIB false untuk offline-mode + LoginSecurity
+
+# Biarkan protection / obfuscation tetap nonaktif (fitur Premium dapat merusak pack Geyser/Bedrock).
+# Kosongkan resource-pack= & resource-pack-sha1= di server.properties agar prompt pack tidak dobel.
+"""
+    (cp / "CraftEngine" / "config-cipi-patch.yml").write_text(patch_snippet, encoding="utf-8")
+
+    readme = """================================================================
+ CipiSMP CRAFTENGINE Server Pack — 100% GRATIS (Community Edition)
+ Untuk Paper 26.3 + ViaBackwards + Geyser/Floodgate (offline-mode)
+================================================================
+
+LANGKAH 0 — BERSIHKAN PLUGINS LAMA (SERVER STOP)
+------------------------------------------------
+1. Pindahkan 'ItemsAdder-4.0.18 (1).jar' ke '/backup-jar/' DI LUAR plugins/.
+   Jangan pasang ItemsAdder & CraftEngine bersamaan.
+2. Bereskan JAR corrupt di log ('zip END header not found'): urutkan plugins/
+   berdasarkan ukuran & tes buka dengan 7-Zip; keluarkan JAR yang rusak/0 KB.
+3. Sebelum stop jalankan di konsol: lp export sebelum-badge
+   Backup juga: TAB/config.yml, TAB/groups.yml, Essentials/motd.txt.
+
+LANGKAH 1 — PASANG CRAFTENGINE COMMUNITY EDITION (GRATIS)
+---------------------------------------------------------
+1. Download CraftEngine (Community Edition, gratis) untuk Paper 26.3 dari:
+   https://modrinth.com/plugin/craftengine  atau  GitHub Xiao-MoMi/craft-engine
+   -> taruh JAR-nya di plugins/.
+2. START server sekali sampai 'Done', lalu STOP lagi.
+   Folder 'plugins/CraftEngine/' akan terbuat otomatis.
+
+LANGKAH 2 — EKSTRAK PAKET INI & ATUR 5 BARIS CONFIG
+---------------------------------------------------
+1. Upload ZIP ini ke dalam 'plugins/' -> Unarchive (Yes/Overwrite).
+   Isi penting:
+     CraftEngine/resources/cipi_ranks/configuration/images.yml  (23 gambar, kode E700..E716)
+     CraftEngine/resources/cipi_ranks/resourcepack/...          (PNG + default.json pelindung font)
+     Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack           (untuk pemain HP)
+     TAB/..., LuckPerms/live-update-commands.txt, Essentials/motd-cipi-logo.txt
+2. Buka 'plugins/CraftEngine/config.yml' (JANGAN ditimpa file lain), samakan dengan
+   'CraftEngine/config-cipi-patch.yml':
+   - resource-pack.packs.default.type: mcpacks      (hosting gratis otomatis, aman TCPShield)
+   - resource-pack.supported-version.min: 1.21.4    (bukan 'server', untuk ViaBackwards)
+   - resource-pack.delivery.kick-if-declined: false (selama tes)
+   - resource-pack.delivery.strict-player-uuid-validation: false  (wajib utk offline-mode)
+   - Pastikan resource-pack.override-uniform-font: true
+3. Buka 'server.properties' di root server -> KOSONGKAN 'resource-pack=' dan
+   'resource-pack-sha1=' karena CraftEngine yang mengirim pack otomatis.
+4. Opsional: folder 'CraftEngine/resources/default/' berisi contoh item/blok bawaan
+   CraftEngine (topaz, sofa, dll). Boleh dibiarkan dulu untuk tes /ce.
+
+LANGKAH 3 — START, LUCKPERMS & RELOAD
+-------------------------------------
+1. START server -> CraftEngine otomatis generate, upload ke mcpacks.dev, & kirim pack.
+   Cek konsol: pastikan tidak ada error saat 'upload' / 'resource pack'.
+2. Salin HANYA 49 baris berawalan 'lp ' dari LuckPerms/live-update-commands.txt
+   ke KONSOL TANPA '/' (terakhir 'lp sync'). Jangan pakai '/lp import' di live.
+3. Untuk '20 ❤' di bawah nametag: ganti TAB/config.yml dengan TAB/config-with-health.yml.
+4. Pilih SATU welcome: Essentials motd.txt (salin 11 baris non-'#' dari
+   Essentials/motd-cipi-logo.txt, pertahankan 5 baris '&r') ATAU WelcomeText lama.
+5. Di konsol jalankan:
+     ce reload all
+     ess reload
+     tab reload
+6. RESTART penuh server -> masuk dari Java 26.3 & HP -> Accept resource pack.
+
+CATATAN BEDROCK / HP
+--------------------
+- 'generate_bedrock_pack' CraftEngine tidak mengubah font PUA menjadi glyph_E7.png Bedrock.
+  Jadi 'CipiSMP-Ranks-Bedrock.mcpack' di Geyser-Spigot/packs/ WAJIB tetap ada.
+- Badge tampil di chat, scoreboard kanan, & nametag HP. Pause/Ore UI list tetap gamertag Xbox.
+"""
+    (cp / "README-DEPLOY.txt").write_text(readme, encoding="utf-8")
+    zip_dir(cp, DIST / "CipiSMP-CraftEngine-Server-Pack.zip")
+    return cp
+
+
 def write_glyph_map(cfg: dict, logicals: dict[str, Image.Image]) -> None:
     badge_dir = DIST / "badges"
     if badge_dir.exists():
@@ -1657,6 +1812,7 @@ def main() -> int:
     if cfg["style"] == cfg.get("default_style", "compact"):
         build_server_pack(cfg, ia_root, mcpack_path)
         build_vanilla_server_pack(cfg, vanilla_zip_path, mcpack_path)
+        build_craftengine_server_pack(cfg, mcpack_path)
 
     config_entries = [(p, f"configs/{p.name}") for p in (DIST / "configs").glob("*") if p.is_file()]
     config_entries.append((DIST / "glyph-map.md", "glyph-map.md"))

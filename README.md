@@ -4,7 +4,7 @@ Badge rank tekstur bergaya **Nautical Ranks** yang dibuat khusus untuk **CipiSMP
 
 ![Preview Chat & TAB](dist/preview-ingame.png)
 
-## Penyelarasan Config Live CipiSMP (v3.4)
+## Penyelarasan Config Live CipiSMP (v3.5)
 
 Seluruh file plugin di **`CipiSMP-Server-Pack.zip`** dibangun langsung di atas config asli dari arsip `main` (`templates/live/`):
 - **TAB (`config-version: 7`):** logo **CIPI SMP** (`96×48` logis, transparan) di header TAB, ikon paw di judul scoreboard, jarak baris `ʀᴀɴᴋ` dirapikan, separator bawah scoreboard dibuat unik (`&1` tak terlihat), serta `sorting-types` & `primary-group-finding-list` diurutkan sesuai bobot LuckPerms live. `bossbar`, `layout` (80 slot), `footer`, dan `animations.yml` dipertahankan utuh. Tersedia juga `config-no-logo.yml` (header teks asli), `config-with-health.yml` (nametag 2 baris: badge + `20 ❤` di bawah nama, Java & Bedrock), dan `scoreboard-with-logo.yml` (varian logo besar ala MRJAY, pas 15 baris).
@@ -58,6 +58,7 @@ Semua badge memakai **karakter Unicode PUA yang dikunci** di halaman **`U+E700`�
 | File | Fungsi |
 |---|---|
 | `CipiSMP-Vanilla-Server-Pack.zip` | **Rekomendasi utama untuk Paper 26.3 (100% gratis, TANPA ItemsAdder).** Relatif ke `plugins/` berisi `Geyser-Spigot/packs/`, `TAB/` (logo + `config-with-health.yml` + `config-no-logo.yml` + `playerlist-objective` off agar bebas warning TAB 6.2.1), `Essentials/motd-cipi-logo.txt`, `LuckPerms/live-update-commands.txt`, plus `_UPLOAD-KE-HOSTING/` (resource pack Java format `97.1` + `SHA1.txt` untuk `server.properties`). |
+| `CipiSMP-CraftEngine-Server-Pack.zip` | Alternatif gratis untuk **CraftEngine Community Edition** (support MC 26.3). Berisi `CraftEngine/resources/cipi_ranks/` (`images.yml` dengan kode `U+E700..E716` tetap + `default.json` berisi referensi font vanilla agar CraftEngine *append* dan tidak menghapus teks vanilla), `CraftEngine/config-cipi-patch.yml` (referensi `mcpacks`, `min: 1.21.4`, `strict-player-uuid-validation: false` — `config.yml` asli tidak ditimpa), serta `TAB/`, `LuckPerms/`, `Essentials/`, dan `Geyser-Spigot/packs/`. |
 | `CipiSMP-Server-Pack.zip` | Alternatif **hanya jika sudah memakai ItemsAdder versi baru yang support MC 26.3** (`4.0.18` hanya support ≤ `26.2`). Berisi tambahan `ItemsAdder/contents/cipi_ranks/`. Tidak menyertakan `.mv.db`, `users.yml`, `playerdata.yml`, `skincache.yml`, atau `Essentials/motd.txt`. |
 | `CipiSMP-Ranks-ItemsAdder.zip` | Berisi `contents/cipi_ranks/...` untuk diekstrak ke `plugins/ItemsAdder/`. Style default `compact` (9px, tidak menumpuk antar-baris chat/TAB). |
 | `CipiSMP-Ranks-Bedrock.mcpack` | Taruh di `plugins/Geyser-Spigot/packs/` agar pemain HP/Bedrock melihat badge yang sama (1× piksel logis di tengah sel 128×128, sama seperti pack Nautical asli). |
@@ -170,7 +171,7 @@ pip install -r requirements.txt
 python generate.py --style chunky
 python generate.py
 
-# Jalankan 11 pengujian otomatis
+# Jalankan 12 pengujian otomatis
 python -m unittest discover -s tests -v
 ```
 
@@ -189,5 +190,5 @@ python -m unittest discover -s tests -v
 
 ## Status Verifikasi
 
-- ✅ **Sudah diverifikasi otomatis (11 unit test + CI):** validitas JSON/YAML, kecocokan 23 kode Unicode (21 rank + logo + paw) di ItemsAdder ↔ Vanilla Java ↔ Bedrock `.mcpack`, **kesamaan piksel 1:1 antara glyph logis Java dan sel Bedrock `glyph_E7.png`**, dimensi PNG kelipatan bulat, pelestarian font vanilla (`include/default` & `unifont`), **21 gradasi isi & border unik tanpa piksel hitam pekat / latar gelap**, bobot prefix LuckPerms, bukti bahwa `config-no-logo.yml` identik 100% dengan `TAB/config.yml` live di luar 4 field yang di-patch, ruang header logo tanpa tumpang tindih, batas 15 baris scoreboard unik, serta bukti bahwa patch LuckPerms mempertahankan 100% user, track, dan seluruh node non-prefix.
+- ✅ **Sudah diverifikasi otomatis (12 unit test + CI):** validitas JSON/YAML, kecocokan 23 kode Unicode (21 rank + logo + paw) di ItemsAdder ↔ Vanilla Java ↔ Bedrock `.mcpack`, **kesamaan piksel 1:1 antara glyph logis Java dan sel Bedrock `glyph_E7.png`**, dimensi PNG kelipatan bulat, pelestarian font vanilla (`include/default` & `unifont`), **21 gradasi isi & border unik tanpa piksel hitam pekat / latar gelap**, bobot prefix LuckPerms, bukti bahwa `config-no-logo.yml` identik 100% dengan `TAB/config.yml` live di luar 4 field yang di-patch, ruang header logo tanpa tumpang tindih, batas 15 baris scoreboard unik, serta bukti bahwa patch LuckPerms mempertahankan 100% user, track, dan seluruh node non-prefix.
 - ⏳ **Belum dites langsung di klien Minecraft 26.3 & HP Bedrock live:** setelah dipasang, cek dengan 1 akun Java dan 1 akun Bedrock/Geyser. Kalau ada pergeseran vertikal 1px di klien nyata, cukup sesuaikan `y_position`/`ascent`.

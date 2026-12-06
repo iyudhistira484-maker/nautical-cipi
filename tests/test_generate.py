@@ -417,6 +417,38 @@ class RankPackTests(unittest.TestCase):
             self.assertFalse(tab_cfg["playerlist-objective"]["enabled"])
             self.assertTrue(tab_cfg["layout"]["enabled"])
 
+    def test_12_craftengine_server_pack_preserves_font_and_codepoints(self) -> None:
+        ce_zip = DIST / "CipiSMP-CraftEngine-Server-Pack.zip"
+        self.assertTrue(ce_zip.is_file())
+        base = "CraftEngine/resources/cipi_ranks"
+        with zipfile.ZipFile(ce_zip) as zf:
+            names = set(zf.namelist())
+            self.assertFalse(any(n.startswith("ItemsAdder/") for n in names))
+            self.assertNotIn("CraftEngine/config.yml", names, "Jangan menimpa config.yml CraftEngine (___version___ sensitif)")
+            self.assertIn("CraftEngine/config-cipi-patch.yml", names)
+            self.assertIn(f"{base}/configuration/images.yml", names)
+            self.assertIn("Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack", names)
+
+            font = json.loads(zf.read(f"{base}/resourcepack/assets/minecraft/font/default.json").decode("utf-8"))
+            self.assertEqual(
+                [p["id"] for p in font["providers"]],
+                ["minecraft:include/space", "minecraft:include/default", "minecraft:include/unifont"],
+                "Font vanilla wajib utuh agar CraftEngine append, bukan hapus teks",
+            )
+
+            images = yaml.safe_load(zf.read(f"{base}/configuration/images.yml").decode("utf-8"))["images"]
+            page_base = int(self.page, 16) << 8
+            expected = {r["id"]: chr(page_base + i) for i, r in enumerate(self.ranks)}
+            expected.update({e["id"]: chr(page_base + len(self.ranks) + i) for i, e in enumerate(self.extras)})
+            self.assertEqual(len(images), len(expected))
+            for img_id, char in expected.items():
+                entry = images[f"cipi_ranks:{img_id}"]
+                self.assertEqual(entry["char"], char)
+                self.assertEqual(entry["font"], "minecraft:default")
+                self.assertGreaterEqual(entry["height"], entry["ascent"])
+                tex_path = f"{base}/resourcepack/assets/{entry['file'].replace(':', '/textures/', 1)}"
+                self.assertIn(tex_path, names)
+
 
 if __name__ == "__main__":
     unittest.main()

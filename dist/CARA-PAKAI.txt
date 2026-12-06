@@ -13,7 +13,10 @@ PILIH PAKET UTAMA SESUAI KONDISI SERVERMU
 -----------------------------------------
 A. CipiSMP-Vanilla-Server-Pack.zip  -> REKOMENDASI UNTUK SERVERMU (GRATIS!)
    Tanpa ItemsAdder / tanpa beli update apa pun. Semua badge & logo tetap jalan.
-B. CipiSMP-Server-Pack.zip          -> Hanya jika kamu punya ItemsAdder versi
+B. CipiSMP-CraftEngine-Server-Pack.zip -> Jika ingin memakai CraftEngine Community
+   Edition (gratis, support MC 26.3, auto-hosting mcpacks.dev + <image:...> di GUI).
+   Baca README-DEPLOY.txt di dalam ZIP (5 pengaturan wajib di CraftEngine/config.yml).
+C. CipiSMP-Server-Pack.zip          -> Hanya jika kamu punya ItemsAdder versi
                                        baru yang sudah aktif & support MC 26.3.
    (ItemsAdder 4.0.18 TIDAK support MC 26.3.)
 
@@ -82,4 +85,4 @@ CATATAN BEDROCK / HP & VIA-BACKWARDS
 - TIDAK TAMPIL DI HP: menu Pause / player list (Ore UI) hanya gamertag Xbox asli.
 - Klien Java 1.21.4 s/d 26.3+ didukung pack.mcmeta. Klien <=1.20.6 sebaiknya dibatasi
   di ViaVersion karena font 'reference' modern membutuhkan 1.21+.
-- Lolos 11 unit test otomatis + CI.
+- Lolos 12 unit test otomatis + CI.
