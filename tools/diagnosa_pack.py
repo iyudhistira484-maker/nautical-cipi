@@ -64,11 +64,11 @@ def main() -> int:
     print("\n[3] CEK CACHE UPLOAD CRAFTENGINE vs FILE cipi_ranks")
     cache_file = PLUGINS / "CraftEngine" / "cache" / "mcpacks_default.json"
     images_yml = PLUGINS / "CraftEngine" / "resources" / "cipi_ranks" / "configuration" / "images.yml"
-    logo_new = PLUGINS / "CraftEngine" / "resources" / "cipi_ranks" / "resourcepack" / "assets" / "cipi_ranks" / "textures" / "font" / "v38_final" / "cipi_logo.png"
-    print(f"  Tekstur voxel v38_final (60x38) ada? {'YA' if logo_new.is_file() else 'TIDAK — ekstrak ulang pack v3.8 final!'}")
+    logo_new = PLUGINS / "CraftEngine" / "resources" / "cipi_ranks" / "resourcepack" / "assets" / "cipi_ranks" / "textures" / "font" / "v38_big" / "cipi_logo.png"
+    print(f"  Tekstur voxel v38_big (80x52) ada? {'YA' if logo_new.is_file() else 'TIDAK — ekstrak ulang pack v3.8 final!'}")
     if images_yml.is_file():
         txt = images_yml.read_text(encoding="utf-8", errors="replace")
-        print(f"  images.yml menunjuk font/v38_final/? {'YA' if 'font/v38_final/' in txt else 'TIDAK (masih versi lama!)'}")
+        print(f"  images.yml menunjuk font/v38_big/? {'YA' if 'font/v38_big/' in txt else 'TIDAK (masih versi lama!)'}")
         print(f"  images.yml mtime : {fmt_time(images_yml)}")
     else:
         print("  images.yml TIDAK ADA — cipi_ranks belum diekstrak ke plugins/CraftEngine/resources/!")
@@ -94,7 +94,7 @@ def main() -> int:
         print("  TIDAK ADA .mcpack di plugins/Geyser-Spigot/packs/ (pemain HP tidak akan melihat badge/ikon).")
     for p in sorted(mcpacks):
         sha = hashlib.sha256(p.read_bytes()).hexdigest()
-        is_v38 = sha.startswith("40685067be27f5da")
+        is_v38 = sha.startswith("ed86962e6bbdbcf5")
         print(f"  {'OK v3.8' if is_v38 else 'BEDA/VERSI LAIN'}: {p.name} ({p.stat().st_size} bytes, sha256={sha[:16]}...)")
     print("\nSelesai. Jika [3] menunjuk cache lebih tua, jalankan di KONSOL server:")
     print("    ce reload all")

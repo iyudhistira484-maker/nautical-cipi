@@ -9,8 +9,10 @@ APA YANG BARU DI v3.8?
 1. SCOREBOARD KANAN BARU — CLEAN 8 BARIS, TANPA ELEMEN BERGARIS
    - Dari 14 baris (logo 48px + 5 baris kosong + garis ─── / ┃) menjadi 8 baris penuh isi:
      0 baris kosong, 0 garis pemisah, 0 bullet bergaris, 0 progress bar (▰▱).
-   - Judul: '✦ ꜱᴛᴀᴛɪꜱᴛɪᴋ ✦' shimmer Nautical + wordmark voxel 1-baris 'CIPI SMP' (108x9 px,
-     tinta 48px di tengah dengan 30px transparan kiri & kanan -> SIMETRIS 100% tanpa spasi!)
+   - Judul: '✦ ꜱᴛᴀᴛɪꜱᴛɪᴋ ✦' shimmer Nautical + wordmark voxel 1-baris 'CIPI SMP' (118x9 px).
+     TENGAH DI JAVA & BEDROCK lewat 2 scoreboard berantai otomatis (%bedrock% bawaan TAB):
+     * Java    : 35px transparan kiri = 35px kanan, lebar kotak terkunci 118px (0 spasi).
+     * Bedrock : 9 spasi kiri = 9 spasi kanan (Bedrock memusatkan glyph pada kursor teks).
      sehingga TIDAK ADA logo raksasa yang menutupi judul & tidak ada spacer kosong.
    - Setiap baris punya ikon pixel 7x7 senada badge rank:
      ui_clock (jam/tanggal HH:mm · dd/MM/yy) · ui_star (rank badge) · ui_coin (balance)
@@ -23,7 +25,7 @@ APA YANG BARU DI v3.8?
      huruf chunky 3D dengan outline tinta gelap, extrude 2px kanan-bawah, bevel atas es,
      rongga huruf terbuka, dan bintang emas 4-titik khas Star Cipi.
    - Warna 'CIPI': es -> sky #7DD3FC -> lilac #6366F1; 'SMP': pink pucat -> #F472B6 -> ungu.
-   - Emblem stacked 60x38 px logis — 1.5x LEBIH BESAR (8x NEAREST 480x304, tajam tanpa blur)
+   - Emblem stacked 80x52 px logis — 2x LEBIH BESAR dari master (8x NEAREST 640x416, tajam tanpa blur)
      dipakai di header TAB & welcome chat MOTD. Bonus PNG transparan 4K:
      'CIPI-SMP-Logo-HD-3840x1920.png' (NEAREST integer, tanpa matting hitam).
    - CraftEngine pack menyusut dari ~387 KB menjadi ~105 KB (piksel integer jauh lebih ringan).
@@ -33,14 +35,14 @@ APA YANG BARU DI v3.8?
      ping & dunia) lalu '✦ DOMPET & STAT' (balance, shards, kills/deaths, claim, playtime).
    - Kolom 3 (slot 41-60): '✦ INFO SERVER' (IP gradasi, jam, TPS), '★ STORE CIPI' (diskon 30%),
      '✦ KOMUNITAS' (/discord • /freerank).
-   - Header TAB: 3 baris kosong di bawah bossbar + emblem voxel 38px + 4 baris ruang tumpahan
+   - Header TAB: 3 baris kosong di bawah bossbar + emblem voxel 52px + 5 baris ruang tumpahan (11 baris)
      (sebelumnya 5 baris untuk logo 48px) -> konten TAB naik lebih rapat & bersih.
    - Footer TAB: garis Separator dibuang; hanya 4 tahap info (Discord / Store / Freerank / Help)
      + baris promo + '✦ ᴛᴇʀɪᴍᴀ ᴋᴀѕɪʜ ꜱᴜᴅᴀʜ ʙᴇʀᴍᴀɪɴ ᴅɪ ᴄɪᴘɪ sᴍᴘ ✦'.
    - Semua skin tetap memakai hash di skincache.yml live; ping_1 transparan untuk slot kosong;
      bar ping pemain asli gradasi sky -> lilac -> pink.
 4. WELCOME CHAT (motd-cipi-logo.txt)
-   - Emblem voxel 38px + 4 baris '&r' (10 baris total) + '/discord' & '/menu' ASCII murni.
+   - Emblem voxel 52px + 5 baris '&r' (11 baris total) + '/discord' & '/menu' ASCII murni.
 
 VARIAN TAB YANG TERSEDIA (di dalam ZIP folder TAB/)
 ---------------------------------------------------
@@ -74,7 +76,7 @@ Kamu harus memperbarui TAB config+animations DAN resource pack CraftEngine.
    - Hapus folder lama 'plugins/CraftEngine/resources/cipi_ranks/' (jangan ditumpuk).
    - Ekstrak 'CipiSMP-CE-ResourcePack-v3.8.zip' ke 'plugins/CraftEngine/resources/'
      (atau ambil folder 'CraftEngine/resources/cipi_ranks/' dari Server-Pack).
-   - Tekstur memakai path BARU 'font/v38_final/' -> kebal cache logo lama.
+   - Tekstur memakai path BARU 'font/v38_big/' -> kebal cache logo lama.
    - Jika .mcpack Bedrock juga diganti dari ZIP, restart penuh agar Geyser memuatnya.
 4. WAJIB CEK AGAR LOGO LAMA TIDAK MUNCUL LAGI / IKON TIDAK JADI KOTAK (□):
    - Buka 'server.properties' -> KOSONGKAN 'resource-pack=' dan 'resource-pack-sha1='!
@@ -120,5 +122,5 @@ CATATAN BEDROCK / HP & GUI SCALE
   (Esc -> Options -> Video Settings -> GUI Scale: 2 atau 3). Layout 3 kolom sudah
   jauh lebih hemat lebar dibanding layout 4 kolom bawaan lama.
 - Lolos 13 unit test otomatis + CI (cek nol garis di UI, nol baris kosong di scoreboard,
-  semua slash command ASCII murni, logo voxel 480x304 tak terpotong & wordmark simetris 30=30px,
+  semua slash command ASCII murni, logo voxel 640x416 tak terpotong & wordmark simetris 35=35px + chain %bedrock%,
   ping_1 transparan, semua %animation:...% terdaftar, & bossbar live tak berubah).

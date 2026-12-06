@@ -26,6 +26,7 @@ header-footer:
       - ''
       - ''
       - ''
+      - ''
       - '&7ʏᴏᴜ ᴀʀᴇ ᴘʟᴀʏɪɴɢ ᴏɴ <gradient:#F472B6:#C084FC:#7DD3FC><b>ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
       - '&r'
       footer:
@@ -96,7 +97,20 @@ scoreboard:
   hidden-by-default: false
   delay-on-join-milliseconds: 0
   scoreboards:
+    scoreboard-bedrock:
+      display-condition: "%bedrock%=true"
+      title: '%animation:SB_Kicker%'
+      lines:
+      - '&r                  &r'
+      - '&r&r &f%time% &8• &7%date%'
+      - '&r&r &7ʀᴀɴᴋ &r%luckperms_prefix%'
+      - '&r&r &7ʙᴀʟᴀɴᴄᴇ &8» &#86EFAC$&f%vault_eco_balance_commas%'
+      - '&r&r &7ѕʜᴀʀᴅѕ &8» &#FDE047%donutshard_balance%'
+      - '&r&r &7ᴏɴʟɪɴᴇ &8» &f%online%&7/&f%server_max_players%'
+      - '&r&r &7ᴘɪɴɢ &8» &#7DD3FC%ping%&7ᴍѕ'
+      - '&r&r <gradient:#F472B6:#C084FC:#7DD3FC><b>ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
     scoreboard-1.20.3+:
+      display-condition: "%bedrock%=false"
       title: '%animation:SB_Kicker%'
       lines:
       - '&r&r'

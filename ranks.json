@@ -35,9 +35,9 @@
     { "id": "free_cipi",   "group": "freerank",     "label": "GE CIPI",     "color": "#B45309", "color_to": "#D97706", "rim": "#FCD34D", "rim_to": "#FEF08A", "icon_left": "sparkle", "icon_theme": "cream", "weight": 100,  "category": "free",   "tab_sort": true, "store_name": "GE Cipi (Freerank)" }
   ],
   "extras": [
-    { "id": "cipi_logo",     "kind": "voxel_stacked",  "width": 60, "height": 38, "ascent": 8, "upscale": 8, "description": "Emblem voxel 3D CIPI / SMP 60x38 (1.5x lebih besar & tegas, sky-lilac & pink-lilac) untuk header TAB & MOTD" },
+    { "id": "cipi_logo",     "kind": "voxel_stacked",  "width": 80, "height": 52, "ascent": 8, "upscale": 8, "description": "Emblem voxel 3D CIPI / SMP 80x52 (2x LEBIH BESAR dari master 40x27, sky-lilac & pink-lilac) untuk header TAB & MOTD" },
     { "id": "cipi_paw",      "kind": "icon",           "icon": "paw",     "icon_theme": "lilac", "width": 9, "height": 9, "ascent": 8, "description": "Ikon jejak kucing CIPI SMP untuk judul / teks" },
-    { "id": "cipi_wordmark", "kind": "voxel_wordmark", "width": 108, "height": 9, "ascent": 8, "upscale": 8, "description": "Wordmark voxel 3D CIPI SMP 1 baris (108x9) — tinta 48px di tengah, 30px transparan kiri & kanan (simetris 100% tanpa spasi)" },
+    { "id": "cipi_wordmark", "kind": "voxel_wordmark", "width": 118, "height": 9, "ascent": 8, "upscale": 8, "description": "Wordmark voxel 3D CIPI SMP 1 baris (118x9) — tinta 48px di tengah, 35px transparan kiri & kanan (mengunci lebar SB Java 118px)" },
     { "id": "ui_clock",      "kind": "icon",           "icon": "clock",   "icon_theme": "cream", "width": 9, "height": 9, "ascent": 8, "description": "Ikon jam untuk scoreboard / TAB" },
     { "id": "ui_star",       "kind": "icon",           "icon": "star",    "icon_theme": "gold",  "width": 9, "height": 9, "ascent": 8, "description": "Ikon bintang emas untuk baris rank" },
     { "id": "ui_coin",       "kind": "icon",           "icon": "coin",    "icon_theme": "gold",  "width": 9, "height": 9, "ascent": 8, "description": "Ikon koin emas untuk baris balance" },
