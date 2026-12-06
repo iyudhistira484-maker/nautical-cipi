@@ -1,8 +1,9 @@
-# [CIPI RANKS] Disesuaikan dari TAB/config.yml asli (main archive, config-version 7).
-# [CIPI RANKS] Perubahan: urutan grup, primary-group-finding-list, judul & baris rank scoreboard,
-# [CIPI RANKS] separator bawah scoreboard dibuat unik (&1 tak terlihat),
-# [CIPI RANKS] playerlist-objective dimatikan (konflik dgn layout aktif -> warning TAB 6.2.1),
-# [CIPI RANKS] header teks asli dipertahankan (tanpa logo).
+# [CIPI RANKS v3.6] Disesuaikan dari TAB/config.yml asli (main archive, config-version 7).
+# [CIPI RANKS] Urutan grup & primary-group-finding-list diselaraskan dgn 21 rank CipiSMP,
+# [CIPI RANKS] playerlist-objective off (baris bersih & anti-warning),
+# [CIPI RANKS] time-format dipendekkan 'hh:mm a' agar scoreboard tidak melar ke kiri,
+# [CIPI RANKS] layout: NONAKTIF (hanya pemain asli -> tidak penuh kepala/ping dummy).
+# [CIPI RANKS] Tanpa logo besar: header teks asli + scoreboard statistik lengkap 15 baris.
 header-footer:
   enabled: true
   designs:
@@ -91,22 +92,22 @@ scoreboard:
       title: '&r&r %animation:SB_Title%'
       lines:
       - '%animation:Separator%'
-      - ' %animation:Clock% &f%time% &7&o%date%'
+      - ' %animation:Clock% &f%time% &8• &7%date%'
+      - '&0 '
       - '   %animation:SB_Heading_Profile%'
       - ' %animation:Bullet% &7ʀᴀɴᴋ    &r%luckperms_prefix%'
       - ' %animation:Bullet% &7ʙᴀʟᴀɴᴄᴇ   &#5CFC76$%vault_eco_balance_commas%'
       - ' %animation:Bullet% &7ѕʜᴀʀᴅѕ    &#DDFC5C%donutshard_balance%'
+      - '&1 '
       - '   %animation:SB_Heading_Stats%'
       - ' %animation:Bullet% &7ᴋɪʟʟѕ     &#F5CD58%statistic_player_kills%'
-      - ' %animation:Bullet% &7ᴅᴇᴀᴛʜѕ    &#F59458%statistic_deaths%'
       - ' %animation:Bullet% &7ᴄʟᴀɪᴍꜱ    &#58ACF5%griefprevention_remainingclaims_formatted%'
-      - ' %animation:Bullet% &7ᴀʀᴇᴀ     &#58ACF5%griefprevention_currentclaim_ownername%'
+      - '&2 '
       - '   %animation:SB_Heading_Server%'
-      - ' %animation:Bullet% &7ᴏɴʟɪɴᴇ    &f%online%&7/&f%server_max_players% &8• &7%ping%&7ms'
-      - '&1%animation:Separator%'
+      - ' %animation:Bullet% &7ᴏɴʟɪɴᴇ   &f%online%&7/&f%server_max_players% &8• &7%ping%&7ms'
       - ⇾ <gradient:#7DD3FC:#38BDF8><b>ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>
 layout:
-  enabled: true
+  enabled: false
   direction: COLUMNS
   default-skin: mineskin:37e93c8e12cd426cb28fce31969e0674
   enable-remaining-players-text: true
@@ -167,7 +168,7 @@ global-playerlist:
     - server2
 placeholders:
   date-format: E, MMM dd
-  time-format: '[HH:mm:s/ h:mm a]'
+  time-format: 'hh:mm a'
   time-offset: 0
   register-tab-expansion: false
   locale: en-US

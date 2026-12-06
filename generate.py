@@ -598,13 +598,65 @@ def _extra_char(cfg: dict, extra_id: str) -> str:
     return next(e["char"] for e in cfg.get("extras", []) if e["id"] == extra_id)
 
 
-def patch_live_tab_config(cfg: dict, with_logo: bool, with_health: bool = False) -> str:
+def build_logo_scoreboard_lines(cfg: dict) -> list[str]:
+    """13-line right scoreboard with centered 96x48 CIPI SMP logo (max width ~115px, no overflow).
+
+    Line 0 draws the logo (ascent 8 -> hangs 40px DOWN across the next ~4.5 rows).
+    Lines 1..5 are unique invisible 1-space spacers ('&0 '..'&4 ') so line 6 sits at y=54px (>47px).
+    """
+    logo = _extra_char(cfg, "cipi_logo")
+    return [
+        f"'&r   {logo}&r'",
+        "'&0 '",
+        "'&1 '",
+        "'&2 '",
+        "'&3 '",
+        "'&4 '",
+        "'%animation:Separator%'",
+        "' %animation:Clock% &f%time% &8• &7%date%'",
+        "' %animation:Bullet% &7ʀᴀɴᴋ  &r%luckperms_prefix%'",
+        "' %animation:Bullet% &7ʙᴀʟᴀɴᴄᴇ  &#5CFC76$%vault_eco_balance_commas%'",
+        "' %animation:Bullet% &7ᴏɴʟɪɴᴇ  &f%online%&7/&f%server_max_players%'",
+        "'&5%animation:Separator%'",
+        "⇾ <gradient:#7DD3FC:#38BDF8><b>ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>",
+    ]
+
+
+def build_full_scoreboard_lines(cfg: dict) -> list[str]:
+    """15-line detailed stats scoreboard (no big logo) with breathing gaps & short clock."""
+    return [
+        "'%animation:Separator%'",
+        "' %animation:Clock% &f%time% &8• &7%date%'",
+        "'&0 '",
+        "'   %animation:SB_Heading_Profile%'",
+        "' %animation:Bullet% &7ʀᴀɴᴋ    &r%luckperms_prefix%'",
+        "' %animation:Bullet% &7ʙᴀʟᴀɴᴄᴇ   &#5CFC76$%vault_eco_balance_commas%'",
+        "' %animation:Bullet% &7ѕʜᴀʀᴅѕ    &#DDFC5C%donutshard_balance%'",
+        "'&1 '",
+        "'   %animation:SB_Heading_Stats%'",
+        "' %animation:Bullet% &7ᴋɪʟʟѕ     &#F5CD58%statistic_player_kills%'",
+        "' %animation:Bullet% &7ᴄʟᴀɪᴍꜱ    &#58ACF5%griefprevention_remainingclaims_formatted%'",
+        "'&2 '",
+        "'   %animation:SB_Heading_Server%'",
+        "' %animation:Bullet% &7ᴏɴʟɪɴᴇ   &f%online%&7/&f%server_max_players% &8• &7%ping%&7ms'",
+        "⇾ <gradient:#7DD3FC:#38BDF8><b>ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>",
+    ]
+
+
+def patch_live_tab_config(
+    cfg: dict,
+    with_logo: bool,
+    with_health: bool = False,
+    with_layout: bool = False,
+) -> str:
     """Surgically patch the live TAB config.yml (config-version 7 from main archive).
 
-    Only touches: header (optional logo), GROUPS sorting, primary-group-finding-list,
-    scoreboard title paw icon, scoreboard rank spacing, unique bottom separator, and
-    optional belowname health ('20 ❤' below nametag, matching Bedrock reference).
-    Layout/bossbar/footer/animations stay intact.
+    v3.6 fixes from live 26.3 screenshot:
+    - layout disabled by default (80 dummy slots + green ping bars made screen cluttered/blurry)
+    - logo header pushed 5 lines DOWN so it never overlaps the 2 top bossbars
+    - time-format shortened ('[HH:mm:s/ h:mm a]' printed duplicate time & overflowed sidebar)
+    - right scoreboard includes the CIPI SMP logo by default with proper 40px hang spacing
+    - playerlist-objective kept off (clean rows, zero layout conflict warnings)
     """
     base = ROOT / "templates" / "live" / "TAB-config.base.yml"
     raw_lines = base.read_text(encoding="utf-8").replace("\r\n", "\n").splitlines()
@@ -612,13 +664,19 @@ def patch_live_tab_config(cfg: dict, with_logo: bool, with_health: bool = False)
     group_order = ",".join(r["group"] for r in tab_ranks)
     paw = _extra_char(cfg, "cipi_paw")
     logo = _extra_char(cfg, "cipi_logo")
+    sb_lines = build_logo_scoreboard_lines(cfg) if with_logo else build_full_scoreboard_lines(cfg)
 
     out: list[str] = [
-        "# [CIPI RANKS] Disesuaikan dari TAB/config.yml asli (main archive, config-version 7).",
-        "# [CIPI RANKS] Perubahan: urutan grup, primary-group-finding-list, judul & baris rank scoreboard,",
-        "# [CIPI RANKS] separator bawah scoreboard dibuat unik (&1 tak terlihat),",
-        "# [CIPI RANKS] playerlist-objective dimatikan (konflik dgn layout aktif -> warning TAB 6.2.1),",
-        "# [CIPI RANKS] " + ("serta logo CIPI SMP di header TAB." if with_logo else "header teks asli dipertahankan (tanpa logo)."),
+        "# [CIPI RANKS v3.6] Disesuaikan dari TAB/config.yml asli (main archive, config-version 7).",
+        "# [CIPI RANKS] Urutan grup & primary-group-finding-list diselaraskan dgn 21 rank CipiSMP,",
+        "# [CIPI RANKS] playerlist-objective off (baris bersih & anti-warning),",
+        "# [CIPI RANKS] time-format dipendekkan 'hh:mm a' agar scoreboard tidak melar ke kiri,",
+        "# [CIPI RANKS] layout: " + ("AKTIF (4 kolom info)." if with_layout else "NONAKTIF (hanya pemain asli -> tidak penuh kepala/ping dummy)."),
+        "# [CIPI RANKS] " + (
+            "Logo CIPI SMP di header TAB (turun 5 baris di bawah bossbar) & di scoreboard kanan."
+            if with_logo
+            else "Tanpa logo besar: header teks asli + scoreboard statistik lengkap 15 baris."
+        ),
     ]
     if with_health:
         out.append("# [CIPI RANKS] Varian DARAH: belowname-objective aktif ('20 ❤' di bawah nametag, Java + Bedrock).")
@@ -628,15 +686,20 @@ def patch_live_tab_config(cfg: dict, with_logo: bool, with_health: bool = False)
     in_default_design = False
     in_plo = False
     in_belowname = False
-    in_sb_lines = False
-    sb_sep_seen = 0
+    in_layout = False
     skipping_header = False
+    skipping_sb = False
 
     for line in raw_lines:
         if skipping_header:
             if re.match(r"^      -\s", line):
                 continue
             skipping_header = False
+
+        if skipping_sb:
+            if line.startswith("      ") or not line.strip():
+                continue
+            skipping_sb = False
 
         m_groups = re.match(r"^(\s*)-\s*GROUPS:.*$", line)
         if m_groups:
@@ -660,9 +723,26 @@ def patch_live_tab_config(cfg: dict, with_logo: bool, with_health: bool = False)
             in_default_design = False
             in_belowname = bool(re.match(r"^belowname-objective:\s*$", line))
             in_plo = bool(re.match(r"^playerlist-objective:\s*$", line))
+            in_layout = bool(re.match(r"^layout:\s*$", line))
 
         if in_plo and re.match(r"^  enabled:\s*true\s*$", line):
             out.append("  enabled: false")
+            continue
+
+        if in_layout and not with_layout and re.match(r"^  enabled:\s*true\s*$", line):
+            out.append("  enabled: false")
+            continue
+
+        if re.match(r"^  time-format:\s*.*$", line):
+            out.append("  time-format: 'hh:mm a'")
+            continue
+
+        if re.match(r"^    scoreboard-1\.20\.3\+:\s*$", line):
+            out.append(line)
+            out.append(f"      title: '&r{paw}&r %animation:SB_Title%'")
+            out.append("      lines:")
+            out.extend(f"      - {entry}" for entry in sb_lines)
+            skipping_sb = True
             continue
 
         if with_health and in_belowname:
@@ -673,16 +753,6 @@ def patch_live_tab_config(cfg: dict, with_logo: bool, with_health: bool = False)
                 out.append("  title: '&c❤'")
                 continue
 
-        if re.match(r"^    scoreboard-1\.20\.3\+:\s*$", line):
-            in_sb_lines = True
-        elif in_sb_lines and re.match(r"^  [A-Za-z0-9_-]+:\s*", line):
-            in_sb_lines = False
-        if in_sb_lines and line.strip() == "- '%animation:Separator%'":
-            sb_sep_seen += 1
-            if sb_sep_seen > 1:
-                out.append(line.replace("'%animation:Separator%'", "'&1%animation:Separator%'"))
-                continue
-
         if in_header_footer:
             if re.match(r"^    default:\s*$", line):
                 in_default_design = True
@@ -691,13 +761,10 @@ def patch_live_tab_config(cfg: dict, with_logo: bool, with_health: bool = False)
             if with_logo and in_default_design and re.match(r"^      header:\s*$", line):
                 out.append(line)
                 out.extend(
-                    [
-                        f"      - '&r{logo}&r'",
-                        "      - ''",
-                        "      - ''",
-                        "      - ''",
-                        "      - ''",
-                        "      - ''",
+                    ["      - ''"] * 5  # jarak aman di bawah 2-3 bossbar
+                    + [f"      - '&r{logo}&r'"]
+                    + ["      - ''"] * 5  # ruang tumpahan 40px ke bawah dari logo 48px
+                    + [
                         "      - '%animation:Separator_Long%'",
                         "      - '&7ʏᴏᴜ ᴀʀᴇ ᴘʟᴀʏɪɴɢ ᴏɴ &fᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ'",
                         "      - '&r'",
@@ -705,13 +772,6 @@ def patch_live_tab_config(cfg: dict, with_logo: bool, with_health: bool = False)
                 )
                 skipping_header = True
                 continue
-
-        if "title: '%animation:SB_Title%'" in line:
-            out.append(line.replace("title: '%animation:SB_Title%'", f"title: '&r{paw}&r %animation:SB_Title%'"))
-            continue
-        if "%animation:Bullet% &7ʀᴀɴᴋ" in line and "%luckperms_prefix%" in line:
-            out.append(re.sub(r"(&7ʀᴀɴᴋ)\s+(&r%luckperms_prefix%)", r"\1    \2", line))
-            continue
 
         out.append(line)
 
@@ -809,6 +869,11 @@ def build_server_pack(cfg: dict, ia_root: Path, mcpack_path: Path) -> Path:
     (tab_out / "config-with-health.yml").write_text(
         patch_live_tab_config(cfg, with_logo=True, with_health=True), encoding="utf-8"
     )
+    (tab_out / "config-with-layout.yml").write_text(
+        patch_live_tab_config(cfg, with_logo=True, with_layout=True), encoding="utf-8"
+    )
+    shutil.copyfile(tab_out / "config.yml", DIST / "TAB-config-v3.6-SIAP-PAKAI.yml")
+    shutil.copyfile(tab_out / "config-with-health.yml", DIST / "TAB-config-with-health-v3.6.yml")
     ess_out = sp / "Essentials"
     ess_out.mkdir(parents=True, exist_ok=True)
     # Intentionally NOT named motd.txt so extracting the ZIP never overwrites the live motd.txt.
@@ -819,34 +884,19 @@ def build_server_pack(cfg: dict, ia_root: Path, mcpack_path: Path) -> Path:
         shutil.copyfile(anim_src, tab_out / "animations.yml")
 
     paw = _extra_char(cfg, "cipi_paw")
-    logo = _extra_char(cfg, "cipi_logo")
     alt_sb = "\n".join(
         [
-            "# OPSIONAL: Scoreboard ala MRJAY (logo besar di atas + 6 info utama = pas 15 baris).",
-            "# Ganti blok 'scoreboard-1.20.3+:' di TAB/config.yml dengan blok ini jika ingin logo di scoreboard.",
-            "# Baris kosong memakai kode warna &0..&4 agar unik (wajib di scoreboard Minecraft).",
+            "# OPSIONAL: Scoreboard statistik lengkap TANPA logo besar (15 baris, sudah diberi jarak napas).",
+            "# Default config.yml sudah memakai scoreboard BERLOGO (13 baris).",
+            "# Ganti blok 'scoreboard-1.20.3+:' di TAB/config.yml dengan blok ini jika ingin statistik lengkap.",
             "scoreboard-1.20.3+:",
             f"  title: '&r{paw}&r %animation:SB_Title%'",
             "  lines:",
-            f"  - '&r{logo}&r'",
-            "  - '&0'",
-            "  - '&1'",
-            "  - '&2'",
-            "  - '&3'",
-            "  - '&4'",
-            "  - '%animation:Separator%'",
-            "  - ' %animation:Bullet% &7ʀᴀɴᴋ &r%luckperms_prefix%'",
-            "  - ' %animation:Bullet% &7ʙᴀʟᴀɴᴄᴇ &#5CFC76$%vault_eco_balance_commas%'",
-            "  - ' %animation:Bullet% &7ѕʜᴀʀᴅѕ &#DDFC5C%donutshard_balance%'",
-            "  - ' %animation:Bullet% &7ᴋɪʟʟѕ &#F5CD58%statistic_player_kills%'",
-            "  - ' %animation:Bullet% &7ᴄʟᴀɪᴍꜱ &#58ACF5%griefprevention_remainingclaims_formatted%'",
-            "  - ' %animation:Bullet% &7ᴏɴʟɪɴᴇ &f%online%&7/&f%server_max_players%'",
-            "  - '&1%animation:Separator%'",
-            "  - ⇾ <gradient:#7DD3FC:#38BDF8><b>ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>",
+            *[f"  - {entry}" for entry in build_full_scoreboard_lines(cfg)],
             "",
         ]
     )
-    (tab_out / "scoreboard-with-logo.yml").write_text(alt_sb, encoding="utf-8")
+    (tab_out / "scoreboard-full-no-logo.yml").write_text(alt_sb, encoding="utf-8")
 
     build_live_luckperms(cfg, sp / "LuckPerms")
 
@@ -865,7 +915,8 @@ TAB/config-no-logo.yml                      -> Cadangan: header teks asli (tanpa
 TAB/config-with-health.yml                  -> OPSIONAL: logo TAB + darah '20 ❤' di bawah nametag
 TAB/groups.yml                              -> 21 grup LP -> badge di TAB & nametag atas kepala
 TAB/animations.yml                          -> Salinan utuh dari servermu (tidak diubah)
-TAB/scoreboard-with-logo.yml                -> OPSIONAL: scoreboard logo besar ala MRJAY (15 baris)
+TAB/config-with-layout.yml                  -> OPSI: kembalikan layout 4 kolom info (default: off agar tidak penuh)
+TAB/scoreboard-full-no-logo.yml             -> OPSI: scoreboard statistik lengkap tanpa logo (15 baris; default config.yml sudah berlogo)
 Essentials/motd-cipi-logo.txt               -> OPSIONAL: welcome chat berlogo saat join (Java+HP)
 LuckPerms/live-update-commands.txt          -> PERINTAH AMAN untuk server live (pakai ini!)
 LuckPerms/cipismp-badges-export.json(.gz)   -> Hasil patch export 22 Nov (hanya untuk fresh install)
@@ -968,7 +1019,8 @@ TAB/config-no-logo.yml                      -> Header teks asli (tanpa logo)
 TAB/config-with-health.yml                  -> OPSI: badge + '20 ❤' di bawah nametag (seperti foto HP)
 TAB/groups.yml                              -> 21 grup LP -> badge di TAB & nametag
 TAB/animations.yml                          -> Salinan utuh dari servermu
-TAB/scoreboard-with-logo.yml                -> OPSI: scoreboard kanan berlogo besar (15 baris)
+TAB/config-with-layout.yml                  -> OPSI: layout 4 kolom info (default nonaktif agar bersih)
+TAB/scoreboard-full-no-logo.yml             -> OPSI: scoreboard statistik lengkap tanpa logo (default config.yml sudah berlogo 13 baris)
 Essentials/motd-cipi-logo.txt               -> OPSI: welcome logo di chat saat join (Java + HP)
 LuckPerms/live-update-commands.txt          -> 49 perintah aman untuk server live (tanpa '/')
 Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack
@@ -1487,16 +1539,21 @@ def render_live_ui_preview(cfg: dict, logicals: dict[str, Image.Image], extras_l
     gray = (170, 170, 178, 255)
     white = (245, 245, 250, 255)
 
-    # --- Left: TAB header + sample real players from LuckPerms export ---
-    tab_w = 226
-    tab_h = 172
+    # --- Left: v3.6 compact TAB (layout OFF, logo 5 lines below bossbar zone) + real players ---
+    tab_w = 236
+    tab_h = 218
     tab = Image.new("RGBA", (tab_w, tab_h), (20, 20, 26, 255))
     draw = ImageDraw.Draw(tab)
+    # Bossbar zone (2 bars) at top — logo must start BELOW this
+    draw.rectangle((28, 4, tab_w - 28, 8), fill=(190, 70, 190, 255))
+    draw.rectangle((28, 18, tab_w - 28, 22), fill=(80, 200, 90, 255))
+    draw_small_text(tab, 8, 2, "BOSSBAR", (200, 160, 210, 255))
+
     logo = extras_logical["cipi_logo"]
-    logo_top = 4 + 7 - int(next(e["ascent"] for e in cfg["extras"] if e["id"] == "cipi_logo"))
+    logo_top = 6 + 5 * 9 + 7 - int(next(e["ascent"] for e in cfg["extras"] if e["id"] == "cipi_logo"))
     tab.alpha_composite(logo, ((tab_w - logo.width) // 2, logo_top))
 
-    sep_y = 4 + 6 * 9 + 3
+    sep_y = 6 + 11 * 9 + 3
     for x in range(18, tab_w - 18):
         t = (x - 18) / (tab_w - 36)
         glow = 1.0 - abs(t - 0.5) * 1.4
@@ -1504,16 +1561,16 @@ def render_live_ui_preview(cfg: dict, logicals: dict[str, Image.Image], extras_l
         draw.point((x, sep_y), fill=c)
     sub = "YOU ARE PLAYING ON CIPISMP.MY.ID"
     sub_w = small_text_width(sub)
-    draw_small_text(tab, (tab_w - sub_w) // 2, 4 + 7 * 9 + 1, sub, white)
+    draw_small_text(tab, (tab_w - sub_w) // 2, 6 + 12 * 9 + 1, sub, white)
 
     sample_rows = [
-        ("owner", "by2u", 12),
+        ("owner", "CellCrist", 39),
         ("co-owner", "mysteriox", 24),
         ("vip", "misterambasing", 31),
         ("freerank", "FreePlayer", 40),
         ("default", "piupiwuuu", 18),
     ]
-    row_start = 88
+    row_start = 136
     draw.rectangle((0, row_start - 4, tab_w, row_start - 2), fill=(14, 14, 20, 255))
     for i, (grp, name, ping) in enumerate(sample_rows):
         y0 = row_start + i * 10
@@ -1527,37 +1584,36 @@ def render_live_ui_preview(cfg: dict, logicals: dict[str, Image.Image], extras_l
             bx = tab_w - 14 + bi * 2
             col = (85, 255, 85, 255) if bi < bars else (60, 70, 60, 255)
             draw.rectangle((bx, y0 + 7 - (bi + 1), bx, y0 + 6), fill=col)
-    foot_txt = "CIPISMP.MY.ID  |  STORE.CIPISMP.MY.ID"
+    foot_txt = "DISCORD  |  STORE  |  HELP"
     foot_w = small_text_width(foot_txt)
-    draw_small_text(tab, (tab_w - foot_w) // 2, 148, foot_txt, sky)
+    draw_small_text(tab, (tab_w - foot_w) // 2, 194, foot_txt, sky)
     for x in range(18, tab_w - 18):
-        draw.point((x, 158), fill=sky)
+        draw.point((x, 206), fill=sky)
 
-    # --- Right: Live 15-line scoreboard with worst-case widest tab badge (MEMBER CIPI) ---
+    # --- Right: v3.6 default 13-line scoreboard WITH CIPI SMP logo + worst-case MEMBER CIPI badge ---
     rank_badge = logicals[by_group["default"]["id"]]
     lines_spec: list[tuple[str, object]] = [
+        ("logo", logo),
+        ("blank", None),
+        ("blank", None),
+        ("blank", None),
+        ("blank", None),
+        ("blank", None),
         ("sep", None),
-        ("text", ("12:30:55  SUN 6 DEC", white)),
-        ("head", ("PROFILE", sky)),
+        ("plain", ("10:03 AM • SUN, DEC 06", white)),
         ("rank", rank_badge),
-        ("text", ("BALANCE   $1,250,000", (92, 252, 118, 255))),
-        ("text", ("SHARDS    340", (221, 252, 92, 255))),
-        ("head", ("STATS", sky)),
-        ("text", ("KILLS     128", (245, 205, 88, 255))),
-        ("text", ("DEATHS    45", (245, 148, 88, 255))),
-        ("text", ("CLAIMS    1,024", (88, 172, 245, 255))),
-        ("text", ("AREA      BY2U", (88, 172, 245, 255))),
-        ("head", ("SERVER", sky)),
-        ("text", ("ONLINE    5/100 - 12MS", white)),
+        ("bullet", ("BALANCE  $1,250,000", (92, 252, 118, 255))),
+        ("bullet", ("ONLINE   5/100", white)),
         ("sep", None),
-        ("plain", ("-> CIPISMP.MY.ID", (56, 189, 248, 255))),
+        ("plain", ("⇾ CIPISMP.MY.ID", (56, 189, 248, 255))),
     ]
     max_line_w = max(
-        4 + 10 + 4 + small_text_width("RANK") + 16 + rank_badge.width + 10,
-        max(small_text_width("- " + p[0]) + 16 for k, p in lines_spec if k == "text"),  # type: ignore[index]
+        logo.width + 18,
+        8 + small_text_width("RANK") + 10 + rank_badge.width + 10,
+        max(small_text_width(" " + p[0]) + 18 for k, p in lines_spec if k in ("plain", "bullet")),  # type: ignore[index]
     )
-    sb_w = max(150, max_line_w)
-    sb_h = 162
+    sb_w = max(126, max_line_w)
+    sb_h = 18 + len(lines_spec) * 9 + 8
     sb = Image.new("RGBA", (sb_w, sb_h), (22, 22, 26, 255))
     sdraw = ImageDraw.Draw(sb)
     paw = extras_logical["cipi_paw"]
@@ -1569,31 +1625,29 @@ def render_live_ui_preview(cfg: dict, logicals: dict[str, Image.Image], extras_l
     sdraw.rectangle((0, 15, sb_w, 15), fill=(60, 60, 70, 255))
 
     for idx, (kind, payload) in enumerate(lines_spec):
-        y = 20 + idx * 9
-        if kind == "sep":
+        y = 18 + idx * 9
+        if kind == "logo":
+            sb.alpha_composite(payload, ((sb_w - payload.width) // 2, y - 1))  # type: ignore[union-attr]
+        elif kind == "sep":
             for x in range(6, sb_w - 6):
-                t = (x - 6) / (sb_w - 12)
+                t = (x - 6) / max(1, (sb_w - 12))
                 c = mix(hex_rgba("#5FA8DC"), hex_rgba("#AED3F1"), 1.0 - abs(t - 0.5) * 2)
                 sdraw.point((x, y + 3), fill=c)
-        elif kind == "head":
-            txt, col = payload  # type: ignore[misc]
-            tw = small_text_width(txt)
-            draw_small_text(sb, (sb_w - tw) // 2, y + 2, txt, col)
         elif kind == "rank":
-            lbl_w = draw_small_text(sb, 5, y + 2, "> RANK", gray)
-            sb.alpha_composite(payload, (5 + lbl_w + 12, y))  # type: ignore[arg-type]
+            lbl_w = draw_small_text(sb, 5, y + 2, "┃ RANK", gray)
+            sb.alpha_composite(payload, (5 + lbl_w + 8, y))  # type: ignore[arg-type]
+        elif kind == "bullet":
+            txt, col = payload  # type: ignore[misc]
+            draw_small_text(sb, 5, y + 2, "┃ " + txt, col)
         elif kind == "plain":
             txt, col = payload  # type: ignore[misc]
             draw_small_text(sb, 6, y + 2, txt, col)
-        else:
-            txt, col = payload  # type: ignore[misc]
-            draw_small_text(sb, 5, y + 2, "> " + txt, col)
 
     pad = 12
     gap = 20
     title_h = 26
-    t1 = _mc_label("TAB HEADER + LOGO", (255, 182, 225, 255), scale=2)
-    t2 = _mc_label("SCOREBOARD LIVE", (125, 211, 252, 255), scale=2)
+    t1 = _mc_label("TAB RINGKAS + LOGO", (255, 182, 225, 255), scale=2)
+    t2 = _mc_label("SCOREBOARD BERLOGO", (125, 211, 252, 255), scale=2)
     left_w = max(tab_w, t1.width)
     right_w = max(sb_w, t2.width)
     comp_w = pad + left_w + gap + right_w + pad

@@ -231,24 +231,24 @@ class RankPackTests(unittest.TestCase):
             "GROUPS:" + ",".join(expected_groups),
         )
 
-        # Normalize ONLY the 4 intentionally patched fields, then everything else must match live 100%
+        # Normalize ONLY the intentionally patched fields, then everything else must match live 100%
         base["primary-group-finding-list"] = no_logo["primary-group-finding-list"]
         base["scoreboard-teams"]["sorting-types"] = no_logo["scoreboard-teams"]["sorting-types"]
-        sb_base = base["scoreboard"]["scoreboards"]["scoreboard-1.20.3+"]
         sb_new = no_logo["scoreboard"]["scoreboards"]["scoreboard-1.20.3+"]
-        sb_base["title"] = sb_new["title"]
-        sb_base["lines"][3] = sb_new["lines"][3]
-        self.assertEqual(sb_new["lines"][0], "%animation:Separator%")
-        self.assertEqual(sb_new["lines"][13], "&1%animation:Separator%")
-        sb_base["lines"][13] = sb_new["lines"][13]
-        self.assertTrue(base["layout"]["enabled"])
-        self.assertFalse(no_logo["playerlist-objective"]["enabled"], "playerlist-objective wajib off saat layout aktif (warning TAB 6.2.1)")
+        base["scoreboard"]["scoreboards"]["scoreboard-1.20.3+"] = sb_new
+        self.assertTrue(base["layout"]["enabled"], "Base live awalnya memakai layout")
+        self.assertFalse(no_logo["layout"]["enabled"], "v3.6: layout default OFF agar tidak penuh 80 slot dummy/ping")
+        self.assertFalse(no_logo["playerlist-objective"]["enabled"])
+        self.assertEqual(no_logo["placeholders"]["time-format"], "hh:mm a")
+        base["layout"]["enabled"] = False
         base["playerlist-objective"]["enabled"] = False
+        base["placeholders"]["time-format"] = "hh:mm a"
         self.assertEqual(base, no_logo, "Ada pengaturan lain di TAB config live yang ikut berubah!")
 
         # Health variant: identical to with-logo config except belowname-objective enabled + '❤' title
         with_logo = yaml.safe_load((sp_tab / "config.yml").read_text(encoding="utf-8"))
         with_hp = yaml.safe_load((sp_tab / "config-with-health.yml").read_text(encoding="utf-8"))
+        self.assertFalse(with_logo["layout"]["enabled"])
         self.assertFalse(with_logo["belowname-objective"]["enabled"])
         self.assertTrue(with_hp["belowname-objective"]["enabled"])
         self.assertEqual(with_hp["belowname-objective"]["title"], "&c❤")
@@ -258,19 +258,34 @@ class RankPackTests(unittest.TestCase):
         with_hp["belowname-objective"] = with_logo["belowname-objective"]
         self.assertEqual(with_logo, with_hp)
 
-        # With-logo header: 48px logo at ascent 8 -> bottom = (7 - 8) + 48 = 47px.
-        # 5 blank spacer lines follow; next drawn line is index 6 at y = 54px (> 47px, zero overlap).
+        # Optional 4-column layout variant keeps layout ON but still bossbar-safe & plo OFF
+        with_layout = yaml.safe_load((sp_tab / "config-with-layout.yml").read_text(encoding="utf-8"))
+        self.assertTrue(with_layout["layout"]["enabled"])
+        self.assertFalse(with_layout["playerlist-objective"]["enabled"])
+
+        # v3.6 header: 5 blank lines ABOVE logo (bossbar clearance) + 5 blank lines BELOW logo (40px hang)
         hdr = with_logo["header-footer"]["designs"]["default"]["header"]
         logo_char = next(e["char"] for e in cfg_run["extras"] if e["id"] == "cipi_logo")
-        self.assertIn(logo_char, hdr[0])
-        self.assertEqual(hdr[1:6], ["", "", "", "", ""])
-        self.assertEqual(hdr[6], "%animation:Separator_Long%")
-        logo_bottom = (7 - 8) + 48
+        self.assertEqual(hdr[:5], ["", "", "", "", ""])
+        self.assertIn(logo_char, hdr[5])
+        self.assertEqual(hdr[6:11], ["", "", "", "", ""])
+        self.assertEqual(hdr[11], "%animation:Separator_Long%")
+        self.assertEqual(hdr[11], with_layout["header-footer"]["designs"]["default"]["header"][11])
+        logo_bottom = (7 - 8) + 48  # 47px
         self.assertLess(logo_bottom, 6 * 9)
 
-        # Main scoreboard stays within Minecraft's 15-line cap, as does the MRJAY-style alt
-        self.assertLessEqual(len(sb_new["lines"]), 15)
-        alt = yaml.safe_load((sp_tab / "scoreboard-with-logo.yml").read_text(encoding="utf-8"))
+        # Default scoreboard NOW includes the CIPI SMP logo (13 unique lines, 5 spacers under logo)
+        sb_logo = with_logo["scoreboard"]["scoreboards"]["scoreboard-1.20.3+"]
+        logo_lines = sb_logo["lines"]
+        self.assertEqual(len(logo_lines), 13)
+        self.assertIn(logo_char, logo_lines[0])
+        self.assertEqual(logo_lines[1:6], ["&0 ", "&1 ", "&2 ", "&3 ", "&4 "])
+        self.assertEqual(len(logo_lines), len(set(logo_lines)), "Baris scoreboard berlogo harus unik")
+        for doc_lines in (sb_new["lines"], logo_lines):
+            self.assertLessEqual(len(doc_lines), 15)
+            self.assertEqual(len(doc_lines), len(set(doc_lines)))
+
+        alt = yaml.safe_load((sp_tab / "scoreboard-full-no-logo.yml").read_text(encoding="utf-8"))
         alt_lines = alt["scoreboard-1.20.3+"]["lines"]
         self.assertLessEqual(len(alt_lines), 15)
         self.assertEqual(len(alt_lines), len(set(alt_lines)), "Baris scoreboard alternatif harus unik")
@@ -332,7 +347,8 @@ class RankPackTests(unittest.TestCase):
                 "TAB/config-no-logo.yml",
                 "TAB/groups.yml",
                 "TAB/animations.yml",
-                "TAB/scoreboard-with-logo.yml",
+                "TAB/scoreboard-full-no-logo.yml",
+                "TAB/config-with-layout.yml",
                 "TAB/config-with-health.yml",
                 "Essentials/motd-cipi-logo.txt",
                 "LuckPerms/live-update-commands.txt",
@@ -415,7 +431,7 @@ class RankPackTests(unittest.TestCase):
             self.assertEqual(zf.read("_UPLOAD-KE-HOSTING/SHA1.txt").decode("utf-8").strip(), expected_sha1)
             tab_cfg = yaml.safe_load(zf.read("TAB/config.yml").decode("utf-8"))
             self.assertFalse(tab_cfg["playerlist-objective"]["enabled"])
-            self.assertTrue(tab_cfg["layout"]["enabled"])
+            self.assertFalse(tab_cfg["layout"]["enabled"])
 
     def test_12_craftengine_server_pack_preserves_font_and_codepoints(self) -> None:
         ce_zip = DIST / "CipiSMP-CraftEngine-Server-Pack.zip"

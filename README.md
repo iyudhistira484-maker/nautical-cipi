@@ -4,7 +4,7 @@ Badge rank tekstur bergaya **Nautical Ranks** yang dibuat khusus untuk **CipiSMP
 
 ![Preview Chat & TAB](dist/preview-ingame.png)
 
-## Penyelarasan Config Live CipiSMP (v3.5)
+## Penyelarasan Config Live CipiSMP (v3.6)
 
 Seluruh file plugin di **`CipiSMP-Server-Pack.zip`** dibangun langsung di atas config asli dari arsip `main` (`templates/live/`):
 - **TAB (`config-version: 7`):** logo **CIPI SMP** (`96×48` logis, transparan) di header TAB, ikon paw di judul scoreboard, jarak baris `ʀᴀɴᴋ` dirapikan, separator bawah scoreboard dibuat unik (`&1` tak terlihat), serta `sorting-types` & `primary-group-finding-list` diurutkan sesuai bobot LuckPerms live. `bossbar`, `layout` (80 slot), `footer`, dan `animations.yml` dipertahankan utuh. Tersedia juga `config-no-logo.yml` (header teks asli), `config-with-health.yml` (nametag 2 baris: badge + `20 ❤` di bawah nama, Java & Bedrock), dan `scoreboard-with-logo.yml` (varian logo besar ala MRJAY, pas 15 baris).

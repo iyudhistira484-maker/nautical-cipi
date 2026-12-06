@@ -1,12 +1,16 @@
 ================================================================
  CipiSMP Nautical Ranks — CARA PAKAI SINGKAT (Java + Geyser)
- Revisi v3.4 (6 Des 2026): Jalur VANILLA GRATIS (tanpa ItemsAdder)
- untuk Paper 26.3 + ViaBackwards, selaras config LIVE LuckPerms &
- TAB 6.2.1 (config-version 7).
+ Revisi v3.6 (6 Des 2026): Jalur VANILLA / CraftEngine GRATIS untuk
+ Paper 26.3 + ViaBackwards, selaras config LIVE LuckPerms & TAB 6.2.1.
  - 21 rank = 21 gradasi unik (termasuk freerank GE CIPI) + logo + paw
- - OPSI darah '20 ❤' di bawah nametag & welcome logo di chat join
- - Fix warning TAB 6.2.1 (playerlist-objective off saat layout aktif)
- - pack.mcmeta Java sudah format MC 26.3 (97.1, kompatibel 1.21.4+)
+ - FIX TAMPILAN v3.6 (dari screenshot live):
+   * TAB layout default NONAKTIF -> hanya pemain asli (tidak penuh 80 kepala/ping dummy)
+   * Logo header TAB turun 5 baris -> tidak lagi menabrak bossbar VOTE di atas
+   * Scoreboard kanan default SUDAH BERLOGO CIPI SMP (13 baris unik)
+   * time-format 'hh:mm a' -> jam tidak lagi melar menabrak teks lain
+ - OPSI: config-with-layout.yml (4 kolom info), config-with-health.yml ('20 ❤'),
+   scoreboard-full-no-logo.yml (statistik lengkap 15 baris + jarak napas)
+ - pack.mcmeta Java format MC 26.3 (97.1, kompatibel 1.21.4+)
 ================================================================
 
 PILIH PAKET UTAMA SESUAI KONDISI SERVERMU
@@ -48,8 +52,9 @@ LANGKAH PASANG JALUR A — VANILLA (TANPA ITEMSADDER)
      -> Unarchive (Yes/Overwrite). Hanya TAB/config.yml & TAB/groups.yml tertimpa.
    - Pindahkan folder 'plugins/_UPLOAD-KE-HOSTING/' ke PC-mu setelah diekstrak.
    - Pilih varian TAB:
-     * config.yml               = logo di header TAB (nametag 1 baris).
-     * config-with-health.yml   = logo TAB + '20 ❤' di bawah nametag (seperti foto HP).
+     * config.yml               = ringkas (layout off) + logo header & logo scoreboard kanan.
+     * config-with-health.yml   = sama + '20 ❤' di bawah nametag (seperti foto HP).
+     * config-with-layout.yml   = logo + layout 4 kolom info (jika tetap ingin layout).
      * config-no-logo.yml       = header teks asli tanpa logo.
 
 3. HOSTING RESOURCE PACK JAVA (GRATIS)
