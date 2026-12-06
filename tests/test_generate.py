@@ -426,6 +426,18 @@ class RankPackTests(unittest.TestCase):
             self.assertFalse(any(n.startswith("ItemsAdder/") for n in names))
             self.assertNotIn("CraftEngine/config.yml", names, "Jangan menimpa config.yml CraftEngine (___version___ sensitif)")
             self.assertIn("CraftEngine/config-cipi-patch.yml", names)
+            self.assertIn("CraftEngine/config.v148.ready.yml", names)
+            ce_cfg = yaml.safe_load(zf.read("CraftEngine/config.v148.ready.yml").decode("utf-8"))
+            self.assertEqual(str(ce_cfg["___version___"]), "148")
+            rp = ce_cfg["resource-pack"]
+            self.assertEqual(rp["packs"]["default"]["type"], "mcpacks")
+            self.assertEqual(rp["supported-version"]["min"], "1.21.4")
+            self.assertTrue(rp["override-uniform-font"])
+            self.assertFalse(rp["delivery"]["kick-if-declined"])
+            self.assertFalse(rp["delivery"]["strict-player-uuid-validation"])
+            self.assertEqual(ce_cfg["bedrock"]["font"]["exclude"], ["^minecraft:default$"])
+            self.assertEqual(ce_cfg["image"]["offset-characters"][-256], "\uf814")
+            self.assertEqual(ce_cfg["image"]["offset-characters"][256], "\uf844")
             self.assertIn(f"{base}/configuration/images.yml", names)
             self.assertIn("Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack", names)
 

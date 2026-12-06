@@ -1133,6 +1133,10 @@ resource-pack:
 # Kosongkan resource-pack= & resource-pack-sha1= di server.properties agar prompt pack tidak dobel.
 """
     (cp / "CraftEngine" / "config-cipi-patch.yml").write_text(patch_snippet, encoding="utf-8")
+    ready_cfg = ROOT / "templates" / "CraftEngine-config.v148.ready.yml"
+    if ready_cfg.is_file():
+        shutil.copyfile(ready_cfg, cp / "CraftEngine" / "config.v148.ready.yml")
+        shutil.copyfile(ready_cfg, DIST / "CraftEngine-config-v148-SIAP-PAKAI.yml")
 
     readme = """================================================================
  CipiSMP CRAFTENGINE Server Pack — 100% GRATIS (Community Edition)
@@ -1164,8 +1168,10 @@ LANGKAH 2 — EKSTRAK PAKET INI & ATUR 5 BARIS CONFIG
      CraftEngine/resources/cipi_ranks/resourcepack/...          (PNG + default.json pelindung font)
      Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack           (untuk pemain HP)
      TAB/..., LuckPerms/live-update-commands.txt, Essentials/motd-cipi-logo.txt
-2. Buka 'plugins/CraftEngine/config.yml' (JANGAN ditimpa file lain), samakan dengan
-   'CraftEngine/config-cipi-patch.yml':
+2. Jika CraftEngine kamu versi 26.11 (___version___: '148'), kamu bisa langsung rename
+   'CraftEngine/config.v148.ready.yml' menjadi 'config.yml' (timpa yang lama) — sudah
+   diset lengkap untuk CipiSMP! Untuk versi lain, edit manual 'plugins/CraftEngine/config.yml'
+   mengikuti 'CraftEngine/config-cipi-patch.yml':
    - resource-pack.packs.default.type: mcpacks      (hosting gratis otomatis, aman TCPShield)
    - resource-pack.supported-version.min: 1.21.4    (bukan 'server', untuk ViaBackwards)
    - resource-pack.delivery.kick-if-declined: false (selama tes)
