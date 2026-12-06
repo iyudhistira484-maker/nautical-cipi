@@ -1,10 +1,11 @@
-# [CIPI RANKS v3.6] Disesuaikan dari TAB/config.yml asli (main archive, config-version 7).
+# [CIPI RANKS v3.7] Nautical UI Kit — TAB Layout + Scoreboard senada badge rank & logo HD.
+# [CIPI RANKS] Disesuaikan dari TAB/config.yml asli (main archive, config-version 7).
+# [CIPI RANKS] Palet: Pink #F472B6 -> Lilac #C084FC -> Sky #7DD3FC + Gold #FDE047.
+# [CIPI RANKS] WAJIB pasang juga TAB/animations.yml v3.7 & resource pack v3.7 (logo HD + ping Nautical).
 # [CIPI RANKS] Urutan grup & primary-group-finding-list diselaraskan dgn 21 rank CipiSMP,
-# [CIPI RANKS] playerlist-objective off (baris bersih & anti-warning),
-# [CIPI RANKS] time-format dipendekkan 'hh:mm a' agar scoreboard tidak melar ke kiri,
-# [CIPI RANKS] layout: NONAKTIF (hanya pemain asli -> tidak penuh kepala/ping dummy).
-# [CIPI RANKS] Logo CIPI SMP di header TAB (turun 5 baris di bawah bossbar) & di scoreboard kanan.
-# [CIPI RANKS] Varian DARAH: belowname-objective aktif ('20 ❤' di bawah nametag, Java + Bedrock).
+# [CIPI RANKS] playerlist-objective off (tidak kompatibel dgn Layout), time-format 'hh:mm a',
+# [CIPI RANKS] layout: AKTIF — Nautical 3 kolom x 20 baris (slot-count 60, pemain di kolom 1 slot 3-20, ping dummy transparan @1000).
+# [CIPI RANKS] Logo CIPI SMP HD di header TAB (turun 5 baris di bawah bossbar) & di scoreboard kanan (14 baris).
 header-footer:
   enabled: true
   designs:
@@ -28,7 +29,7 @@ header-footer:
       - ''
       - ''
       - '%animation:Separator_Long%'
-      - '&7ʏᴏᴜ ᴀʀᴇ ᴘʟᴀʏɪɴɢ ᴏɴ &fᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ'
+      - '&7ʏᴏᴜ ᴀʀᴇ ᴘʟᴀʏɪɴɢ ᴏɴ <gradient:#F472B6:#C084FC:#7DD3FC><b>ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
       - '&r'
       footer:
       - ''
@@ -60,9 +61,9 @@ playerlist-objective:
   render-type: INTEGER
   disable-condition: '%world%=disabledworld'
 belowname-objective:
-  enabled: true
+  enabled: false
   value: '%health%'
-  title: '&c❤'
+  title: '&cHealth'
   fancy-value: '&c%health%'
   fancy-value-default: NPC
   disable-condition: '%world%=disabledworld'
@@ -111,51 +112,48 @@ scoreboard:
       - '%animation:Separator%'
       - ' %animation:Clock% &f%time% &8• &7%date%'
       - ' %animation:Bullet% &7ʀᴀɴᴋ  &r%luckperms_prefix%'
-      - ' %animation:Bullet% &7ʙᴀʟᴀɴᴄᴇ  &#5CFC76$%vault_eco_balance_commas%'
+      - ' %animation:Bullet% &7ʙᴀʟᴀɴᴄᴇ  &#86EFAC$&f%vault_eco_balance_commas%'
+      - ' %animation:Bullet% &7ѕʜᴀʀᴅѕ  &#FDE047✦ &f%donutshard_balance%'
       - ' %animation:Bullet% &7ᴏɴʟɪɴᴇ  &f%online%&7/&f%server_max_players%'
-      - '&5%animation:Separator%'
-      - ⇾ <gradient:#7DD3FC:#38BDF8><b>ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>
+      - '%animation:Separator_Bottom%'
+      - '⇾ <gradient:#F472B6:#C084FC:#7DD3FC><b>ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
 layout:
-  enabled: false
+  enabled: true
   direction: COLUMNS
   default-skin: mineskin:37e93c8e12cd426cb28fce31969e0674
   enable-remaining-players-text: true
-  remaining-players-text: '&7… and &f%s &7more'
-  empty-slot-ping-value: 10
+  remaining-players-text: '&8+ &f%s &7ʟᴀɪɴɴʏᴀ'
+  empty-slot-ping-value: 1000
   layouts:
     default:
+      slot-count: 60
       fixed-slots:
-      - 2|  %animation:Brand_Title%|texture:879e54cbe87867d14b2fbdf3f1870894352048dfecd962846dea893b2154c85
-      - 3| <#7DB7E5>➥ &7ᴛᴏᴛᴀʟ ᴘʟᴀʏᴇʀꜱ &8• &f%online%
-      - 4| <#7DB7E5>➥ &7ᴡᴏʀʟᴅ &8• &f%world%
-      - 43|  <gradient:#7DB7E5:#AED3F1>&lʏᴏᴜʀ ꜱᴛᴀᴛɪꜱᴛɪᴄꜱ</gradient>|texture:8a6d2f471b54047148b355255c7f556e2187fd4e8338b111dbf3adcd2850c498
-      - 45| <#7DB7E5>🗡 &7ᴋɪʟʟꜱ &8• &f%statistic_player_kills%
-      - 46| <#7DB7E5>☠ &7ᴅᴇᴀᴛʜꜱ &8• &f%statistic_deaths%
-      - 47| <#7DB7E5>🪙 &7ʙᴀʟᴀɴᴄᴇ &8• &f$%vault_eco_balance_commas%
-      - 48| <#7DB7E5>⛏ &7ʙʟᴏᴄᴋꜱ ʙʀᴏᴋᴇɴ &8• &f%statistic_mine_block%
-      - 49| <#7DB7E5>⌚ &7ᴘʟᴀʏᴛɪᴍᴇ &8• &f%statistic_time_played%
-      - 52|  <gradient:#7DB7E5:#AED3F1>&lꜱᴇʀᴠᴇʀ ɪɴꜰᴏʀᴍᴀᴛɪᴏɴ</gradient>|texture:b0f10e85418e334f82673eb4940b208ecaee0c95c287685e9eaf24751a315bfa
-      - 54| <#7DB7E5>🌊 &7ᴛᴘꜱ &8• &f%server_tps_1_colored%
-      - 55| <#7DB7E5>☁ &7ʀᴀᴍ &8• &f%server_ram_used%&8/&f%server_ram_max% MB
-      - 56| <#7DB7E5>☂ &7ᴜᴘᴛɪᴍᴇ &8• &f%server_uptime%
-      - 57| <#7DB7E5>🏹 &7ᴠᴇʀꜱɪᴏɴ &8• &f1.0
-      - 58| <#7DB7E5>📶 &7ᴘɪɴɢ &8• &f%ping%&7ms
-      - 63|  <gradient:#7DB7E5:#AED3F1>&lѕᴛᴏʀᴇ ѕᴀʟᴇ ɴᴏᴡ ᴏɴ</gradient>|texture:6d7f5e2e5235b679f8db9c42e859c88aa7827b1fb5182c07703c456e9125cf5f
-      - 65| &7ᴡᴇ ᴄᴜʀʀᴇɴᴛʟʏ ʜᴀᴠᴇ ᴀ
-      - 66| &f30%% &7ᴏꜰꜰ ѕᴀʟᴇ ᴏɴ ᴀʟʟ
-      - 67| &7ɪᴛᴇᴍѕ ᴏɴ ᴏᴜʀ ѕᴛᴏʀᴇ.
-      - 68| &7ᴄʜᴇᴄᴋ ɪᴛ ᴏᴜᴛ ɴᴏᴡ!
-      - 69| <gradient:#7DB7E5:#AED3F1>ѕᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>
-      - 72|  <gradient:#7DB7E5:#AED3F1>&lꜱᴇʀᴠᴇʀ ᴀɴɴᴏᴜɴᴄᴇᴍᴇɴᴛ</gradient>|texture:3fdfd1d694c2b4368fec021b954f2e899c6c5d308e402a6a197bf4057d6da50
-      - 74| &7ᴊᴏɪɴ ᴏᴜʀ ᴅɪꜱᴄᴏʀᴅ ᴛᴏ
-      - 75| &7ꜱᴛᴀʏ ᴜᴘ ᴛᴏ ᴅᴀᴛᴇ ᴡɪᴛʜ
-      - 76| &7ᴛʜᴇ ʟᴀᴛᴇꜱᴛ ɴᴇᴡꜱ, ᴇᴠᴇɴᴛꜱ,
-      - 77| &7& ᴜᴘᴅᴀᴛᴇꜱ ꜰʀᴏᴍ ᴜꜱ!
-      - 78| <gradient:#7DB7E5:#AED3F1>ᴅɪꜱᴄᴏʀᴅ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>
+      - '1|<gradient:#F472B6:#C084FC:#7DD3FC><b>✦ ᴘᴇᴍᴀɪɴ ᴏɴʟɪɴᴇ</b></gradient>|texture:879e54cbe87867d14b2fbdf3f1870894352048dfecd962846dea893b2154c85'
+      - '2|&7%online%&8/&7%server_max_players% &8• &#C084FCᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ'
+      - '21|<gradient:#F472B6:#C084FC><b>✦ ᴘʀᴏꜰɪʟ ᴋᴀᴍᴜ</b></gradient>|texture:8a6d2f471b54047148b355255c7f556e2187fd4e8338b111dbf3adcd2850c498'
+      - '22|&f%player%'
+      - '23|&7ʀᴀɴᴋ &8» &r%luckperms_prefix%'
+      - '24|&7ᴘɪɴɢ &8» &#7DD3FC%ping%&7ms &8• &7ᴅᴜɴɪᴀ &f%world%'
+      - '26|<gradient:#C084FC:#7DD3FC><b>✦ ᴅᴏᴍᴘᴇᴛ & ꜱᴛᴀᴛ</b></gradient>'
+      - '27|&7ʙᴀʟᴀɴᴄᴇ &8» &#86EFAC$&f%vault_eco_balance_commas%'
+      - '28|&7ѕʜᴀʀᴅѕ &8» &#FDE047✦ &f%donutshard_balance%'
+      - '29|&7ᴋɪʟʟѕ &8» &#FDA4AF%statistic_player_kills% &8• &7ᴅᴇᴀᴛʜѕ &f%statistic_deaths%'
+      - '30|&7ᴄʟᴀɪᴍ &8» &#7DD3FC%griefprevention_remainingclaims_formatted% &7ʙʟᴏᴋ'
+      - '31|&7ᴘʟᴀʏᴛɪᴍᴇ &8» &#DDD6FE%statistic_time_played%'
+      - '41|<gradient:#7DD3FC:#C084FC:#F472B6><b>✦ ɪɴꜰᴏ ꜱᴇʀᴠᴇʀ</b></gradient>|texture:b0f10e85418e334f82673eb4940b208ecaee0c95c287685e9eaf24751a315bfa'
+      - '42|&7ɪᴘ &8» <gradient:#7DD3FC:#F472B6><b>ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+      - '43|&7ᴊᴀᴍ &8» &f%time% &8• &7%date%'
+      - '44|&7ᴛᴘѕ &8» %server_tps_1_colored%'
+      - '46|<gradient:#FDE047:#F472B6><b>★ ꜱᴛᴏʀᴇ ᴄɪᴘɪ</b></gradient>|texture:6d7f5e2e5235b679f8db9c42e859c88aa7827b1fb5182c07703c456e9125cf5f'
+      - '47|&7ᴅɪѕᴋᴏɴ &f&l30%% &7ꜱᴇᴍᴜᴀ ʀᴀɴᴋ & ɪᴛᴇᴍ'
+      - '48|<gradient:#FDE047:#F59E0B>ѕᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
+      - '50|<gradient:#C084FC:#7DD3FC><b>✦ ᴋᴏᴍᴜɴɪᴛᴀѕ</b></gradient>|texture:3fdfd1d694c2b4368fec021b954f2e899c6c5d308e402a6a197bf4057d6da50'
+      - '51|&7ᴇᴠᴇɴᴛ, ɢɪᴠᴇᴀᴡᴀʏ & ʙᴇʀɪᴛᴀ ᴛᴇʀʙᴀʀᴜ'
+      - '52|<gradient:#C084FC:#7DD3FC>/discord</gradient> &8• <gradient:#FCD34D:#FEF08A>/freerank</gradient>'
       groups:
         players:
           slots:
-          - 5-40
+          - '3-20'
 ping-spoof:
   enabled: false
   value: 0

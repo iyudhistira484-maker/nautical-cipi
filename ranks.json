@@ -35,7 +35,7 @@
     { "id": "free_cipi",   "group": "freerank",     "label": "GE CIPI",     "color": "#B45309", "color_to": "#D97706", "rim": "#FCD34D", "rim_to": "#FEF08A", "icon_left": "sparkle", "icon_theme": "cream", "weight": 100,  "category": "free",   "tab_sort": true, "store_name": "GE Cipi (Freerank)" }
   ],
   "extras": [
-    { "id": "cipi_logo", "kind": "logo", "source": "assets/cipi-logo.png", "width": 96, "height": 48, "ascent": 8, "description": "Logo CIPI SMP untuk header TAB / scoreboard (Java)" },
+    { "id": "cipi_logo", "kind": "logo", "source": "assets/cipi-logo.png", "width": 96, "height": 48, "ascent": 8, "upscale": 8, "pad": 1, "description": "Logo CIPI SMP HD (master 1158x582 RGBA -> tekstur 768x384 / 8x, siap layar 4K) untuk header TAB / scoreboard" },
     { "id": "cipi_paw",  "kind": "icon", "icon": "paw", "icon_theme": "lilac", "width": 9, "height": 9, "ascent": 8, "description": "Ikon jejak kucing CIPI SMP untuk judul scoreboard / teks" }
   ]
 }

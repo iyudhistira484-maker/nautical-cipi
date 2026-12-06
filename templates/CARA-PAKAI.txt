@@ -1,93 +1,94 @@
 ================================================================
  CipiSMP Nautical Ranks — CARA PAKAI SINGKAT (Java + Geyser)
- Revisi v3.6 (6 Des 2026): Jalur VANILLA / CraftEngine GRATIS untuk
- Paper 26.3 + ViaBackwards, selaras config LIVE LuckPerms & TAB 6.2.1.
- - 21 rank = 21 gradasi unik (termasuk freerank GE CIPI) + logo + paw
- - FIX TAMPILAN v3.6 (dari screenshot live):
-   * TAB layout default NONAKTIF -> hanya pemain asli (tidak penuh 80 kepala/ping dummy)
-   * Logo header TAB turun 5 baris -> tidak lagi menabrak bossbar VOTE di atas
-   * Scoreboard kanan default SUDAH BERLOGO CIPI SMP (13 baris unik)
-   * time-format 'hh:mm a' -> jam tidak lagi melar menabrak teks lain
- - OPSI: config-with-layout.yml (4 kolom info), config-with-health.yml ('20 ❤'),
-   scoreboard-full-no-logo.yml (statistik lengkap 15 baris + jarak napas)
- - pack.mcmeta Java format MC 26.3 (97.1, kompatibel 1.21.4+)
+ Revisi v3.7 (6 Des 2026): NAUTICAL UI KIT — Logo HD + TAB Layout 3 kolom
+ + Scoreboard kanan senada badge rank (Paper 26.3 + CraftEngine 26.11 + TAB 6.2.1).
 ================================================================
 
-PILIH PAKET UTAMA SESUAI KONDISI SERVERMU
------------------------------------------
-A. CipiSMP-Vanilla-Server-Pack.zip  -> REKOMENDASI UNTUK SERVERMU (GRATIS!)
-   Tanpa ItemsAdder / tanpa beli update apa pun. Semua badge & logo tetap jalan.
-B. CipiSMP-CraftEngine-Server-Pack.zip -> Jika ingin memakai CraftEngine Community
-   Edition (gratis, support MC 26.3, auto-hosting mcpacks.dev + <image:...> di GUI).
-   Baca README-DEPLOY.txt di dalam ZIP (5 pengaturan wajib di CraftEngine/config.yml).
-C. CipiSMP-Server-Pack.zip          -> Hanya jika kamu punya ItemsAdder versi
-                                       baru yang sudah aktif & support MC 26.3.
-   (ItemsAdder 4.0.18 TIDAK support MC 26.3.)
+APA YANG BARU DI v3.7?
+----------------------
+1. LOGO CIPI SMP HD (SIAP LAYAR 4K)
+   - Di v3.6 logo diperkecil ke 96x48 lalu dibesarkan lagi (LANCZOS) -> buram ("burem").
+   - v3.7 memakai master asli transparan 1158x582 (dari image-4.png, alpha bodi dinormalkan
+     menjadi solid 255 & kabut tepi dibersihkan) -> dirender LANGSUNG ke tekstur 8x 768x384.
+   - Ukuran di layar tetap 96x48 px logis, tapi punya 2x kepadatan piksel layar 4K (GUI scale 4).
+   - Diberi margin transparan 1px logis -> ujung swoosh kiri/kanan & mahkota TIDAK terpotong.
+   - Bonus file 'CIPI-SMP-Logo-HD-3840x1920.png' (PNG transparan 4K untuk thumbnail/Discord).
+2. TAB LAYOUT NAUTICAL 3 KOLOM (slot-count: 60, bukan 80 / 4 kolom)
+   - Kolom 1 (slot 1-20) : '✦ PEMAIN ONLINE' + daftar pemain asli ber-badge rank (slot 3-20).
+   - Kolom 2 (slot 21-40): '✦ PROFIL KAMU' (nama + BADGE RANK KAMU via %luckperms_prefix%,
+     ping & dunia) lalu '✦ DOMPET & STAT' (balance, shards, kills/deaths, claim, playtime).
+   - Kolom 3 (slot 41-60): '✦ INFO SERVER' (IP gradasi, jam, TPS), '★ STORE CIPI' (diskon 30%%),
+     '✦ KOMUNITAS' (/discord • /freerank).
+   - Semua skin memakai hash yang SUDAH ADA di skincache.yml live -> tanpa download MineSkin baru.
+   - empty-slot-ping-value: 1000 + tekstur 'gui/sprites/icon/ping_1.png' transparan di pack ->
+     slot kosong/fixed BEBAS bar ping hijau! Bar ping pemain asli di-retexture gradasi
+     sky #7DD3FC -> lilac #C084FC -> pink #F472B6 (emas #FDE047 saat ping buruk).
+3. SCOREBOARD KANAN NAUTICAL (14 baris unik, lebar <= ~110px, tidak melar)
+   - Judul paw + 'ᴄɪᴘɪ sᴍᴘ' shimmer Nautical; logo HD di atas; separator atas (pink->sky) &
+     bawah (sky->pink, animasi baru 'Separator_Bottom') saling mirror seperti border badge.
+   - Isi: jam emas, rank (badge), balance ($ mint), shards (✦ emas), online, IP gradasi Nautical.
+4. ANIMASI TAB (animations.yml)
+   - Seluruh UI (judul, separator, heading, bullet, timer, footer 4 tahap Discord/Store/Freerank/Help)
+     memakai palet badge rank: #F472B6 -> #C084FC -> #7DD3FC + #F5F3FF + #FDE047.
+   - Animasi BOSSBAR live dipertahankan 100% utuh (diuji otomatis).
 
-FILE PENDUKUNG DI FOLDER INI
-----------------------------
-- CipiSMP-Ranks-Java-Vanilla.zip    -> Resource pack Java (juga ada di dalam A)
-- CipiSMP-Ranks-Java-Vanilla.sha1   -> Kode SHA1 untuk server.properties
-- CipiSMP-Ranks-Bedrock.mcpack      -> Pack Bedrock untuk Geyser (juga ada di A/B)
-- CipiSMP-Ranks-ItemsAdder.zip      -> Konten ItemsAdder saja (abaikan jika Vanilla)
-- CipiSMP-Ranks-Configs.zip         -> Snippet LP, TAB, EssentialsX + glyph-map
-- Preview PNG: badges, ingame, live-tab-scoreboard, welcome-chat, nametag
+VARIAN TAB YANG TERSEDIA (di dalam ZIP folder TAB/)
+---------------------------------------------------
+- config.yml               -> DEFAULT: Layout Nautical 3 kolom + logo HD + scoreboard Nautical 14 baris
+- config-compact.yml       -> Tanpa layout (hanya pemain asli) + logo HD + scoreboard Nautical 14 baris
+- config-with-health.yml   -> Default + '20 ❤' di bawah nametag (Java & HP)
+- config-no-logo.yml       -> Tanpa logo besar: header teks Nautical + scoreboard statistik 15 baris
+- scoreboard-full-no-logo.yml -> Cuplikan blok scoreboard 15 baris saja
 
-================================================================
-LANGKAH PASANG JALUR A — VANILLA (TANPA ITEMSADDER)
-================================================================
-0. BERESKAN ERROR STARTUP (SAAT SERVER STOP)
-   - Di log-mu ada 'zip END header not found' = ada 1 .jar CORRUPT di plugins/.
-     Urutkan plugins/ berdasarkan ukuran & tes buka JAR mencurigakan dengan 7-Zip;
-     pindahkan yang rusak keluar dari plugins/.
-   - Buat folder '/backup-jar/' DI LUAR plugins/, pindahkan
-     'ItemsAdder-4.0.18 (1).jar' ke sana agar error ProtocolLib/ItemsAdder hilang.
-
-1. BACKUP
-   - Sebelum stop, di konsol: lp export sebelum-badge
-   - Backup: TAB/config.yml, TAB/groups.yml, Essentials/motd.txt, server.properties.
-
-2. EKSTRAK CONFIG KE plugins/
-   - STOP server -> upload CipiSMP-Vanilla-Server-Pack.zip ke dalam plugins/
-     -> Unarchive (Yes/Overwrite). Hanya TAB/config.yml & TAB/groups.yml tertimpa.
-   - Pindahkan folder 'plugins/_UPLOAD-KE-HOSTING/' ke PC-mu setelah diekstrak.
-   - Pilih varian TAB:
-     * config.yml               = ringkas (layout off) + logo header & logo scoreboard kanan.
-     * config-with-health.yml   = sama + '20 ❤' di bawah nametag (seperti foto HP).
-     * config-with-layout.yml   = logo + layout 4 kolom info (jika tetap ingin layout).
-     * config-no-logo.yml       = header teks asli tanpa logo.
-
-3. HOSTING RESOURCE PACK JAVA (GRATIS)
-   - Upload '_UPLOAD-KE-HOSTING/CipiSMP-Ranks-Java-Vanilla.zip' ke https://mc-packs.net
-     (gratis, tanpa login) atau direct-link ZIP lain.
-   - Pastikan SHA-1 di situs sama dengan isi '_UPLOAD-KE-HOSTING/SHA1.txt'.
-   - Edit 'server.properties' di root server:
-       resource-pack=<Download URL dari mc-packs.net>
-       resource-pack-sha1=<isi SHA1.txt>
-       require-resource-pack=false
-   - Cek 'plugins/Geyser-Spigot/packs/': keluarkan .mcpack lama yang tidak dipakai
-     (log-mu menunjukkan Geyser memuat custom blocks/items dari mapping/pack lama).
-
-4. START SERVER & LUCKPERMS (KONSOL TANPA '/')
-   - START server, tunggu 'Done'.
-   - Salin HANYA 49 baris berawalan 'lp ' dari LuckPerms/live-update-commands.txt
-     ke konsol TANPA '/' (jangan baris '#'). Terakhir: lp sync.
-   - JANGAN pakai '/lp import' di server live. LuckPerms/config.yml tidak perlu diubah.
-
-5. WELCOME CHAT BERLOGO (OPSIONAL) & RELOAD
-   - Kamu punya plugin 'WelcomeText 2.7.1'. Pilih SALAH SATU agar tidak dobel:
-     pakai Essentials motd.txt (salin 11 baris tanpa '#' dari
-     Essentials/motd-cipi-logo.txt; PERTAHANKAN 5 baris '&r') ATAU WelcomeText lama.
-   - Di konsol: ess reload  lalu  tab reload
-   - RESTART penuh server, lalu tes dari Java 26.3 & HP Bedrock.
+File siap timpa di dist/ (untuk upload cepat via Pterodactyl / HP):
+- TAB-config-v3.7-SIAP-PAKAI.yml       -> timpa ke plugins/TAB/config.yml
+- TAB-animations-v3.7-SIAP-PAKAI.yml   -> timpa ke plugins/TAB/animations.yml
+- TAB-config-compact-v3.7.yml          -> alternatif config.yml tanpa kolom info
+- TAB-config-with-health-v3.7.yml      -> alternatif config.yml dengan '20 ❤'
 
 ================================================================
-CATATAN BEDROCK / HP & VIA-BACKWARDS
+UPGRADE CEPAT DARI v3.6 -> v3.7 (CRAFTENGINE — SERVER LIVE KAMU)
 ================================================================
-- TAMPIL DI HP: chat (termasuk welcome motd), scoreboard kanan, nametag atas kepala
-  (badge + nama, opsional '20 ❤'). Awalan '.'/'_' dari Floodgate tetap muncul.
-- Aturan bawaan HP: nametag hilang saat jongkok (sneak) & hanya dari jarak dekat.
-- TIDAK TAMPIL DI HP: menu Pause / player list (Ore UI) hanya gamertag Xbox asli.
-- Klien Java 1.21.4 s/d 26.3+ didukung pack.mcmeta. Klien <=1.20.6 sebaiknya dibatasi
-  di ViaVersion karena font 'reference' modern membutuhkan 1.21+.
-- Lolos 12 unit test otomatis + CI.
+PENTING: 'tab reload' SAJA TIDAK CUKUP karena tekstur logo & ping berubah!
+Kamu harus memperbarui TAB config+animations DAN resource pack CraftEngine.
+
+1. BACKUP dulu: plugins/TAB/config.yml & plugins/TAB/animations.yml.
+2. TIMPA 2 FILE TAB:
+   - 'TAB-config-v3.7-SIAP-PAKAI.yml'     -> rename/timpa ke 'plugins/TAB/config.yml'
+   - 'TAB-animations-v3.7-SIAP-PAKAI.yml' -> rename/timpa ke 'plugins/TAB/animations.yml'
+   (JANGAN hapus plugins/TAB/skincache.yml — skin kepala layout sudah tercache di sana.)
+3. PERBARUI RESOURCE PACK CRAFTENGINE:
+   - Buka 'CipiSMP-CraftEngine-Server-Pack.zip' -> salin folder
+     'CraftEngine/resources/cipi_ranks/' menimpa 'plugins/CraftEngine/resources/cipi_ranks/'
+     (berisi cipi_logo.png 768x384 baru + gui/sprites/icon/ping_*.png).
+   - CraftEngine/config.yml v148 TIDAK berubah di v3.7 (tidak perlu ditimpa lagi).
+   - Jika .mcpack Bedrock juga diganti dari ZIP, restart penuh agar Geyser memuatnya.
+4. RELOAD DI KONSOL (tanpa '/'):
+     tab reload
+     ce reload all
+   Tunggu sampai CraftEngine selesai generate & upload pack baru ke mcpacks.dev (SHA1 baru).
+5. KELUAR (disconnect) lalu MASUK LAGI ke server -> ACCEPT resource pack.
+   Jika masih di dalam game setelah pack terkirim, tekan F3+T (Java) untuk reload tekstur.
+6. LuckPerms TIDAK berubah di v3.7 -> tidak perlu menjalankan ulang 49 perintah 'lp '.
+
+================================================================
+JALUR ALTERNATIF
+================================================================
+B. VANILLA (TANPA CRAFTENGINE / ITEMSADDER)
+   - Pakai 'CipiSMP-Vanilla-Server-Pack.zip': upload '_UPLOAD-KE-HOSTING/CipiSMP-Ranks-Java-Vanilla.zip'
+     ke https://mc-packs.net, lalu perbarui 'resource-pack=' & 'resource-pack-sha1='
+     (isi '_UPLOAD-KE-HOSTING/SHA1.txt') di server.properties, lalu restart.
+C. ITEMSADDER (hanya build resmi yang support MC 26.3; 4.0.18 hanya <= 26.2)
+   - Pakai 'CipiSMP-Server-Pack.zip' -> ekstrak di plugins/, jalankan /iazip, upload ulang
+     generated.zip ke external-host (Dropbox), tab reload, restart penuh.
+
+CATATAN BEDROCK / HP & GUI SCALE
+--------------------------------
+- Tampil di HP: chat (termasuk welcome motd), scoreboard kanan, nametag atas kepala.
+- Menu Pause / player list Bedrock (Ore UI) tetap gamertag Xbox asli tanpa badge/header
+  (batasan protokol Bedrock, tidak bisa diubah plugin/resource pack).
+- Jika teks TAB tampak bertumpuk di layar kecil / GUI Scale besar, turunkan GUI Scale
+  (Esc -> Options -> Video Settings -> GUI Scale: 2 atau 3). Layout 3 kolom v3.7 sudah
+  jauh lebih hemat lebar dibanding layout 4 kolom bawaan lama.
+- Lolos 13 unit test otomatis + CI (termasuk cek logo 768x384 tak terpotong, ping_1
+  transparan, semua %animation:...% terdaftar, & bossbar live tak berubah).
