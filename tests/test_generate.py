@@ -306,20 +306,21 @@ class RankPackTests(unittest.TestCase):
         self.assertIn("%online%", by_slot[2])
         self.assertIn("/freerank", by_slot[52])
 
-        # v3.8 header: 5 blank lines ABOVE logo (bossbar clearance) + 3 blank lines BELOW logo (24px hang)
+        # v3.8 header: 3 blank lines ABOVE 60x38 logo (2-bossbar clearance) + 4 blank lines BELOW (37px hang)
         hdr = with_logo["header-footer"]["designs"]["default"]["header"]
-        logo_char = next(e["char"] for e in cfg_run["extras"] if e["id"] == "cipi_logo")
+        logo_extra = next(e for e in cfg_run["extras"] if e["id"] == "cipi_logo")
+        logo_char = logo_extra["char"]
         wordmark_char = next(e["char"] for e in cfg_run["extras"] if e["id"] == "cipi_wordmark")
-        self.assertEqual(hdr[:5], ["", "", "", "", ""])
-        self.assertIn(logo_char, hdr[5])
-        self.assertEqual(hdr[6:9], ["", "", ""])
-        self.assertIn("ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ", hdr[9])
-        self.assertIn("#F472B6", hdr[9])
-        self.assertEqual(len(hdr), 11)
-        self.assertEqual(hdr[10], "&r")
+        self.assertEqual(hdr[:3], ["", "", ""])
+        self.assertIn(logo_char, hdr[3])
+        self.assertEqual(hdr[4:8], ["", "", "", ""])
+        self.assertIn("ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ", hdr[8])
+        self.assertIn("#F472B6", hdr[8])
+        self.assertEqual(len(hdr), 10)
+        self.assertEqual(hdr[9], "&r")
         self.assertEqual(hdr, compact["header-footer"]["designs"]["default"]["header"])
-        logo_bottom = (7 - 8) + 27  # 26px
-        self.assertLess(logo_bottom, 4 * 9)
+        logo_bottom = (7 - logo_extra["ascent"]) + logo_extra["height"]  # 37px from logo line top
+        self.assertLess(logo_bottom, (1 + 4) * 9, "Dasar logo 60x38 harus berhenti sebelum baris tagline IP")
         ftr = with_logo["header-footer"]["designs"]["default"]["footer"]
 
         # Default scoreboard v3.8: 8 unique icon rows, 0 blank lines, 0 line/bar elements
@@ -327,7 +328,7 @@ class RankPackTests(unittest.TestCase):
         self.assertEqual(sb_logo["title"], "%animation:SB_Kicker%")
         logo_lines = sb_logo["lines"]
         self.assertEqual(len(logo_lines), 8)
-        self.assertIn(wordmark_char, logo_lines[0])
+        self.assertEqual(logo_lines[0], f"&r{wordmark_char}&r", "Baris wordmark wajib TANPA spasi (centering dari PNG simetris)")
         self.assertTrue(all(line.strip() for line in logo_lines), "Tidak boleh ada baris kosong di scoreboard v3.8")
         for line in logo_lines:
             self.assertTrue(any(0xE715 <= ord(ch) <= 0xE720 for ch in line), f"Baris tanpa ikon PUA: {line}")
@@ -503,11 +504,11 @@ class RankPackTests(unittest.TestCase):
 
             motd_raw = zf.read("Essentials/motd-cipi-logo.txt").decode("utf-8").splitlines()
             motd_lines = [ln for ln in motd_raw if ln and not ln.startswith("#")]
-            self.assertEqual(len(motd_lines), 9)
+            self.assertEqual(len(motd_lines), 10)
             logo_char = next(e["char"] for e in cfg_run["extras"] if e["id"] == "cipi_logo")
             self.assertIn(logo_char, motd_lines[0])
-            self.assertEqual(motd_lines[1:4], ["&r"] * 3, "3 spacer '&r' wajib agar teks tidak menimpa logo voxel 27px")
-            self.assertIn("{DISPLAYNAME}", motd_lines[5])
+            self.assertEqual(motd_lines[1:5], ["&r"] * 4, "4 spacer '&r' wajib agar teks tidak menimpa logo voxel 38px")
+            self.assertIn("{DISPLAYNAME}", motd_lines[6])
             for cmd in re.findall(r"(?<!<)/[^\s&]+", "\n".join(motd_lines)):
                 self.assertRegex(cmd, r"^/[A-Za-z0-9_]+$", f"Slash command di MOTD wajib ASCII murni: {cmd}")
 
@@ -586,14 +587,14 @@ class RankPackTests(unittest.TestCase):
                 self.assertIn(tex_path, names)
 
     def test_13_hd_logo_and_nautical_ping_sprites(self) -> None:
-        """v3.8: 320x216 (8x) crisp 3D voxel logo, 47x9 wordmark, 9 pixel UI icons + Nautical ping sprites."""
+        """v3.8: 480x304 (8x of 60x38) crisp 3D voxel logo, 108x9 symmetric wordmark, 9 UI icons + ping sprites."""
         ns = self.cfg["namespace"]
         targets = [
             (DIST / "CipiSMP-Ranks-Java-Vanilla.zip", f"assets/{ns}/textures/font/rank/", "assets/minecraft/textures/gui/sprites/icon/"),
             (DIST / "CipiSMP-Ranks-ItemsAdder.zip", f"contents/{ns}/resourcepack/assets/{ns}/textures/font/rank/", f"contents/{ns}/resourcepack/assets/minecraft/textures/gui/sprites/icon/"),
             (
                 DIST / "CipiSMP-CraftEngine-Server-Pack.zip",
-                f"CraftEngine/resources/cipi_ranks/resourcepack/assets/{ns}/textures/font/v38_fix/",
+                f"CraftEngine/resources/cipi_ranks/resourcepack/assets/{ns}/textures/font/v38_final/",
                 "CraftEngine/resources/cipi_ranks/resourcepack/assets/minecraft/textures/gui/sprites/icon/",
             ),
         ]
@@ -603,20 +604,27 @@ class RankPackTests(unittest.TestCase):
             with zipfile.ZipFile(zip_path) as zf:
                 with Image.open(io.BytesIO(zf.read(rank_prefix + "cipi_logo.png"))) as logo:
                     logo = logo.convert("RGBA")
-                    self.assertEqual(logo.size, (320, 216), f"{zip_path.name}: logo bukan 8x voxel 320x216")
+                    self.assertEqual(logo.size, (480, 304), f"{zip_path.name}: logo bukan 8x voxel 480x304 (60x38)")
                     alpha = logo.getchannel("A")
                     bbox = alpha.getbbox()
                     self.assertIsNotNone(bbox)
                     x0, y0, x1, y1 = bbox  # type: ignore[misc]
                     self.assertGreaterEqual(x0, 8, "Outline kiri menyentuh tepi tekstur (terpotong)")
-                    self.assertLessEqual(x1, 312, "Twinkle kanan menyentuh tepi tekstur (terpotong)")
+                    self.assertLessEqual(x1, 472, "Twinkle kanan menyentuh tepi tekstur (terpotong)")
                     self.assertGreaterEqual(y0, 8)
-                    self.assertLessEqual(y1, 208)
+                    self.assertLessEqual(y1, 296)
                     hist = alpha.histogram()
                     self.assertGreater(hist[255], 10_000, "Bodi logo voxel harus solid opaque")
                     self.assertEqual(sum(hist[1:255]), 0, "Voxel 8x NEAREST harus tajam 100% (tanpa alpha tepi blur)")
                 with Image.open(io.BytesIO(zf.read(rank_prefix + "cipi_wordmark.png"))) as wm:
-                    self.assertEqual(wm.size, (376, 72), f"{zip_path.name}: wordmark bukan 8x 376x72")
+                    wm = wm.convert("RGBA")
+                    self.assertEqual(wm.size, (864, 72), f"{zip_path.name}: wordmark bukan 8x 864x72 (108x9)")
+                    wbb = wm.getchannel("A").getbbox()
+                    self.assertIsNotNone(wbb)
+                    left_pad = wbb[0]  # type: ignore[index]
+                    right_pad = wm.width - wbb[2]  # type: ignore[index]
+                    self.assertEqual(left_pad, right_pad, f"Wordmark TIDAK simetris: kiri {left_pad} != kanan {right_pad}")
+                    self.assertEqual(left_pad, 240, "Padding transparan harus tepat 30px logis (240px @8x) di tiap sisi")
                 for uid in ui_ids:
                     ex = extras_by_id[uid]
                     up = ex.get("upscale", self.cfg.get("upscale", 4))
@@ -646,11 +654,12 @@ class RankPackTests(unittest.TestCase):
             self.assertIn("cipi_ranks/configuration/images.yml", names)
             self.assertIn("cipi_ranks/CE-FIX-CEPAT.txt", names)
             im_yml = zf.read("cipi_ranks/configuration/images.yml").decode("utf-8")
-            self.assertIn(f"file: {ns}:font/v38_fix/cipi_logo.png", im_yml)
+            self.assertIn(f"file: {ns}:font/v38_final/cipi_logo.png", im_yml)
             self.assertNotIn("font/rank/", im_yml, "Path lama font/rank/ berisiko kena cache CE")
-            logo_p = f"cipi_ranks/resourcepack/assets/{ns}/textures/font/v38_fix/cipi_logo.png"
+            self.assertNotIn("font/v38_fix/", im_yml, "Path v38_fix lama tidak boleh dipakai lagi")
+            logo_p = f"cipi_ranks/resourcepack/assets/{ns}/textures/font/v38_final/cipi_logo.png"
             with Image.open(io.BytesIO(zf.read(logo_p))) as lg:
-                self.assertEqual(lg.size, (320, 216))
+                self.assertEqual(lg.size, (480, 304))
         logo4k = DIST / "CIPI-SMP-Logo-HD-3840x1920.png"
         self.assertTrue(logo4k.is_file())
         with Image.open(logo4k) as l4:

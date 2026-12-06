@@ -163,9 +163,9 @@ def render_extras(cfg: dict, upscale: int) -> tuple[dict[str, Image.Image], dict
         elif extra["kind"] in ("voxel_stacked", "voxel_wordmark"):
             logo_up = int(extra.get("upscale", upscale))
             if extra["kind"] == "voxel_stacked":
-                lg = render_voxel_stacked(scale=1)
+                lg = render_voxel_stacked(scale=1, ratio=(3, 2))
             else:
-                lg = render_voxel_wordmark(scale=1, pad_x=0)
+                lg = render_voxel_wordmark(scale=1, canvas_w=w)
             if lg.size != (w, h):
                 raise ValueError(
                     f"Extra {extra['id']}: ranks.json {w}x{h} != hasil voxel {lg.width}x{lg.height}"
@@ -582,17 +582,18 @@ def write_plugin_configs(cfg: dict) -> None:
 
 
 def build_welcome_motd(cfg: dict) -> str:
-    """EssentialsX motd.txt content: 3D voxel CIPI/SMP emblem + 3 '&r' spacers + rank badge + info.
+    """EssentialsX motd.txt content: 3D voxel CIPI/SMP emblem (60x38) + 4 '&r' spacers + rank badge + info.
 
     Spacers use '&r' (NOT truly empty lines) because EssentialsX strips empty motd lines.
-    v3.8 stacked voxel logo is 27px tall (ascent 8 -> bottom 26px < 36px at line 4): 10px clearance.
+    v3.8 stacked voxel logo is 38px tall (ascent 8 -> bottom 37px < 45px at line 5): 8px clearance.
     Slash commands stay plain ASCII so players can type them directly.
     """
     logo = _extra_char(cfg, "cipi_logo")
     paw = _extra_char(cfg, "cipi_paw")
-    pad = " " * 14  # ~42px left nudge so voxel emblem sits nicely centered on Java & mobile chat
+    pad = " " * 11  # ~44px left nudge so the wider 60px voxel emblem sits balanced on Java & mobile chat
     lines = [
         f"&r{pad}{logo}&r",
+        "&r",
         "&r",
         "&r",
         "&r",
@@ -608,10 +609,10 @@ def build_welcome_motd(cfg: dict) -> str:
         "# CARA PASANG:\n"
         "#   1. Backup plugins/Essentials/motd.txt lama.\n"
         "#   2. Salin SELURUH baris TANPA tanda '#' di bawah ini ke plugins/Essentials/motd.txt.\n"
-        "#      (Hapus semua baris ber-# ini, sisakan 9 baris murni: 1 logo + 3 '&r' + 5 teks.)\n"
+        "#      (Hapus semua baris ber-# ini, sisakan 10 baris murni: 1 logo + 4 '&r' + 5 teks.)\n"
         "#   3. Jalankan /ess reload.\n"
         "# CATATAN:\n"
-        "# - 3 baris '&r' WAJIB ADA sebagai ruang kosong untuk logo voxel 27px agar teks tidak menimpa logo.\n"
+        "# - 4 baris '&r' WAJIB ADA sebagai ruang kosong untuk logo voxel 38px agar teks tidak menimpa logo.\n"
         "# - Jangan taruh blok logo ini di 'custom-join-message' Essentials/config.yml karena itu\n"
         "#   di-broadcast ke SEMUA pemain setiap ada yang join (spam chat). motd.txt hanya dilihat\n"
         "#   oleh pemain yang baru masuk.\n"
@@ -642,14 +643,15 @@ def build_logo_scoreboard_lines(cfg: dict) -> list[str]:
     """v3.8 CLEAN 8-line scoreboard: 1-row 3D voxel CIPI SMP wordmark + pixel icons, full small-caps.
 
     - ZERO lined elements (no ───, ┃, │, ▰▱, underline) & ZERO blank spacer rows.
-    - cipi_wordmark is 47x9 (ascent 8) -> occupies exactly ONE 9px row, never covers the title
-      and never needs the 5 empty rows that made v3.7's sidebar tall/intrusive on Bedrock & Java.
+    - cipi_wordmark is 108x9 (ascent 8): 48px ink baked into the exact horizontal center with 30px
+      transparent padding on BOTH sides -> pixel-perfect symmetry under the title on Java & Bedrock,
+      locks sidebar width to a stable 108px, ZERO space characters needed, occupies ONE 9px row.
     - Every row starts with a distinct PUA glyph (U+E717..U+E71E) -> guaranteed unique on all clients.
     - Time '%time%' ('HH:mm') & '%date%' ('dd/MM/yy') are pure digits so everything reads small & neat.
     """
     ch = lambda eid: _extra_char(cfg, eid)  # noqa: E731
     return [
-        f"'&r        {ch('cipi_wordmark')}&r'",
+        f"'&r{ch('cipi_wordmark')}&r'",
         f"'&r{ch('ui_clock')}&r &f%time% &8• &7%date%'",
         f"'&r{ch('ui_star')}&r &7ʀᴀɴᴋ &r%luckperms_prefix%'",
         f"'&r{ch('ui_coin')}&r &7ʙᴀʟᴀɴᴄᴇ &8» &#86EFAC$&f%vault_eco_balance_commas%'",
@@ -736,11 +738,11 @@ def patch_live_tab_config(
     """Surgically patch the live TAB config.yml (config-version 7 from main archive).
 
     v3.8 Clean Nautical UI kit (rebuilt scoreboard + 3D voxel CIPI SMP logo):
-    - right scoreboard: 8 clean rows (1-row 47x9 voxel wordmark + 7 pixel-icon rows), full small-caps,
+    - right scoreboard: 8 clean rows (1-row 108x9 symmetric voxel wordmark + 7 pixel-icon rows), full small-caps,
       ZERO horizontal/vertical lines, ZERO empty spacer rows -> half the height of v3.7, unobtrusive
       on both Java & Bedrock/Geyser
     - time-format 'HH:mm' & date-format 'dd/MM/yy' (pure digits, matches small-caps aesthetic)
-    - TAB header: 40x27 stacked 3D voxel emblem (5 rows below bossbar + 3 rows hang clearance),
+    - TAB header: 60x38 stacked 3D voxel emblem (3 rows below bossbar + 4 rows hang clearance),
       NO Separator_Long rules in header or footer
     - layout ON by default (60-slot 3-col Nautical, players 3-20, cached live skins,
       empty-slot-ping-value 1000 + transparent ping_1.png -> no green dummy bars)
@@ -887,9 +889,9 @@ def patch_live_tab_config(
                 out.append(line)
                 if with_logo:
                     out.extend(
-                        ["      - ''"] * 5  # jarak aman di bawah 2-3 bossbar
+                        ["      - ''"] * 3  # 27px aman di bawah 2 bossbar bertumpuk
                         + [f"      - '&r{logo}&r'"]
-                        + ["      - ''"] * 3  # emblem voxel 27px (ascent 8) -> bottom 26px < 27px (3 baris)
+                        + ["      - ''"] * 4  # emblem voxel 38px (ascent 8) -> bottom 37px < 45px (4 baris)
                     )
                 else:
                     out.extend(["      - ''"] * 2)  # tetap beri ruang di bawah bossbar
@@ -1276,7 +1278,7 @@ def build_craftengine_server_pack(cfg: dict, mcpack_path: Path) -> Path:
 
     # Versioned texture path: bypasses CraftEngine's cache-resource-files (and any stale overlay)
     # even if the admin extracts over an existing cipi_ranks folder with preserved ZIP mtimes.
-    ce_tex_rel = "font/v38_fix"
+    ce_tex_rel = "font/v38_final"
     pack_root = cp / "CraftEngine" / "resources" / "cipi_ranks"
     cfg_dir = pack_root / "configuration"
     font_dir = pack_root / "resourcepack" / "assets" / "minecraft" / "font"
@@ -1337,7 +1339,7 @@ LAKUKAN URUTAN INI (2 MENIT):
      resource-pack=
      resource-pack-sha1=
 2. Pastikan 'plugins/CraftEngine/resources/cipi_ranks/configuration/images.yml'
-   sudah versi baru (ada baris 'file: cipi_ranks:font/v38_fix/cipi_logo.png').
+   sudah versi baru (ada baris 'file: cipi_ranks:font/v38_final/cipi_logo.png').
 3. Di 'plugins/CraftEngine/config.yml', pastikan:
      resource-pack.cache-resource-files: false
 4. Hapus file cache URL lama 'plugins/CraftEngine/cache/mcpacks_default.json'
@@ -1447,8 +1449,8 @@ LANGKAH 3 — START, LUCKPERMS & RELOAD
      kolom 2, info/store/discord kolom 3) + emblem voxel 3D + clean scoreboard 8 baris berikon.
    - Ingin tanpa kolom info? Pakai TAB/config-compact.yml sebagai config.yml.
    - Ingin '20 ❤' di bawah nametag? Pakai TAB/config-with-health.yml sebagai config.yml.
-4. Pilih SATU welcome: Essentials motd.txt (salin 9 baris non-'#' dari
-   Essentials/motd-cipi-logo.txt, pertahankan 3 baris '&r') ATAU WelcomeText lama.
+4. Pilih SATU welcome: Essentials motd.txt (salin 10 baris non-'#' dari
+   Essentials/motd-cipi-logo.txt, pertahankan 4 baris '&r') ATAU WelcomeText lama.
 5. Pastikan 'resource-pack=' & 'resource-pack-sha1=' di server.properties KOSONG,
    dan 'resource-pack.cache-resource-files: false' di CraftEngine/config.yml.
 6. Di konsol jalankan:
@@ -1838,7 +1840,7 @@ def render_live_ui_preview(
     ping_sprites = {k: v.resize((10, 8), Image.Resampling.BILINEAR) for k, v in build_ping_sprites().items()}
 
     # ================= LEFT: NAUTICAL 3-COLUMN TAB LAYOUT (slot-count 60) =================
-    tab_w, tab_h = 570, 388
+    tab_w, tab_h = 570, 380
     tab = Image.new("RGBA", (tab_w, tab_h), (13, 14, 20, 255))
     tdraw = ImageDraw.Draw(tab)
     # Bossbar zone at top of screen (logo must clear this)
@@ -1849,20 +1851,20 @@ def render_live_ui_preview(
     box_top = 24
     tdraw.rectangle((0, box_top, tab_w - 1, tab_h - 1), fill=(20, 19, 30, 255), outline=(52, 42, 74, 255))
     hdr_y = box_top + 4  # header line 0
-    stacked_logo = extras_logical["cipi_logo"]  # 40x27 voxel emblem
+    stacked_logo = extras_logical["cipi_logo"]  # 60x38 voxel emblem (1.5x larger)
     logo_x = (tab_w - stacked_logo.width) // 2
-    logo_y = hdr_y + 5 * 9 + 7 - 8  # line 5 baseline (ascent 8)
+    logo_y = hdr_y + 3 * 9 + 7 - 8  # line 3 baseline (ascent 8)
     tab.alpha_composite(stacked_logo, (logo_x, logo_y))
 
     sub1 = "YOU ARE PLAYING ON "
     sub2 = "CIPISMP.MY.ID"
     tot_sub = small_text_width(sub1) + 1 + small_text_width(sub2)
     sx = (tab_w - tot_sub) // 2
-    sy = hdr_y + 9 * 9 + 2  # line 9 (5 blank + logo + 3 blank -> tagline)
+    sy = hdr_y + 8 * 9 + 2  # line 8 (3 blank + logo + 4 blank -> tagline)
     draw_small_text(tab, sx, sy, sub1, gray)
     draw_gradient_small_text(tab, sx + small_text_width(sub1) + 1, sy, sub2, NAUTICAL_STOPS)
 
-    grid_y = hdr_y + 12 * 9  # 20 rows * 9px = 180px
+    grid_y = hdr_y + 11 * 9  # 20 rows * 9px = 180px
     col_xs = [6, 196, 386]
     col_w = 178
     for i, cx in enumerate(col_xs):
@@ -2017,7 +2019,7 @@ def render_live_ui_preview(
     draw_ui_icon(tab, "star", fx4 + 8 + f4_w + 3, foot_y + 32, sky)
 
     # ================= RIGHT TOP: 8-LINE CLEAN NAUTICAL SCOREBOARD (NO LINES!) =================
-    sb_w = 126
+    sb_w = 120  # 108px symmetric wordmark + 6px inner margin on each side
     sb_lines_n = 8
     sb_h = 17 + sb_lines_n * 9 + 5  # 94px (vs 150px di v3.7!)
     sb = Image.new("RGBA", (sb_w, sb_h), (22, 21, 32, 255))
@@ -2032,7 +2034,7 @@ def render_live_ui_preview(
     draw_ui_icon(sb, "star", kx + 8 + kick_w + 3, 4, sky)
 
     body_top = 15
-    # Line 0: 1-row 3D voxel CIPI SMP wordmark (47x9, centered ~8 spaces = 32px)
+    # Line 0: 1-row 3D voxel CIPI SMP wordmark (108x9, baked 30px left = 30px right -> exact center)
     wm = extras_logical["cipi_wordmark"]
     sb.alpha_composite(wm, ((sb_w - wm.width) // 2, body_top))
     # Line 1: clock + pure-digit time & date
@@ -2073,17 +2075,16 @@ def render_live_ui_preview(
     card = Image.new("RGBA", (right_w, card_h), (20, 19, 30, 255))
     cdraw = ImageDraw.Draw(card)
     cdraw.rectangle((0, 0, right_w - 1, card_h - 1), outline=(52, 42, 74, 255))
-    # 1) Stacked voxel emblem (2x zoom) + caption
-    emblem2 = stacked_logo.resize((stacked_logo.width * 2, stacked_logo.height * 2), Image.NEAREST)
+    # 1) Stacked voxel emblem (60x38 native 1.5x) + caption
     ex0 = 10
-    card.alpha_composite(emblem2, (ex0, 8))
-    tx0 = ex0 + emblem2.width + 10
-    draw_small_text(card, tx0, 10, "LOGO VOXEL 3D", pink)
-    draw_small_text(card, tx0, 19, "GAYA REFERENSI,", gray)
+    card.alpha_composite(stacked_logo, (ex0, 10))
+    tx0 = ex0 + stacked_logo.width + 10
+    draw_small_text(card, tx0, 10, "LOGO VOXEL 1.5X", pink)
+    draw_small_text(card, tx0, 19, "60x38 TAJAM @8X", gray)
     draw_small_text(card, tx0, 28, "WARNA NAUTICAL:", gray)
     for j, hx_v in enumerate((NAUTICAL["sky"], NAUTICAL["lilac"], NAUTICAL["pink"], NAUTICAL["gold"])):
         cdraw.rectangle((tx0 + j * 11, 38, tx0 + j * 11 + 8, 44), fill=(*hex_rgb(hx_v), 255))
-    draw_small_text(card, tx0, 50, "+ PNG 4K TAJAM", gold)
+    draw_small_text(card, tx0, 50, "SB TENGAH 30=30PX", gold)
 
     # 2) UI icon strip (all 12 extras icons)
     ic_y = 66
@@ -2156,22 +2157,22 @@ def render_live_ui_preview(
 def render_welcome_chat_preview(cfg: dict, logicals: dict[str, Image.Image], extras_logical: dict[str, Image.Image]) -> Path:
     """Mockup of the EssentialsX join MOTD in chat (1x logical, zoomed 3x) proving logo never overlaps text."""
     by_group = {r["group"]: r for r in cfg["ranks"]}
-    W, H = 246, 132
+    W, H = 256, 141
     img = Image.new("RGBA", (W, H), (14, 16, 22, 255))
     draw_small_text(img, 8, 6, "WELCOME CHAT SAAT JOIN - JAVA & HP", (255, 182, 225, 255))
 
     chat_top = 20
-    chat_h = 104
+    chat_h = 113
     # translucent chat background like Minecraft
     img.alpha_composite(Image.new("RGBA", (W - 12, chat_h), (0, 0, 0, 110)), (6, chat_top))
 
-    pad_x = 6 + 4 + 14 * 4  # Minecraft space width ~4px in 5x7 font; keep mockup aligned with pad
+    pad_x = 6 + 4 + 11 * 4  # Minecraft space width ~4px in 5x7 font; keep mockup aligned with pad
     logo = extras_logical["cipi_logo"]
     ascent = int(next(e["ascent"] for e in cfg["extras"] if e["id"] == "cipi_logo"))
     logo_y = chat_top + 4 + 7 - ascent
     img.alpha_composite(logo, (pad_x + 10, logo_y))
 
-    base_y = chat_top + 4 + 4 * 9  # line 4: y = 24 + 36 = 60 (> logo bottom 49)
+    base_y = chat_top + 4 + 5 * 9  # line 5: y = 24 + 45 = 69 (> logo bottom 24 + 37 = 61)
     x0 = pad_x + 10
     draw_small_text(img, x0, base_y + 2, "SELAMAT DATANG DI CIPI SMP!", (125, 211, 252, 255))
 

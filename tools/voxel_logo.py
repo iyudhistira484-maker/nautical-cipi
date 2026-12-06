@@ -207,26 +207,54 @@ def _to_image(canvas: dict[tuple[int, int], RGBA], w: int, h: int, scale: int = 
     return img
 
 
-def render_voxel_stacked(scale: int = 1, pad: int = 0) -> Image.Image:
-    """Stacked 3D voxel 'CIPI' over 'SMP' emblem (open counters, depth=2, gold twinkle)."""
-    top_pts, top_w, _ = _word_mask("CIPI", BOLD_GLYPHS, gap=1, slant_rows=2)
+def _scale_mask(mask: set[tuple[int, int]], num: int, den: int) -> set[tuple[int, int]]:
+    """Exact rational integer-grid nearest scale of a pixel mask BEFORE 3D shading.
+
+    Every source pixel (x, y) maps to [x*num//den, (x+1)*num//den) x [y*num//den, (y+1)*num//den).
+    For num=3, den=2 this yields a crisp 1.5x glyph with zero resampling blur and 1px outlines.
+    """
+    if (num, den) == (1, 1):
+        return set(mask)
+    out: set[tuple[int, int]] = set()
+    for x, y in mask:
+        for ny in range((y * num) // den, ((y + 1) * num) // den):
+            for nx in range((x * num) // den, ((x + 1) * num) // den):
+                out.add((nx, ny))
+    return out
+
+
+def render_voxel_stacked(scale: int = 1, pad: int = 0, ratio: tuple[int, int] = (3, 2)) -> Image.Image:
+    """Stacked 3D voxel 'CIPI' over 'SMP' emblem (open counters, gold twinkle).
+
+    ratio=(3, 2) renders a native 60x41 logical emblem (1.5x larger & bolder for the TAB header)
+    while ratio=(1, 1) renders the original 40x27 master used for the 4K export.
+    """
+    num, den = ratio
+    top_pts, top_w, top_h = _word_mask("CIPI", BOLD_GLYPHS, gap=1, slant_rows=2)
     bot_pts, bot_w, _ = _word_mask("SMP", BOLD_GLYPHS, gap=1, slant_rows=2)
-    depth = 2
-    gap_y = 2
+    top_pts = _scale_mask(top_pts, num, den)
+    bot_pts = _scale_mask(bot_pts, num, den)
+    top_w = (top_w * num) // den
+    bot_w = (bot_w * num) // den
+    glyph_h = (top_h * num) // den  # 9 -> 13 at 3/2
+    depth = max(1, round(2 * num / den))  # 2 -> 3 at 3/2 (counters stay open: P hole is 5px tall)
+    gap_y = max(1, round(2 * num / den))  # 2 -> 3
+    spark_span = (5 * num) // den  # 5 -> 7
+    margin_l = max(1, round(1 * num / den))  # 2 at 3/2
     inner_w = max(top_w, bot_w)
-    content_w = inner_w + depth + 7  # 1px left pad + inner_w + depth + 5px twinkle span + 1px right margin
-    content_h = 9 + gap_y + 9 + depth + 2 + 2 + 1  # +1 top margin above twinkle, +1 bottom margin below outline
+    content_w = margin_l + inner_w + depth + spark_span + 2
+    oy_top = max(3, round(3 * num / den))  # 4 at 3/2 (spark starts at y=1)
+    oy_bot = oy_top + glyph_h + gap_y
+    content_h = oy_bot + glyph_h + depth + 2  # +1 outline below extrude +1 transparent margin
     w, h = content_w + pad * 2, content_h + pad * 2
     canvas: dict[tuple[int, int], RGBA] = {}
-    ox_top = 1 + pad + (inner_w - top_w) // 2
-    ox_bot = 1 + pad + (inner_w - bot_w) // 2
-    oy_top = 3 + pad
-    oy_bot = oy_top + 9 + gap_y
-    _shade_word(canvas, bot_pts, ox_bot, oy_bot, depth, PINK_FACE, PINK_SIDE, PINK_DEPTH)
-    _shade_word(canvas, top_pts, ox_top, oy_top, depth, SKY_FACE, SKY_SIDE, SKY_DEPTH)
+    ox_top = margin_l + pad + (inner_w - top_w) // 2
+    ox_bot = margin_l + pad + (inner_w - bot_w) // 2
+    _shade_word(canvas, bot_pts, ox_bot, oy_bot + pad, depth, PINK_FACE, PINK_SIDE, PINK_DEPTH)
+    _shade_word(canvas, top_pts, ox_top, oy_top + pad, depth, SKY_FACE, SKY_SIDE, SKY_DEPTH)
 
-    # Tiny 4-point gold twinkle floating just off the top-right tip of 'I' (Star Cipi accent)
-    spark_x = 1 + pad + inner_w + depth
+    # 4-point gold twinkle floating just off the top-right tip of 'I' (Star Cipi accent)
+    spark_x = margin_l + pad + inner_w + depth
     spark_y = 1 + pad
     spark = [
         (2, 0, (254, 252, 232, 255)),
@@ -237,40 +265,48 @@ def render_voxel_stacked(scale: int = 1, pad: int = 0) -> Image.Image:
         (2, 4, (245, 158, 11, 255)),
     ]
     for dx, dy, col in spark:
-        canvas[(spark_x + dx, spark_y + dy)] = col
+        for sy in range((dy * num) // den, ((dy + 1) * num) // den):
+            for sx in range((dx * num) // den, ((dx + 1) * num) // den):
+                canvas[(spark_x + sx, spark_y + sy)] = col
 
     return _to_image(canvas, w, h, scale=scale)
 
 
-def render_voxel_wordmark(scale: int = 1, pad_x: int = 0) -> Image.Image:
-    """Single-line 3D voxel 'CIPI SMP' fitting inside a 9px-high Minecraft text row.
+def render_voxel_wordmark(scale: int = 1, canvas_w: int = 108) -> Image.Image:
+    """Single-line 3D voxel 'CIPI SMP' centered symmetrically on a fixed-width 9px-high canvas.
 
-    Layout: 1px outline + 5px letter + 1px extrude + 1px bottom outline = 8px content on 9px canvas.
-    'CIPI' uses sky/lilac; 'SMP' uses pink/lilac; no blank spacer rows required anywhere.
+    canvas_w=108 with 48px ink span -> EXACTLY 30 transparent px on the left AND 30 on the right.
+    Because centering is baked into transparent pixels (not font spaces), the wordmark is perfectly
+    centered under the sidebar title on BOTH Java and Bedrock, and locks sidebar width to 108px.
     """
     cipi_pts, cipi_w, _ = _word_mask("CIPI", SMALL_GLYPHS, gap=1, slant_rows=1)
     smp_pts, smp_w, _ = _word_mask("SMP", SMALL_GLYPHS, gap=1, slant_rows=1)
     depth = 1
-    space_w = 4  # 2px transparent gap between CIPI right-outline and SMP left-outline
+    space_w = 6  # makes actual ink span even (48px) so left/right transparent pads match exactly
     content_w = cipi_w + space_w + smp_w + depth + 2
-    content_h = 5 + depth + 2  # 8
-    w = content_w + pad_x * 2
+    w = canvas_w
     h = 9
     canvas: dict[tuple[int, int], RGBA] = {}
     oy = 1  # rows 1..8 -> top at ascent-7, bottom at baseline (clean 9px row!)
-    ox1 = 1 + pad_x
+    ox1 = 2
     ox2 = ox1 + cipi_w + space_w
     _shade_word(canvas, cipi_pts, ox1, oy, depth, SKY_FACE, SKY_SIDE, SKY_DEPTH)
     _shade_word(canvas, smp_pts, ox2, oy, depth, PINK_FACE, PINK_SIDE, PINK_DEPTH)
-    return _to_image(canvas, w, h, scale=scale)
+    xs = [x for x, _ in canvas]
+    ink_w = max(xs) - min(xs) + 1
+    if w < ink_w or (w - ink_w) % 2 != 0:
+        raise ValueError(f"canvas_w={w} harus >= ink_w={ink_w} dan berparitas sama agar simetris piksel")
+    shift = (w - ink_w) // 2 - min(xs)
+    centered = {(x + shift, y): col for (x, y), col in canvas.items()}
+    return _to_image(centered, w, h, scale=scale)
 
 
 def export_voxel_4k(dst: Path, canvas_size: tuple[int, int] = (3840, 1920)) -> Path:
     """Render crisp 4K transparent PNG of the stacked Nautical voxel logo on a 3840x1920 canvas."""
-    base = render_voxel_stacked(scale=1, pad=2)
+    base = render_voxel_stacked(scale=1, pad=2, ratio=(1, 1))
     # Integer scale so every edge stays razor sharp; target ~1500px height inside 1920px canvas
     scale = max(1, (canvas_size[1] - 240) // base.height)
-    logo = render_voxel_stacked(scale=scale, pad=2)
+    logo = render_voxel_stacked(scale=scale, pad=2, ratio=(1, 1))
     out = Image.new("RGBA", canvas_size, (0, 0, 0, 0))
     out.alpha_composite(logo, ((canvas_size[0] - logo.width) // 2, (canvas_size[1] - logo.height) // 2))
     dst.parent.mkdir(parents=True, exist_ok=True)

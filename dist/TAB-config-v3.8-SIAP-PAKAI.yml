@@ -20,9 +20,8 @@ header-footer:
       - ''
       - ''
       - ''
-      - ''
-      - ''
       - '&r&r'
+      - ''
       - ''
       - ''
       - ''
@@ -99,7 +98,7 @@ scoreboard:
     scoreboard-1.20.3+:
       title: '%animation:SB_Kicker%'
       lines:
-      - '&r        &r'
+      - '&r&r'
       - '&r&r &f%time% &8• &7%date%'
       - '&r&r &7ʀᴀɴᴋ &r%luckperms_prefix%'
       - '&r&r &7ʙᴀʟᴀɴᴄᴇ &8» &#86EFAC$&f%vault_eco_balance_commas%'

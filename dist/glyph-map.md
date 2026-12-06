@@ -35,9 +35,9 @@ Salin kolom **Karakter** untuk `/lp editor` (web editor LuckPerms): tambahkan pe
 
 | Gambar | ID | Unicode | Karakter | Chat (ItemsAdder) | PlaceholderAPI | Ukuran logis |
 |---|---|---|---|---|---|---|
-| ![cipi_logo](badges/cipi_logo.png) | `cipi_logo` | `U+E715` | `` | `:cipi_logo:` | `%img_cipi_logo%` | 40x27px |
+| ![cipi_logo](badges/cipi_logo.png) | `cipi_logo` | `U+E715` | `` | `:cipi_logo:` | `%img_cipi_logo%` | 60x38px |
 | ![cipi_paw](badges/cipi_paw.png) | `cipi_paw` | `U+E716` | `` | `:cipi_paw:` | `%img_cipi_paw%` | 9x9px |
-| ![cipi_wordmark](badges/cipi_wordmark.png) | `cipi_wordmark` | `U+E717` | `` | `:cipi_wordmark:` | `%img_cipi_wordmark%` | 47x9px |
+| ![cipi_wordmark](badges/cipi_wordmark.png) | `cipi_wordmark` | `U+E717` | `` | `:cipi_wordmark:` | `%img_cipi_wordmark%` | 108x9px |
 | ![ui_clock](badges/ui_clock.png) | `ui_clock` | `U+E718` | `` | `:ui_clock:` | `%img_ui_clock%` | 9x9px |
 | ![ui_star](badges/ui_star.png) | `ui_star` | `U+E719` | `` | `:ui_star:` | `%img_ui_star%` | 9x9px |
 | ![ui_coin](badges/ui_coin.png) | `ui_coin` | `U+E71A` | `` | `:ui_coin:` | `%img_ui_coin%` | 9x9px |
