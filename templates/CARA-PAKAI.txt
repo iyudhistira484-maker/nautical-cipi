@@ -34,10 +34,17 @@ BACKUP DULU: plugins/LuckPerms/, plugins/TAB/, plugins/ItemsAdder/, plugins/Esse
                                   (persis contoh screenshot HP). Rename file ini
                                   menjadi config.yml jika ingin memakainya.
 
-2. ITEMSADDER (4.0.18)
+2. ITEMSADDER (PENTING UNTUK MINECRAFT 26.3!)
+   - ItemsAdder 4.0.18 stabil HANYA support s/d MC 26.2 (akan error di 26.3).
+   - Pastikan JAR ItemsAdder di server 26.3-mu adalah rilis resmi terbaru yang
+     menyatakan support MC 26.3 (mis. seri 4.1.0/5.0.0 + NativePackets & LoneLibs
+     versi terbaru dari halaman resmi LoneDev). Jika ItemsAdder sudah aktif normal
+     di /plugins, kamu TIDAK perlu mengganti JAR apa pun.
    - Jalankan /iazip dari konsol.
    - Upload ulang generated.zip baru ke Dropbox & perbarui URL external-host
      di ItemsAdder/config.yml seperti biasa.
+   - ALTERNATIF TANPA ITEMSADDER: pakai CipiSMP-Ranks-Java-Vanilla.zip sebagai
+     server resource pack di server.properties (badge/logo tetap jalan 100%).
 
 3. LUCKPERMS — PAKAI PERINTAH AMAN (bukan /lp import!)
    - Jalankan seluruh isi LuckPerms/live-update-commands.txt dari KONSOL

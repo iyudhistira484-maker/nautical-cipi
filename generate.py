@@ -839,7 +839,7 @@ def build_server_pack(cfg: dict, ia_root: Path, mcpack_path: Path) -> Path:
     readme = """================================================================
  CipiSMP Server Pack — Drop-in ke folder plugins/ (v3.3)
  Disesuaikan dari arsip main: LuckPerms + TAB (config-version 7)
- + ItemsAdder 4.0.18 + EssentialsX + Geyser/Bedrock.
+ + ItemsAdder (build support MC 26.3) + EssentialsX + Geyser/Bedrock.
 ================================================================
 
 ISI PAKET (relatif terhadap folder plugins/)
@@ -867,9 +867,14 @@ CARA PASANG (BACKUP plugins/TAB & plugins/LuckPerms DULU!)
      * Persis seperti contoh HP (badge + '20 ❤' di bawah nama): hapus config.yml
        lalu rename config-with-health.yml -> config.yml.
 
-2. ITEMSADDER (4.0.18)
+2. ITEMSADDER (PENTING UNTUK MINECRAFT 26.3!)
+   - ItemsAdder 4.0.18 stabil HANYA support s/d MC 26.2 (error di 26.3).
+   - Pastikan JAR ItemsAdder di servermu adalah rilis resmi yang support 26.3
+     (seri 4.1.0/5.0.0 + NativePackets & LoneLibs terbaru). Jika ItemsAdder
+     sudah aktif normal di /plugins, JAR tidak perlu diganti.
    - Jalankan /iazip, lalu upload generated.zip baru ke Dropbox & perbarui URL
      external-host di ItemsAdder/config.yml seperti biasa.
+   - Tanpa ItemsAdder: bisa pakai CipiSMP-Ranks-Java-Vanilla.zip di server.properties.
 
 3. LUCKPERMS (PILIH SALAH SATU — REKOMENDASI: A)
    A) Server LIVE (aman untuk pemain baru): jalankan isi
