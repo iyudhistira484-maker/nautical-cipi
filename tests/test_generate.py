@@ -45,9 +45,14 @@ class RankPackTests(unittest.TestCase):
             self.assertIn(grp, by_group)
         for grp in (
             "owner", "co-owner", "manager", "sr-admin", "admin",
-            "sr-moderator", "moderator", "helper", "trainee", "default",
+            "sr-moderator", "moderator", "helper", "trainee", "default", "creator",
         ):
             self.assertIn(grp, by_group)
+        self.assertNotIn("media", by_group)
+
+        badge_files = {p.name for p in (DIST / "badges").glob("*.png")}
+        expected_badges = {f"{r['id']}.png" for r in self.ranks}
+        self.assertEqual(badge_files, expected_badges, "Ada PNG badge sisa rank lama di dist/badges/")
 
     def test_02_itemsadder_zip_symbols_and_dimensions(self) -> None:
         with zipfile.ZipFile(DIST / "CipiSMP-Ranks-ItemsAdder.zip") as zf:

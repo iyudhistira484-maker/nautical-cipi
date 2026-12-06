@@ -448,6 +448,8 @@ def write_plugin_configs(cfg: dict) -> None:
 
 def write_glyph_map(cfg: dict, logicals: dict[str, Image.Image]) -> None:
     badge_dir = DIST / "badges"
+    if badge_dir.exists():
+        shutil.rmtree(badge_dir)
     badge_dir.mkdir(parents=True, exist_ok=True)
     lines = [
         "# Tabel Glyph Rank CipiSMP (Nautical Style)",

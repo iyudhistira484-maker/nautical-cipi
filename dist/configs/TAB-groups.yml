@@ -86,10 +86,10 @@
   tagprefix: "&r &r"
   # tagprefix: "<gradient:#4C1D95:#7C3AED><b>TWITCH</b></gradient> <r>"
 
-"media":
+"creator":
   tabprefix: "&r &r"
   tagprefix: "&r &r"
-  # tagprefix: "<gradient:#0369A1:#0D9488><b>MEDIA</b></gradient> <r>"
+  # tagprefix: "<gradient:#0369A1:#0D9488><b>CREATOR</b></gradient> <r>"
 
 "builder":
   tabprefix: "&r &r"

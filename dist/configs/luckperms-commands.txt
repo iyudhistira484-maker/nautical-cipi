@@ -66,9 +66,9 @@ lp group youtube meta setprefix 150 "&r &r"
 # lp creategroup twitch
 lp group twitch meta setprefix 150 "&r &r"
 
-# [EXTRA] MEDIA -> grup 'media' (U+E710)
-# lp creategroup media
-lp group media meta setprefix 150 "&r &r"
+# [EXTRA] CREATOR -> grup 'creator' (U+E710)
+# lp creategroup creator
+lp group creator meta setprefix 150 "&r &r"
 
 # [EXTRA] BUILDER -> grup 'builder' (U+E711)
 # lp creategroup builder

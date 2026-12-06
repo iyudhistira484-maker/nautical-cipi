@@ -22,7 +22,7 @@ Salin kolom **Karakter** untuk `/lp editor` (web editor LuckPerms): tambahkan pe
 | ![MEMBER CIPI](badges/member.png) | Member Cipi | `default` | `U+E70D` | `` | `:rank_member:` | `%img_rank_member%` | 10 | 73px |
 | ![YOUTUBE](badges/youtube.png) | Youtube | `youtube` | `U+E70E` | `` | `:rank_youtube:` | `%img_rank_youtube%` | 150 | 55px |
 | ![TWITCH](badges/twitch.png) | Twitch | `twitch` | `U+E70F` | `` | `:rank_twitch:` | `%img_rank_twitch%` | 150 | 47px |
-| ![MEDIA](badges/media.png) | Media | `media` | `U+E710` | `` | `:rank_media:` | `%img_rank_media%` | 150 | 41px |
+| ![CREATOR](badges/creator.png) | Creator | `creator` | `U+E710` | `` | `:rank_creator:` | `%img_rank_creator%` | 150 | 55px |
 | ![BUILDER](badges/builder.png) | Builder | `builder` | `U+E711` | `` | `:rank_builder:` | `%img_rank_builder%` | 90 | 53px |
 | ![DEVELOPER](badges/developer.png) | Developer | `developer` | `U+E712` | `` | `:rank_developer:` | `%img_rank_developer%` | 850 | 67px |
 | ![EVENT](badges/event.png) | Event | `event` | `U+E713` | `` | `:rank_event:` | `%img_rank_event%` | 80 | 43px |
