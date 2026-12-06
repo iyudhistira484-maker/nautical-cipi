@@ -228,11 +228,25 @@ class RankPackTests(unittest.TestCase):
         sb_new = no_logo["scoreboard"]["scoreboards"]["scoreboard-1.20.3+"]
         sb_base["title"] = sb_new["title"]
         sb_base["lines"][3] = sb_new["lines"][3]
+        self.assertEqual(sb_new["lines"][0], "%animation:Separator%")
+        self.assertEqual(sb_new["lines"][13], "&1%animation:Separator%")
+        sb_base["lines"][13] = sb_new["lines"][13]
         self.assertEqual(base, no_logo, "Ada pengaturan lain di TAB config live yang ikut berubah!")
+
+        # Health variant: identical to with-logo config except belowname-objective enabled + '❤' title
+        with_logo = yaml.safe_load((sp_tab / "config.yml").read_text(encoding="utf-8"))
+        with_hp = yaml.safe_load((sp_tab / "config-with-health.yml").read_text(encoding="utf-8"))
+        self.assertFalse(with_logo["belowname-objective"]["enabled"])
+        self.assertTrue(with_hp["belowname-objective"]["enabled"])
+        self.assertEqual(with_hp["belowname-objective"]["title"], "&c❤")
+        self.assertEqual(with_hp["belowname-objective"]["value"], "%health%")
+        bn_a = dict(with_logo["belowname-objective"], enabled=True, title="&c❤")
+        self.assertEqual(bn_a, with_hp["belowname-objective"])
+        with_hp["belowname-objective"] = with_logo["belowname-objective"]
+        self.assertEqual(with_logo, with_hp)
 
         # With-logo header: 48px logo at ascent 8 -> bottom = (7 - 8) + 48 = 47px.
         # 5 blank spacer lines follow; next drawn line is index 6 at y = 54px (> 47px, zero overlap).
-        with_logo = yaml.safe_load((sp_tab / "config.yml").read_text(encoding="utf-8"))
         hdr = with_logo["header-footer"]["designs"]["default"]["header"]
         logo_char = next(e["char"] for e in cfg_run["extras"] if e["id"] == "cipi_logo")
         self.assertIn(logo_char, hdr[0])
@@ -281,9 +295,12 @@ class RankPackTests(unittest.TestCase):
             "preview-ingame-chunky.png",
             "preview-badges-chunky.png",
             "preview-live-tab-scoreboard.png",
+            "preview-welcome-chat.png",
         ):
             p = DIST / name
             self.assertTrue(p.is_file() and p.stat().st_size > 5000, f"Preview hilang/kecil: {name}")
+        nt_doc = ROOT / "docs" / "nametag-explained.png"
+        self.assertTrue(nt_doc.is_file() and nt_doc.stat().st_size > 5000)
 
     def test_10_server_pack_zip_and_luckperms_preservation(self) -> None:
         from generate import load_config
@@ -303,11 +320,14 @@ class RankPackTests(unittest.TestCase):
                 "TAB/groups.yml",
                 "TAB/animations.yml",
                 "TAB/scoreboard-with-logo.yml",
+                "TAB/config-with-health.yml",
+                "Essentials/motd-cipi-logo.txt",
                 "LuckPerms/live-update-commands.txt",
                 "LuckPerms/cipismp-badges-export.json.gz",
                 "README-DEPLOY.txt",
             ):
                 self.assertIn(required, names)
+            self.assertNotIn("Essentials/motd.txt", names, "Jangan menimpa motd.txt live secara otomatis")
             for forbidden in (".mv.db", ".trace.db", "skincache.yml", "users.yml", "playerdata.yml", ".jar"):
                 self.assertFalse(any(n.endswith(forbidden) for n in names), f"File sensitif/live ikut terzip: {forbidden}")
 
@@ -344,6 +364,17 @@ class RankPackTests(unittest.TestCase):
             groups_yml = yaml.safe_load(zf.read("TAB/groups.yml").decode("utf-8"))
             self.assertNotIn("Player", groups_yml)
             self.assertNotIn("per-world", groups_yml)
+            for r in cfg_run["ranks"]:
+                self.assertEqual(groups_yml[r["group"]]["tabprefix"], f"&r{r['char']} &r")
+                self.assertEqual(groups_yml[r["group"]]["tagprefix"], f"&r{r['char']} &r")
+
+            motd_raw = zf.read("Essentials/motd-cipi-logo.txt").decode("utf-8").splitlines()
+            motd_lines = [ln for ln in motd_raw if ln and not ln.startswith("#")]
+            self.assertEqual(len(motd_lines), 11)
+            logo_char = next(e["char"] for e in cfg_run["extras"] if e["id"] == "cipi_logo")
+            self.assertIn(logo_char, motd_lines[0])
+            self.assertEqual(motd_lines[1:6], ["&r"] * 5, "5 spacer '&r' wajib agar teks tidak menimpa logo 48px")
+            self.assertIn("{DISPLAYNAME}", motd_lines[7])
 
 
 if __name__ == "__main__":

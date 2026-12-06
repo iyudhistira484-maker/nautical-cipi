@@ -4,10 +4,19 @@ Badge rank tekstur bergaya **Nautical Ranks** yang dibuat khusus untuk **CipiSMP
 
 ![Preview Chat & TAB](dist/preview-ingame.png)
 
-## Penyelarasan Config Live CipiSMP (v3.2)
+## Penyelarasan Config Live CipiSMP (v3.3)
 
 Seluruh file plugin di **`CipiSMP-Server-Pack.zip`** dibangun langsung di atas config asli dari arsip `main` (`templates/live/`):
-- **TAB (`config-version: 7`):** logo **CIPI SMP** (`96×48` logis, transparan) di header TAB, ikon paw di judul scoreboard, jarak baris `ʀᴀɴᴋ` dirapikan, serta `sorting-types` & `primary-group-finding-list` diurutkan sesuai bobot LuckPerms live. `bossbar`, `layout` (80 slot), `footer`, dan `animations.yml` dipertahankan utuh. Tersedia juga `config-no-logo.yml` (header teks asli) dan `scoreboard-with-logo.yml` (varian logo besar ala MRJAY, pas 15 baris).
+- **TAB (`config-version: 7`):** logo **CIPI SMP** (`96×48` logis, transparan) di header TAB, ikon paw di judul scoreboard, jarak baris `ʀᴀɴᴋ` dirapikan, separator bawah scoreboard dibuat unik (`&1` tak terlihat), serta `sorting-types` & `primary-group-finding-list` diurutkan sesuai bobot LuckPerms live. `bossbar`, `layout` (80 slot), `footer`, dan `animations.yml` dipertahankan utuh. Tersedia juga `config-no-logo.yml` (header teks asli), `config-with-health.yml` (nametag 2 baris: badge + `20 ❤` di bawah nama, Java & Bedrock), dan `scoreboard-with-logo.yml` (varian logo besar ala MRJAY, pas 15 baris).
+- **EssentialsX (`Essentials/motd-cipi-logo.txt`):** welcome message berlogo CIPI SMP + badge rank pemain (`{DISPLAYNAME}`) di chat saat join — tampil di **Java & Bedrock/HP**, hanya dikirim ke pemain yang baru masuk (tidak spam broadcast). Dinamai `motd-cipi-logo.txt` agar ekstraksi ZIP tidak pernah menimpa `Essentials/motd.txt` live.
+
+![Preview Welcome Chat](dist/preview-welcome-chat.png)
+
+### Nametag di Atas Kepala (Java & Bedrock)
+
+`tagprefix` di `TAB/groups.yml` menampilkan `[BADGE] Nama` melayang di atas karakter saat bertemu di dunia. Di Bedrock/Geyser, awalan Floodgate (`.`/`_`) tetap tampil pada nama; nametag hilang saat pemain jongkok (sneak) dan hanya terlihat dari jarak dekat (aturan bawaan klien Bedrock). Menu Pause / player list Bedrock (Ore UI) tetap hanya menampilkan gamertag Xbox asli tanpa badge/header.
+
+![Ilustrasi Nametag](docs/nametag-explained.png)
 - **LuckPerms:** `LuckPerms/live-update-commands.txt` membersihkan semua node `prefix` lama (termasuk bobot `1`, `101`, `99`, `97`, `93`, `92`, `67`) lalu memasang prefix badge tanpa menyentuh permission, parent, weight, atau data 5 pemain. `LuckPerms/config.yml` tidak perlu diubah (`meta-formatting.prefix.format` sudah `["highest"]`).
 - **`freerank` (GE CIPI):** bobot `100`, berada tepat di bawah `vip` (`110`) dan di atas `default` (`10`).
 
@@ -48,7 +57,7 @@ Semua badge memakai **karakter Unicode PUA yang dikunci** di halaman **`U+E700`�
 
 | File | Fungsi |
 |---|---|
-| `CipiSMP-Server-Pack.zip` | **Paling direkomendasikan.** Satu ZIP relatif ke `plugins/` berisi `ItemsAdder/contents/cipi_ranks/`, `Geyser-Spigot/packs/`, `TAB/` (config live + logo + cadangan tanpa logo + groups + animations), dan `LuckPerms/live-update-commands.txt`. Tidak menyertakan `.mv.db`, `users.yml`, `playerdata.yml`, atau `skincache.yml`. |
+| `CipiSMP-Server-Pack.zip` | **Paling direkomendasikan.** Satu ZIP relatif ke `plugins/` berisi `ItemsAdder/contents/cipi_ranks/`, `Geyser-Spigot/packs/`, `TAB/` (config live + logo + cadangan tanpa logo + opsi `config-with-health.yml` + groups + animations), `Essentials/motd-cipi-logo.txt`, dan `LuckPerms/live-update-commands.txt`. Tidak menyertakan `.mv.db`, `users.yml`, `playerdata.yml`, `skincache.yml`, atau `Essentials/motd.txt`. |
 | `CipiSMP-Ranks-ItemsAdder.zip` | Berisi `contents/cipi_ranks/...` untuk diekstrak ke `plugins/ItemsAdder/`. Style default `compact` (9px, tidak menumpuk antar-baris chat/TAB). |
 | `CipiSMP-Ranks-Bedrock.mcpack` | Taruh di `plugins/Geyser-Spigot/packs/` agar pemain HP/Bedrock melihat badge yang sama (1× piksel logis di tengah sel 128×128, sama seperti pack Nautical asli). |
 | `CipiSMP-Ranks-Java-Vanilla.zip` | Alternatif **tanpa ItemsAdder** (resource pack Java mandiri). Jangan dipakai bersamaan dengan pack ItemsAdder. |
@@ -95,11 +104,15 @@ Semua badge memakai **karakter Unicode PUA yang dikunci** di halaman **`U+E700`�
    - Bobot sudah diatur agar **staff selalu menang di atas rank donasi** (misal `admin` = 600 > `legend` = 140 > `default` = 10).
 
 4. **Sinkronkan TAB**
-   - Dari `CipiSMP-Server-Pack.zip`: `TAB/config.yml` memakai header logo CIPI SMP; jika ingin header teks asli, ganti dengan `TAB/config-no-logo.yml`. `TAB/groups.yml` sudah bersih dari grup palsu `Player`/`world1`. Jika ingin logo besar di scoreboard kanan ala MRJAY, ganti blok `scoreboard-1.20.3+:` dengan isi `TAB/scoreboard-with-logo.yml`.
+   - Dari `CipiSMP-Server-Pack.zip`: `TAB/config.yml` memakai header logo CIPI SMP; jika ingin header teks asli, ganti dengan `TAB/config-no-logo.yml`; jika ingin **`20 ❤` di bawah nametag** (seperti contoh screenshot HP), rename `TAB/config-with-health.yml` menjadi `config.yml`. `TAB/groups.yml` sudah bersih dari grup palsu `Player`/`world1`. Jika ingin logo besar di scoreboard kanan ala MRJAY, ganti blok `scoreboard-1.20.3+:` dengan isi `TAB/scoreboard-with-logo.yml`.
    - Jika memasang manual ke config yang sudah kamu edit lagi setelah arsip `main`, cukup salin `sorting-types` dan `primary-group-finding-list` dari `dist/configs/TAB-config-snippet.yml` dan ganti `groups.yml` dengan `dist/configs/TAB-groups.yml`.
    - Jalankan `/tab reload`.
 
-5. **Restart server**
+5. **(Opsional) Welcome logo di chat saat join — tampil di Java & HP**
+   - Backup `plugins/Essentials/motd.txt` lama, lalu salin 11 baris tanpa `#` dari `Essentials/motd-cipi-logo.txt` ke dalamnya (pertahankan 5 baris `&r` sebagai ruang kosong logo 48px).
+   - Jalankan `/ess reload`. Jangan taruh logo di `custom-join-message` karena akan di-broadcast ke semua pemain.
+
+6. **Restart server**
    - **Wajib restart penuh** (bukan `/reload`) supaya Geyser memuat `.mcpack` baru dan semua pemain mengunduh ulang resource pack Java.
 
 ### Jalur B — Tanpa ItemsAdder (Vanilla Java Pack)
@@ -166,11 +179,11 @@ python -m unittest discover -s tests -v
 
 - **Badge terlihat kotak `□` / karakter aneh di Discord atau panel konsol:** normal. Font Discord/terminal tidak punya tekstur Minecraft. Yang penting tampilannya di dalam game.
 - **Pemain Bedrock melihat kotak kosong:** pastikan `CipiSMP-Ranks-Bedrock.mcpack` ada di `plugins/Geyser-Spigot/packs/`, server sudah di-restart, dan klien Bedrock mengizinkan unduhan resource pack dari server. Jika kamu sebelumnya memasang pack Nautical Ranks bawaan secara manual di HP, nonaktifkan pack lama itu agar tidak terjadi konflik cache UUID/font.
-- **Header TAB / logo tidak muncul di player list HP (Bedrock Ore UI):** itu batasan klien Bedrock terbaru — Ore UI dan daftar pemain Bedrock tidak merender custom font emoji atau header/footer TAB dari Java. Di Bedrock, badge & logo tetap tampil di **chat dan scoreboard kanan**.
+- **Header TAB / logo tidak muncul di player list HP (Bedrock Ore UI):** itu batasan protokol & klien Bedrock — `PlayerListPacket` Bedrock hanya membawa gamertag Xbox (tanpa prefix/header/footer), dan Ore UI tidak merender `glyph_E7.png`. Di Bedrock, badge & logo tetap tampil di **chat (termasuk welcome `motd.txt`), scoreboard kanan, dan nametag atas kepala**.
 - **Badge berwarna aneh (ketint merah/abu):** prefix di generator sudah dibungkus `&r<glyph> &r`. Pastikan tidak ada kode warna MiniMessage/legacy lain yang menimpa prefix setelahnya.
 - **Posisi badge terlalu naik/turun 1px di chat:** ubah `y_position` (ItemsAdder) atau `ascent` (vanilla) sebesar `+1`/`-1`, dengan syarat `y_position <= scale_ratio`.
 - **Warning soal `shadow` di ItemsAdder lama:** opsi `shadow.enabled: false` membutuhkan ItemsAdder 4.0.12+ & MC 1.21.4+ (server CipiSMP 26.3 sudah memenuhi syarat MC). Jika versi ItemsAdder kamu lebih lama dan memprotes kunci `shadow`, hapus 2 baris `shadow:` di `cipi_ranks.yml`; badge tetap jalan, hanya bayangan chat bawaan yang ikut tergambar.
-- **Nametag di atas kepala:** secara default `tagprefix` juga memakai badge. Jika kamu lebih suka teks berwarna di atas kepala, di `TAB-groups.yml` sudah disediakan baris komentar `tagprefix: "<gradient:#HEX1:#HEX2><b>NAMA</b></gradient> <r>"` untuk tiap grup.
+- **Nametag di atas kepala di HP hilang saat jongkok / dari jauh:** itu perilaku bawaan Minecraft Bedrock untuk semua nametag (bukan bug pack). Jika ingin menambahkan `20 ❤` di bawah nama, gunakan `TAB/config-with-health.yml`. Jika kamu lebih suka teks berwarna ramping di atas kepala tanpa gambar badge, di `TAB-groups.yml` sudah disediakan baris komentar `tagprefix: "<gradient:#HEX1:#HEX2><b>NAMA</b></gradient> <r>"` untuk tiap grup.
 
 ## Status Verifikasi
 

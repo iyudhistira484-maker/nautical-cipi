@@ -1,9 +1,10 @@
 ================================================================
  CipiSMP Nautical Ranks — CARA PAKAI SINGKAT (Java + Geyser)
- Revisi v3.2 (6 Des 2026): disesuaikan langsung dengan config LIVE
+ Revisi v3.3 (6 Des 2026): disesuaikan langsung dengan config LIVE
  LuckPerms & TAB (config-version 7) dari arsip branch main.
  - 21 rank = 21 gradasi unik + ikon 7x7 (termasuk freerank GE CIPI)
- - + Logo CIPI SMP (96x48) di header TAB & ikon paw di judul scoreboard
+ - Logo CIPI SMP (96x48) di header TAB, ikon paw di scoreboard,
+   OPSI darah '20 ❤' di bawah nametag, & welcome logo di chat join.
  - Style default: compact (9px, ascent 8) — aman untuk chat & TAB.
  - File *-chunky.* (11px) hanya untuk GUI/menu (jarak baris >=12px).
 ================================================================
@@ -11,26 +12,27 @@
 ISI FOLDER INI
 --------------
 1. CipiSMP-Server-Pack.zip      -> REKOMENDASI: semua folder plugins/ sekaligus
-                                   (ItemsAdder + Geyser + TAB + LuckPerms)
+                                   (ItemsAdder + Geyser + TAB + EssentialsX + LP)
 2. CipiSMP-Ranks-ItemsAdder.zip -> Konten ItemsAdder saja
 3. CipiSMP-Ranks-Bedrock.mcpack -> Pack Bedrock untuk plugins/Geyser-Spigot/packs/
 4. CipiSMP-Ranks-Java-Vanilla.zip -> Alternatif TANPA ItemsAdder
-5. CipiSMP-Ranks-Configs.zip    -> Snippet/generik LP, TAB, EssentialsX + glyph-map
-6. preview-badges.png / preview-ingame.png / preview-live-tab-scoreboard.png
+5. CipiSMP-Ranks-Configs.zip    -> Snippet LP, TAB, EssentialsX (chat + motd) + glyph-map
+6. Preview: preview-badges / preview-ingame / preview-live-tab-scoreboard /
+   preview-welcome-chat / preview-nametag (PNG)
 
 JALUR PALING MUDAH: CipiSMP-Server-Pack.zip
 -------------------------------------------
-BACKUP DULU: plugins/LuckPerms/, plugins/TAB/, plugins/ItemsAdder/
+BACKUP DULU: plugins/LuckPerms/, plugins/TAB/, plugins/ItemsAdder/, plugins/Essentials/
 
-1. Upload & ekstrak CipiSMP-Server-Pack.zip DI DALAM folder plugins/
-   (struktur di dalamnya sudah ItemsAdder/..., Geyser-Spigot/..., TAB/..., LuckPerms/...).
+1. Upload & ekstrak CipiSMP-Server-Pack.zip DI DALAM folder plugins/.
    - Paket ini TIDAK berisi database (.mv.db), users.yml, playerdata.yml,
-     ataupun skincache.yml, jadi data pemain & cache skin tidak tertimpa.
-   - TAB/config.yml            = versi DENGAN logo CIPI SMP di header TAB.
-   - TAB/config-no-logo.yml    = cadangan header teks asli (jika ingin TAB pendek,
-                                 hapus config.yml lalu rename file ini -> config.yml).
-   - TAB/scoreboard-with-logo.yml = opsional jika ingin logo besar di scoreboard
-                                    kanan ala MRJAY (pas 15 baris).
+     skincache.yml, maupun Essentials/motd.txt asli -> data live aman.
+   - Pilih TAB/config.yml sesuai selera:
+     * config.yml               = logo di header TAB (tanpa darah di bawah nama).
+     * config-no-logo.yml       = header teks asli (tanpa logo).
+     * config-with-health.yml   = logo di header TAB + '20 ❤' di bawah nametag
+                                  (persis contoh screenshot HP). Rename file ini
+                                  menjadi config.yml jika ingin memakainya.
 
 2. ITEMSADDER (4.0.18)
    - Jalankan /iazip dari konsol.
@@ -38,26 +40,33 @@ BACKUP DULU: plugins/LuckPerms/, plugins/TAB/, plugins/ItemsAdder/
      di ItemsAdder/config.yml seperti biasa.
 
 3. LUCKPERMS — PAKAI PERINTAH AMAN (bukan /lp import!)
-   - Buka LuckPerms/live-update-commands.txt, jalankan seluruh baris perintahnya
-     dari KONSOL Pterodactyl TANPA tanda '/'.
-   - Perintah ini HANYA mengganti prefix (membersihkan prefix teks lama bobot
-     1/101/99/97/93/92/67) & membuat grup tambahan (youtube/twitch/creator/
-     builder/developer/event) bila belum ada. Semua permission & pemain aman.
-   - LuckPerms/config.yml TIDAK perlu diubah (meta-formatting sudah 'highest').
-   - File cipismp-badges-export.json.gz HANYA untuk fresh install, karena
-     '/lp import' menimpa seluruh database LP dengan snapshot 22 Nov 2026.
+   - Jalankan seluruh isi LuckPerms/live-update-commands.txt dari KONSOL
+     Pterodactyl TANPA tanda '/'.
+   - Hanya mengganti prefix (membersihkan prefix teks lama bobot
+     1/101/99/97/93/92/67) & membuat grup tambahan yang belum ada.
+   - LuckPerms/config.yml TIDAK perlu diubah (sudah 'highest').
+   - File cipismp-badges-export.json.gz HANYA untuk fresh install.
 
-4. TAB
+4. ESSENTIALSX — WELCOME LOGO DI CHAT SAAT JOIN (OPSIONAL, Java & HP)
+   - Buka Essentials/motd-cipi-logo.txt, salin 11 baris TANPA '#' ke
+     plugins/Essentials/motd.txt (backup motd.txt lama dulu).
+   - PERTAHANKAN 5 baris '&r' di bawah logo agar teks tidak menimpa logo 48px.
+   - Jalankan /ess reload.
+   - JANGAN taruh logo di custom-join-message (akan spam ke semua pemain).
+
+5. TAB & RESTART
    - Jalankan /tab reload.
+   - RESTART SERVER PENUH (wajib agar Geyser memuat .mcpack baru & klien unduh pack).
 
-5. RESTART SERVER PENUH (wajib agar Geyser memuat .mcpack baru & klien unduh pack).
-
-CATATAN PENTING
----------------
-- Bedrock / HP: chat & scoreboard menampilkan badge lewat glyph_E7.png. Player
-  list / Ore UI Bedrock terbaru TIDAK mendukung custom font emoji & header TAB
-  Java — itu batasan klien Bedrock, bukan salah config.
+CATATAN BEDROCK / HP
+--------------------
+- TAMPIL DI HP: chat (termasuk welcome motd), scoreboard kanan, dan nametag
+  atas kepala (badge + nama, opsional + '20 ❤'). Awalan '.'/'_' dari Floodgate
+  tetap muncul pada nama pemain Bedrock.
+- Aturan bawaan HP: nametag atas kepala hilang saat pemain jongkok (sneak)
+  dan hanya terlihat dari jarak dekat.
+- TIDAK TAMPIL DI HP: menu Pause / player list (Ore UI) hanya menampilkan
+  gamertag Xbox asli tanpa badge & tanpa header TAB Java (batasan Bedrock).
 - Di Discord/konsol karakter badge terlihat kotak kosong — itu normal.
-- Jangan aktifkan pack Vanilla Java terpisah jika sudah pakai pack ItemsAdder.
 - Lolos 10 unit test otomatis + CI; tetap tes dengan 1 akun Java + 1 akun
   Bedrock setelah restart pertama.

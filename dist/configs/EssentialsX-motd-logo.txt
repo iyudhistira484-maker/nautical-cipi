@@ -1,0 +1,27 @@
+# ========================================================================
+# EssentialsX Welcome MOTD berlogo CIPI SMP (Java + Bedrock/Geyser)
+# CARA PASANG:
+#   1. Backup plugins/Essentials/motd.txt lama.
+#   2. Salin SELURUH baris TANPA tanda '#' di bawah ini ke plugins/Essentials/motd.txt.
+#      (Hapus semua baris ber-# ini, sisakan 11 baris murni: 1 logo + 5 '&r' + 5 teks.)
+#   3. Jalankan /ess reload.
+# CATATAN:
+# - 5 baris '&r' WAJIB ADA sebagai ruang kosong untuk logo 48px agar teks tidak menimpa logo.
+# - Jangan taruh blok logo ini di 'custom-join-message' Essentials/config.yml karena itu
+#   di-broadcast ke SEMUA pemain setiap ada yang join (spam chat). motd.txt hanya dilihat
+#   oleh pemain yang baru masuk.
+# - {DISPLAYNAME} otomatis membawa badge LuckPerms via Vault (add-prefix-suffix: true).
+#   Jika badge belum muncul di {DISPLAYNAME}, ganti '&r{DISPLAYNAME}' menjadi
+#   '%luckperms_prefix% &f{USERNAME}' (butuh PlaceholderAPI + /papi ecloud download LuckPerms).
+# ========================================================================
+&r              &r
+&r
+&r
+&r
+&r
+&r
+              &b&lSelamat datang di &f&lCIPI SMP&r&b&l!&r
+              &7Halo, &r{DISPLAYNAME}&r
+              &7Online: &f{ONLINE}&7/&f{MAXPLAYERS} &8• &bᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ&r
+              &dѕᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ &8• &9/ᴅɪѕᴄᴏʀᴅ&r
+              &r&r &8Ketik &f/menu &8untuk mulai!&r

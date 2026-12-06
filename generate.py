@@ -540,16 +540,64 @@ def write_plugin_configs(cfg: dict) -> None:
     )
     (out / "EssentialsX-chat-snippet.yml").write_text(ess, encoding="utf-8")
 
+    # 6) EssentialsX welcome MOTD with CIPI SMP logo (private to the joining player, Java + Bedrock)
+    (out / "EssentialsX-motd-logo.txt").write_text(build_welcome_motd(cfg), encoding="utf-8")
+
+
+def build_welcome_motd(cfg: dict) -> str:
+    """EssentialsX motd.txt content: 48px logo + 5 non-empty spacers + rank badge + welcome info.
+
+    Spacers use '&r' (NOT truly empty lines) because EssentialsX strips empty motd lines.
+    Logo bottom = (7 - ascent 8) + 48 = 47px; line 6 starts at y = 54px -> zero overlap.
+    """
+    logo = _extra_char(cfg, "cipi_logo")
+    paw = _extra_char(cfg, "cipi_paw")
+    pad = " " * 14  # ~42px left nudge so 96px logo sits nicely centered on Java & mobile chat
+    lines = [
+        f"&r{pad}{logo}&r",
+        "&r",
+        "&r",
+        "&r",
+        "&r",
+        "&r",
+        f"{pad}&b&lSelamat datang di &f&lCIPI SMP&r&b&l!&r",
+        f"{pad}&7Halo, &r{{DISPLAYNAME}}&r",
+        f"{pad}&7Online: &f{{ONLINE}}&7/&f{{MAXPLAYERS}} &8• &bᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ&r",
+        f"{pad}&dѕᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ &8• &9/ᴅɪѕᴄᴏʀᴅ&r",
+        f"{pad}&r{paw}&r &8Ketik &f/menu &8untuk mulai!&r",
+    ]
+    header = (
+        "# ========================================================================\n"
+        "# EssentialsX Welcome MOTD berlogo CIPI SMP (Java + Bedrock/Geyser)\n"
+        "# CARA PASANG:\n"
+        "#   1. Backup plugins/Essentials/motd.txt lama.\n"
+        "#   2. Salin SELURUH baris TANPA tanda '#' di bawah ini ke plugins/Essentials/motd.txt.\n"
+        "#      (Hapus semua baris ber-# ini, sisakan 11 baris murni: 1 logo + 5 '&r' + 5 teks.)\n"
+        "#   3. Jalankan /ess reload.\n"
+        "# CATATAN:\n"
+        "# - 5 baris '&r' WAJIB ADA sebagai ruang kosong untuk logo 48px agar teks tidak menimpa logo.\n"
+        "# - Jangan taruh blok logo ini di 'custom-join-message' Essentials/config.yml karena itu\n"
+        "#   di-broadcast ke SEMUA pemain setiap ada yang join (spam chat). motd.txt hanya dilihat\n"
+        "#   oleh pemain yang baru masuk.\n"
+        "# - {DISPLAYNAME} otomatis membawa badge LuckPerms via Vault (add-prefix-suffix: true).\n"
+        "#   Jika badge belum muncul di {DISPLAYNAME}, ganti '&r{DISPLAYNAME}' menjadi\n"
+        "#   '%luckperms_prefix% &f{USERNAME}' (butuh PlaceholderAPI + /papi ecloud download LuckPerms).\n"
+        "# ========================================================================\n"
+    )
+    return header + "\n".join(lines) + "\n"
+
 
 def _extra_char(cfg: dict, extra_id: str) -> str:
     return next(e["char"] for e in cfg.get("extras", []) if e["id"] == extra_id)
 
 
-def patch_live_tab_config(cfg: dict, with_logo: bool) -> str:
+def patch_live_tab_config(cfg: dict, with_logo: bool, with_health: bool = False) -> str:
     """Surgically patch the live TAB config.yml (config-version 7 from main archive).
 
     Only touches: header (optional logo), GROUPS sorting, primary-group-finding-list,
-    scoreboard title paw icon, and scoreboard rank spacing. Layout/bossbar/footer/animations stay intact.
+    scoreboard title paw icon, scoreboard rank spacing, unique bottom separator, and
+    optional belowname health ('20 ❤' below nametag, matching Bedrock reference).
+    Layout/bossbar/footer/animations stay intact.
     """
     base = ROOT / "templates" / "live" / "TAB-config.base.yml"
     raw_lines = base.read_text(encoding="utf-8").replace("\r\n", "\n").splitlines()
@@ -561,12 +609,18 @@ def patch_live_tab_config(cfg: dict, with_logo: bool) -> str:
     out: list[str] = [
         "# [CIPI RANKS] Disesuaikan dari TAB/config.yml asli (main archive, config-version 7).",
         "# [CIPI RANKS] Perubahan: urutan grup, primary-group-finding-list, judul & baris rank scoreboard,",
+        "# [CIPI RANKS] separator bawah scoreboard dibuat unik (&1 tak terlihat),",
         "# [CIPI RANKS] " + ("serta logo CIPI SMP di header TAB." if with_logo else "header teks asli dipertahankan (tanpa logo)."),
     ]
+    if with_health:
+        out.append("# [CIPI RANKS] Varian DARAH: belowname-objective aktif ('20 ❤' di bawah nametag, Java + Bedrock).")
     in_primary = False
     primary_done = False
     in_header_footer = False
     in_default_design = False
+    in_belowname = False
+    in_sb_lines = False
+    sb_sep_seen = 0
     skipping_header = False
 
     for line in raw_lines:
@@ -592,11 +646,28 @@ def patch_live_tab_config(cfg: dict, with_logo: bool) -> str:
                 continue
             in_primary = False
 
-        if re.match(r"^header-footer:\s*$", line):
-            in_header_footer = True
-        elif re.match(r"^[A-Za-z0-9_-]+:\s*", line) and not line.startswith(" "):
-            in_header_footer = False
+        if re.match(r"^[A-Za-z0-9_-]+:\s*", line) and not line.startswith(" "):
+            in_header_footer = bool(re.match(r"^header-footer:\s*$", line))
             in_default_design = False
+            in_belowname = bool(re.match(r"^belowname-objective:\s*$", line))
+
+        if with_health and in_belowname:
+            if re.match(r"^  enabled:\s*false\s*$", line):
+                out.append("  enabled: true")
+                continue
+            if re.match(r"^  title:\s*.*$", line):
+                out.append("  title: '&c❤'")
+                continue
+
+        if re.match(r"^    scoreboard-1\.20\.3\+:\s*$", line):
+            in_sb_lines = True
+        elif in_sb_lines and re.match(r"^  [A-Za-z0-9_-]+:\s*", line):
+            in_sb_lines = False
+        if in_sb_lines and line.strip() == "- '%animation:Separator%'":
+            sb_sep_seen += 1
+            if sb_sep_seen > 1:
+                out.append(line.replace("'%animation:Separator%'", "'&1%animation:Separator%'"))
+                continue
 
         if in_header_footer:
             if re.match(r"^    default:\s*$", line):
@@ -721,6 +792,13 @@ def build_server_pack(cfg: dict, ia_root: Path, mcpack_path: Path) -> Path:
     tab_out.mkdir(parents=True, exist_ok=True)
     (tab_out / "config.yml").write_text(patch_live_tab_config(cfg, with_logo=True), encoding="utf-8")
     (tab_out / "config-no-logo.yml").write_text(patch_live_tab_config(cfg, with_logo=False), encoding="utf-8")
+    (tab_out / "config-with-health.yml").write_text(
+        patch_live_tab_config(cfg, with_logo=True, with_health=True), encoding="utf-8"
+    )
+    ess_out = sp / "Essentials"
+    ess_out.mkdir(parents=True, exist_ok=True)
+    # Intentionally NOT named motd.txt so extracting the ZIP never overwrites the live motd.txt.
+    shutil.copyfile(DIST / "configs" / "EssentialsX-motd-logo.txt", ess_out / "motd-cipi-logo.txt")
     shutil.copyfile(DIST / "configs" / "TAB-groups.yml", tab_out / "groups.yml")
     anim_src = ROOT / "templates" / "live" / "TAB-animations.base.yml"
     if anim_src.is_file():
@@ -759,9 +837,9 @@ def build_server_pack(cfg: dict, ia_root: Path, mcpack_path: Path) -> Path:
     build_live_luckperms(cfg, sp / "LuckPerms")
 
     readme = """================================================================
- CipiSMP Server Pack — Drop-in ke folder plugins/ (v3.2)
+ CipiSMP Server Pack — Drop-in ke folder plugins/ (v3.3)
  Disesuaikan dari arsip main: LuckPerms + TAB (config-version 7)
- + ItemsAdder 4.0.18 + Geyser/Bedrock.
+ + ItemsAdder 4.0.18 + EssentialsX + Geyser/Bedrock.
 ================================================================
 
 ISI PAKET (relatif terhadap folder plugins/)
@@ -769,21 +847,25 @@ ISI PAKET (relatif terhadap folder plugins/)
 ItemsAdder/contents/cipi_ranks/...          -> 21 badge rank + logo + paw
 Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack
 TAB/config.yml                              -> Header LOGO CIPI SMP + urutan grup rapi
-TAB/config-no-logo.yml                      -> Cadangan: header teks asli, urutan grup tetap rapi
-TAB/groups.yml                              -> Semua 21 grup LP -> badge (tanpa Player/world1 palsu)
+TAB/config-no-logo.yml                      -> Cadangan: header teks asli (tanpa logo)
+TAB/config-with-health.yml                  -> OPSIONAL: logo TAB + darah '20 ❤' di bawah nametag
+TAB/groups.yml                              -> 21 grup LP -> badge di TAB & nametag atas kepala
 TAB/animations.yml                          -> Salinan utuh dari servermu (tidak diubah)
-TAB/scoreboard-with-logo.yml                -> Opsional: scoreboard logo besar ala MRJAY (15 baris)
+TAB/scoreboard-with-logo.yml                -> OPSIONAL: scoreboard logo besar ala MRJAY (15 baris)
+Essentials/motd-cipi-logo.txt               -> OPSIONAL: welcome chat berlogo saat join (Java+HP)
 LuckPerms/live-update-commands.txt          -> PERINTAH AMAN untuk server live (pakai ini!)
 LuckPerms/cipismp-badges-export.json(.gz)   -> Hasil patch export 22 Nov (hanya untuk fresh install)
 
 CARA PASANG (BACKUP plugins/TAB & plugins/LuckPerms DULU!)
 ---------------------------------------------------------
-1. Upload & ekstrak ZIP ini di dalam folder plugins/ sehingga menimpa/menambah
-   folder ItemsAdder/, Geyser-Spigot/, TAB/, LuckPerms/ sesuai daftar di atas.
-   - JANGAN menghapus/menimpa LuckPerms/luckperms-h2-v2.mv.db!
-   - JANGAN menimpa TAB/users.yml, TAB/playerdata.yml, TAB/skincache.yml.
-   - Jika tidak mau logo di header TAB (ingin header pendek), hapus config.yml
-     lalu rename config-no-logo.yml menjadi config.yml.
+1. Upload & ekstrak ZIP ini di dalam folder plugins/.
+   - Paket TIDAK berisi .mv.db, users.yml, playerdata.yml, skincache.yml, maupun
+     Essentials/motd.txt asli -> data live tidak tertimpa.
+   - PILIHAN TAB/config.yml:
+     * Default (logo di header TAB, tanpa darah): biarkan config.yml apa adanya.
+     * Tanpa logo di header TAB: ganti dengan config-no-logo.yml.
+     * Persis seperti contoh HP (badge + '20 ❤' di bawah nama): hapus config.yml
+       lalu rename config-with-health.yml -> config.yml.
 
 2. ITEMSADDER (4.0.18)
    - Jalankan /iazip, lalu upload generated.zip baru ke Dropbox & perbarui URL
@@ -797,16 +879,25 @@ CARA PASANG (BACKUP plugins/TAB & plugins/LuckPerms DULU!)
       PERINGATAN: import menimpa SELURUH data LP dengan snapshot 22 Nov 2026!
    - LuckPerms/config.yml tidak perlu diubah (meta-formatting sudah 'highest').
 
-4. TAB
-   - Jalankan /tab reload.
+4. ESSENTIALSX — WELCOME LOGO DI CHAT (OPSIONAL, tampil di Java & HP)
+   - Buka Essentials/motd-cipi-logo.txt, salin 11 baris yang TIDAK diawali '#'
+     ke dalam plugins/Essentials/motd.txt (backup motd.txt lama dulu).
+   - 5 baris '&r' di bawah logo WAJIB dipertahankan agar teks tidak menimpa logo.
+   - Jalankan /ess reload.
+   - JANGAN taruh logo di custom-join-message karena akan spam ke semua pemain.
 
-5. RESTART SERVER PENUH agar Geyser memuat .mcpack baru & semua klien unduh pack.
+5. TAB & RESTART
+   - Jalankan /tab reload.
+   - RESTART SERVER PENUH agar Geyser memuat .mcpack baru & semua klien unduh pack.
 
 CATATAN BEDROCK / HP
 --------------------
-- Badge rank di chat & scoreboard Bedrock mengikuti glyph_E7.png (1x logis).
-- Player list / Ore UI Bedrock terbaru TIDAK merender custom emoji/font & header
-  TAB Java — itu batasan klien Bedrock, bukan salah config.
+- CHAT (termasuk welcome motd), SCOREBOARD kanan, dan NAMETAG atas kepala menampilkan
+  badge lewat glyph_E7.png. Awalan '.' / '_' pada nama pemain HP berasal dari Floodgate.
+- Di Bedrock nametag atas kepala hilang saat pemain jongkok (sneak) & hanya terlihat
+  dari jarak dekat — itu aturan bawaan klien Bedrock.
+- Menu Pause / player list Bedrock (Ore UI) TETAP menampilkan gamertag Xbox asli tanpa
+  badge & tanpa header TAB Java — batasan protokol/UI Bedrock, tidak bisa diubah plugin.
 """
     (sp / "README-DEPLOY.txt").write_text(readme, encoding="utf-8")
     zip_dir(sp, DIST / "CipiSMP-Server-Pack.zip")
@@ -1214,6 +1305,120 @@ def render_live_ui_preview(cfg: dict, logicals: dict[str, Image.Image], extras_l
     return out
 
 
+def render_welcome_chat_preview(cfg: dict, logicals: dict[str, Image.Image], extras_logical: dict[str, Image.Image]) -> Path:
+    """Mockup of the EssentialsX join MOTD in chat (1x logical, zoomed 3x) proving logo never overlaps text."""
+    by_group = {r["group"]: r for r in cfg["ranks"]}
+    W, H = 246, 150
+    img = Image.new("RGBA", (W, H), (14, 16, 22, 255))
+    draw_small_text(img, 8, 6, "WELCOME CHAT SAAT JOIN - JAVA & HP", (255, 182, 225, 255))
+
+    chat_top = 20
+    chat_h = 122
+    # translucent chat background like Minecraft
+    img.alpha_composite(Image.new("RGBA", (W - 12, chat_h), (0, 0, 0, 110)), (6, chat_top))
+
+    pad_x = 6 + 4 + 14 * 4  # Minecraft space width ~4px in 5x7 font; keep mockup aligned with pad
+    logo = extras_logical["cipi_logo"]
+    ascent = int(next(e["ascent"] for e in cfg["extras"] if e["id"] == "cipi_logo"))
+    logo_y = chat_top + 4 + 7 - ascent
+    img.alpha_composite(logo, (pad_x + 10, logo_y))
+
+    base_y = chat_top + 4 + 6 * 9  # line 6: y = 24 + 54 = 78 (> logo bottom 71)
+    x0 = pad_x + 10
+    draw_small_text(img, x0, base_y + 2, "SELAMAT DATANG DI CIPI SMP!", (125, 211, 252, 255))
+
+    y_halo = base_y + 9
+    w_halo = draw_small_text(img, x0, y_halo + 2, "HALO,", (170, 170, 178, 255))
+    badge = logicals[by_group["default"]["id"]]
+    img.alpha_composite(badge, (x0 + w_halo + 4, y_halo))
+    draw_mc_text(img, x0 + w_halo + 4 + badge.width + 4, y_halo + 1, "by2u", (255, 255, 255, 255))
+
+    draw_small_text(img, x0, base_y + 20, "ONLINE: 5/100 - CIPISMP.MY.ID", (220, 220, 230, 255))
+    draw_small_text(img, x0, base_y + 29, "STORE.CIPISMP.MY.ID - /DISCORD", (244, 164, 216, 255))
+    paw = extras_logical["cipi_paw"]
+    img.alpha_composite(paw, (x0, base_y + 36))
+    draw_small_text(img, x0 + paw.width + 3, base_y + 38, "KETIK /MENU UNTUK MULAI!", (170, 170, 178, 255))
+
+    out = DIST / "preview-welcome-chat.png"
+    img.resize((W * 3, H * 3), Image.NEAREST).convert("RGB").save(out, optimize=True)
+    return out
+
+
+def render_nametag_doc_preview(cfg: dict, logicals: dict[str, Image.Image]) -> Path:
+    """Write docs/nametag-explained.png: in-world nametag (1-line default & 2-line with 20 ❤ health)."""
+    by_group = {r["group"]: r for r in cfg["ranks"]}
+    badge_def = logicals[by_group["default"]["id"]]
+
+    W, H = 390, 210
+    img = Image.new("RGBA", (W, H), (15, 17, 24, 255))
+    d = ImageDraw.Draw(img)
+
+    def draw_scene(x0: int, label: str, with_health: bool, player_name: str) -> None:
+        LY, LW, LH = 30, 186, 172
+        for y in range(LY, LY + 124):
+            tt = (y - LY) / 124
+            col = (int(96 + 70 * tt), int(130 + 60 * tt), int(175 + 55 * tt), 255)
+            d.line((x0, y, x0 + LW, y), fill=col)
+        d.rectangle((x0, LY + 104, x0 + 50, LY + 124), fill=(84, 120, 88, 255))
+        d.rectangle((x0 + 125, LY + 98, x0 + LW, LY + 124), fill=(78, 114, 82, 255))
+        d.rectangle((x0, LY + 124, x0 + LW, LY + LH), fill=(121, 85, 58, 255))
+        d.rectangle((x0, LY + 124, x0 + LW, LY + 130), fill=(96, 168, 72, 255))
+        for gx in range(x0, x0 + LW, 16):
+            d.line((gx, LY + 124, gx, LY + LH), fill=(104, 72, 49, 255))
+
+        cx = x0 + LW // 2
+        skin, hair = (224, 172, 138, 255), (58, 40, 30, 255)
+        shirt, pants = (185, 70, 140, 255), (52, 62, 110, 255)
+        d.rectangle((cx - 8, LY + 100, cx - 1, LY + 124), fill=pants)
+        d.rectangle((cx + 1, LY + 100, cx + 8, LY + 124), fill=(44, 52, 96, 255))
+        d.rectangle((cx - 8, LY + 76, cx + 8, LY + 100), fill=shirt)
+        d.rectangle((cx - 13, LY + 76, cx - 9, LY + 99), fill=(165, 60, 125, 255))
+        d.rectangle((cx - 13, LY + 94, cx - 9, LY + 100), fill=skin)
+        d.rectangle((cx + 9, LY + 76, cx + 13, LY + 99), fill=(165, 60, 125, 255))
+        d.rectangle((cx + 9, LY + 94, cx + 13, LY + 100), fill=skin)
+        d.rectangle((cx - 8, LY + 60, cx + 8, LY + 76), fill=skin)
+        d.rectangle((cx - 8, LY + 60, cx + 8, LY + 65), fill=hair)
+        for ex in (-4, 3):
+            d.point((cx + ex, LY + 68), fill=(255, 255, 255, 255))
+            d.point((cx + ex + 1, LY + 68), fill=(55, 85, 140, 255))
+
+        nw = sum(char_width(c) for c in player_name) - 1
+        nt_w = badge_def.width + 4 + nw
+        nt_x = cx - nt_w // 2
+        nt_y = LY + (34 if with_health else 46)
+        box_h = 22 if with_health else 13
+        img.alpha_composite(Image.new("RGBA", (nt_w + 8, box_h), (0, 0, 0, 96)), (nt_x - 4, nt_y - 2))
+        img.alpha_composite(badge_def, (nt_x, nt_y))
+        draw_mc_text(img, nt_x + badge_def.width + 4, nt_y + 1, player_name, (255, 255, 255, 255))
+        if with_health:
+            hp_txt = "20 "
+            hp_w = sum(char_width(c) for c in hp_txt)
+            hx = cx - (hp_w + 7) // 2
+            draw_mc_text(img, hx, nt_y + 10, hp_txt, (255, 255, 255, 255))
+            # 5x5 pixel heart in red
+            heart = [".#.#.", "#####", "#####", ".###.", "..#.."]
+            for ry, row in enumerate(heart):
+                for rx, bit in enumerate(row):
+                    if bit == "#":
+                        d.point((hx + hp_w + 1 + rx, nt_y + 12 + ry), fill=(255, 60, 70, 255))
+
+        draw_small_text(img, x0 + 4, LY + 4, label, (255, 235, 120, 255))
+        sub = "BADGE + NAMA + 20 (DARAH)" if with_health else "BADGE + NAMA"
+        draw_small_text(img, x0 + 4, LY + 160, sub, (255, 255, 255, 255))
+
+    draw_scene(8, "DEFAULT (config.yml)", False, "by2u")
+    draw_scene(198, "OPSI DARAH (with-health)", True, "_redstone88")
+
+    t = _mc_label("NAMETAG ATAS KEPALA - JAVA & HP", (255, 182, 225, 255), scale=2)
+    img.alpha_composite(t, ((W - t.width) // 2, 4))
+
+    docs_dir = ROOT / "docs"
+    docs_dir.mkdir(parents=True, exist_ok=True)
+    out = docs_dir / "nametag-explained.png"
+    img.resize((W * 3, H * 3), Image.NEAREST).convert("RGB").save(out, optimize=True)
+    return out
+
+
 ZIP_FIXED_DATE = (2026, 1, 1, 0, 0, 0)
 
 
@@ -1294,6 +1499,8 @@ def main() -> int:
     gallery_path = render_gallery_preview(cfg, logicals)
     ingame_path = render_ingame_preview(cfg, logicals)
     live_ui_path = render_live_ui_preview(cfg, logicals, extras_logical)
+    welcome_ui_path = render_welcome_chat_preview(cfg, logicals, extras_logical)
+    nametag_doc_path = render_nametag_doc_preview(cfg, logicals)
 
     validate_outputs(cfg, logicals, rendered, extras_logical, extras_rendered)
 
@@ -1320,6 +1527,8 @@ def main() -> int:
     print(f"Gallery : {gallery_path.relative_to(ROOT)}")
     print(f"In-game : {ingame_path.relative_to(ROOT)}")
     print(f"Live UI : {live_ui_path.relative_to(ROOT)}")
+    print(f"Welcome : {welcome_ui_path.relative_to(ROOT)}")
+    print(f"Nametag : {nametag_doc_path.relative_to(ROOT)}")
     for note in bedrock_notes:
         print(note)
     return 0

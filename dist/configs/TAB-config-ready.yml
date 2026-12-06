@@ -1,5 +1,6 @@
 # [CIPI RANKS] Disesuaikan dari TAB/config.yml asli (main archive, config-version 7).
 # [CIPI RANKS] Perubahan: urutan grup, primary-group-finding-list, judul & baris rank scoreboard,
+# [CIPI RANKS] separator bawah scoreboard dibuat unik (&1 tak terlihat),
 # [CIPI RANKS] header teks asli dipertahankan (tanpa logo).
 header-footer:
   enabled: true
@@ -101,7 +102,7 @@ scoreboard:
       - ' %animation:Bullet% &7ᴀʀᴇᴀ     &#58ACF5%griefprevention_currentclaim_ownername%'
       - '   %animation:SB_Heading_Server%'
       - ' %animation:Bullet% &7ᴏɴʟɪɴᴇ    &f%online%&7/&f%server_max_players% &8• &7%ping%&7ms'
-      - '%animation:Separator%'
+      - '&1%animation:Separator%'
       - ⇾ <gradient:#7DD3FC:#38BDF8><b>ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>
 layout:
   enabled: true
