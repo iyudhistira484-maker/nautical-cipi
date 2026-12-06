@@ -11,8 +11,11 @@ Dependency: Pillow (pip install pillow)
 from __future__ import annotations
 
 import argparse
+import copy
+import gzip
 import io
 import json
+import re
 import shutil
 import sys
 import uuid
@@ -22,16 +25,19 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 from tools.badge import (
+    BLACK,
     ICONS,
     ICON_THEMES,
     STYLE_ASCENT,
     STYLE_HEIGHTS,
+    WHITE,
     BadgeSpec,
     hex_rgba,
     mix,
     render_badge,
     render_badge_logical,
 )
+from tools.font_5x5 import FONT_5X5, char_width_5x5
 from tools.font_5x7 import FONT_5X7, char_width
 
 ROOT = Path(__file__).resolve().parent
@@ -47,6 +53,7 @@ VANILLA_FONT_REFS = [
 CATEGORY_TITLES = {
     "staff": "RANK STAFF",
     "donasi": "RANK DONASI  (Season 1)",
+    "free": "RANK GRATIS  (Freerank)",
     "member": "RANK DEFAULT",
     "extra": "RANK TAMBAHAN / KONTEN KREATOR",
 }
@@ -108,7 +115,70 @@ def load_config(style_override: str | None) -> dict:
             if rank.get(color_key):
                 hex_rgba(rank[color_key])
 
+    extras = cfg.setdefault("extras", [])
+    if len(ranks) + len(extras) > 256:
+        raise ValueError("Total rank + extras melebihi 256 slot dalam satu halaman glyph.")
+    for idx, extra in enumerate(extras):
+        if extra["id"] in seen_ids:
+            raise ValueError(f"Duplikat id extra: {extra['id']}")
+        seen_ids.add(extra["id"])
+        extra["codepoint"] = (page << 8) + len(ranks) + idx
+        extra["char"] = chr(extra["codepoint"])
+        extra["unicode"] = f"U+{extra['codepoint']:04X}"
+        extra["ia_name"] = extra["id"]
+        if extra.get("icon") and extra["icon"] not in ICONS:
+            raise ValueError(f"Ikon {extra['icon']!r} tidak dikenal pada extra {extra['id']}")
+        if extra.get("icon_theme") and extra["icon_theme"] not in ICON_THEMES:
+            raise ValueError(f"icon_theme {extra['icon_theme']!r} tidak dikenal pada extra {extra['id']}")
+
     return cfg
+
+
+def sorted_tab_ranks(cfg: dict) -> list[dict]:
+    """Primary-group & TAB team order: highest prefix weight first (matches live LP hierarchy)."""
+    return sorted(
+        (r for r in cfg["ranks"] if r.get("tab_sort")),
+        key=lambda r: -int(r["weight"]),
+    )
+
+
+def render_extras(cfg: dict, upscale: int) -> tuple[dict[str, Image.Image], dict[str, Image.Image]]:
+    logicals: dict[str, Image.Image] = {}
+    rendered: dict[str, Image.Image] = {}
+    for extra in cfg.get("extras", []):
+        w, h = int(extra["width"]), int(extra["height"])
+        if extra["kind"] == "logo":
+            src = Image.open(ROOT / extra["source"]).convert("RGBA")
+            lg = src.resize((w, h), Image.LANCZOS)
+            r_ch, g_ch, b_ch, a_ch = lg.split()
+            a_ch = a_ch.point(lambda v: 0 if v < 40 else (255 if v > 215 else v))
+            lg = Image.merge("RGBA", (r_ch, g_ch, b_ch, a_ch))
+            up = lg.resize((w * upscale, h * upscale), Image.LANCZOS)
+        elif extra["kind"] == "icon":
+            rows = ICONS[extra["icon"]]
+            iw, ih = len(rows[0]), len(rows)
+            if iw + 2 > w or ih + 2 > h:
+                raise ValueError(f"Extra {extra['id']}: kanvas {w}x{h} terlalu kecil untuk ikon {iw}x{ih}")
+            lg = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            px = lg.load()
+            ox, oy = (w - iw) // 2, (h - ih) // 2
+            theme = {k: hex_rgba(v) for k, v in ICON_THEMES[extra.get("icon_theme") or "ice"].items()}
+            shadow = mix(theme["D"], BLACK, 0.78)
+            for ry, row in enumerate(rows):
+                for rx, ch in enumerate(row):
+                    if ch in theme:
+                        if ox + rx + 1 < w and oy + ry + 1 < h:
+                            px[ox + rx + 1, oy + ry + 1] = shadow
+            for ry, row in enumerate(rows):
+                for rx, ch in enumerate(row):
+                    if ch in theme:
+                        px[ox + rx, oy + ry] = theme[ch]
+            up = lg.resize((w * upscale, h * upscale), Image.NEAREST)
+        else:
+            raise ValueError(f"Jenis extra tidak dikenal: {extra['kind']!r}")
+        logicals[extra["id"]] = lg
+        rendered[extra["id"]] = up
+    return logicals, rendered
 
 
 def spec_for(rank: dict) -> BadgeSpec:
@@ -190,7 +260,7 @@ def make_pack_mcmeta() -> dict:
     }
 
 
-def write_itemsadder(cfg: dict, rendered: dict[str, Image.Image]) -> Path:
+def write_itemsadder(cfg: dict, rendered: dict[str, Image.Image], extras_rendered: dict[str, Image.Image]) -> Path:
     ns = cfg["namespace"]
     base = BUILD / "itemsadder" / "contents" / ns
     tex_dir = base / "resourcepack" / "assets" / ns / "textures" / "font" / "rank"
@@ -223,12 +293,32 @@ def write_itemsadder(cfg: dict, rendered: dict[str, Image.Image]) -> Path:
             "",
         ]
 
+    for extra in cfg.get("extras", []):
+        extras_rendered[extra["id"]].save(tex_dir / f"{extra['id']}.png", optimize=True)
+        lines += [
+            f"  {extra['ia_name']}:",
+            "    show_in_gui: true",
+            "    suggest_in_command: false",
+            f"    path: font/rank/{extra['id']}.png",
+            f'    symbol: "\\u{extra["codepoint"]:04X}"',
+            f"    scale_ratio: {int(extra['height'])}",
+            f"    y_position: {int(extra['ascent'])}",
+            "    shadow:",
+            "      enabled: false",
+            "",
+        ]
+
     yml_path = cfg_dir / f"{ns}.yml"
     yml_path.write_text("\n".join(lines), encoding="utf-8")
     return BUILD / "itemsadder"
 
 
-def write_vanilla_java(cfg: dict, rendered: dict[str, Image.Image], pack_icon: Image.Image) -> Path:
+def write_vanilla_java(
+    cfg: dict,
+    rendered: dict[str, Image.Image],
+    extras_rendered: dict[str, Image.Image],
+    pack_icon: Image.Image,
+) -> Path:
     ns = cfg["namespace"]
     base = BUILD / "vanilla"
     tex_dir = base / "assets" / ns / "textures" / "font" / "rank"
@@ -248,6 +338,17 @@ def write_vanilla_java(cfg: dict, rendered: dict[str, Image.Image], pack_icon: I
                 "chars": [rank["char"]],
             }
         )
+    for extra in cfg.get("extras", []):
+        extras_rendered[extra["id"]].save(tex_dir / f"{extra['id']}.png", optimize=True)
+        providers.append(
+            {
+                "type": "bitmap",
+                "file": f"{ns}:font/rank/{extra['id']}.png",
+                "ascent": int(extra["ascent"]),
+                "height": int(extra["height"]),
+                "chars": [extra["char"]],
+            }
+        )
 
     (font_dir / "default.json").write_text(
         json.dumps({"providers": providers}, ensure_ascii=False, indent=2) + "\n",
@@ -261,7 +362,12 @@ def write_vanilla_java(cfg: dict, rendered: dict[str, Image.Image], pack_icon: I
     return base
 
 
-def write_bedrock(cfg: dict, logicals: dict[str, Image.Image], pack_icon: Image.Image) -> tuple[Path, list[str]]:
+def write_bedrock(
+    cfg: dict,
+    logicals: dict[str, Image.Image],
+    extras_logical: dict[str, Image.Image],
+    pack_icon: Image.Image,
+) -> tuple[Path, list[str]]:
     base = BUILD / "bedrock"
     font_dir = base / "font"
     font_dir.mkdir(parents=True, exist_ok=True)
@@ -280,6 +386,20 @@ def write_bedrock(cfg: dict, logicals: dict[str, Image.Image], pack_icon: Image.
             notes.append(
                 f"PERINGATAN: {rank['label']} terlalu besar ({logical.width}x{logical.height}px logis) "
                 f"untuk sel Bedrock {cell}x{cell}. Persingkat teks agar lebar <= {cell - 4}px."
+            )
+            continue
+        ox = col * cell + (cell - logical.width) // 2
+        oy = row * cell + (cell - logical.height) // 2
+        sheet.alpha_composite(logical, (ox, oy))
+
+    offset = len(cfg["ranks"])
+    for idx, extra in enumerate(cfg.get("extras", [])):
+        row, col = divmod(offset + idx, 16)
+        logical = extras_logical[extra["id"]]
+        if logical.width > cell - 4 or logical.height > cell - 4:
+            notes.append(
+                f"PERINGATAN: extra {extra['id']} ({logical.width}x{logical.height}px) "
+                f"terlalu besar untuk sel Bedrock {cell}x{cell}."
             )
             continue
         ox = col * cell + (cell - logical.width) // 2
@@ -317,7 +437,7 @@ def write_plugin_configs(cfg: dict) -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     ranks = cfg["ranks"]
-    tab_ranks = [r for r in ranks if r.get("tab_sort")]
+    tab_ranks = sorted_tab_ranks(cfg)
     group_order = ",".join(r["group"] for r in tab_ranks)
 
     # 1) LuckPerms console commands
@@ -326,6 +446,9 @@ def write_plugin_configs(cfg: dict) -> None:
         "# Prefix berisi karakter Unicode asli + &r agar badge tidak ketint warna chat lain.",
         "# Jika grup belum dibuat, hapus tanda '#' pada baris 'lp creategroup' yang diperlukan.",
         "# Berlaku untuk Java DAN Bedrock/Geyser tanpa placeholder tambahan.",
+        "# PENTING (server live CipiSMP): gunakan CipiSMP-Server-Pack.zip ->",
+        "# LuckPerms/live-update-commands.txt, yang sekaligus membersihkan prefix",
+        "# teks lama pada bobot 1, 101, 99, 97, 93, 92, dan 67.",
         "",
     ]
     for r in ranks:
@@ -385,47 +508,19 @@ def write_plugin_configs(cfg: dict) -> None:
         ]
     tg_lines += [
         "_DEFAULT_:",
-        '  tabprefix: "%luckperms_prefix% "',
-        '  tagprefix: "%luckperms_prefix% "',
+        '  tabprefix: "%luckperms-prefix%"',
+        '  tagprefix: "%luckperms-prefix%"',
         '  customtabname: "%player%"',
-        '  tabsuffix: "%luckperms_suffix%"',
-        '  tagsuffix: "%luckperms_suffix%"',
+        '  tabsuffix: "%luckperms-suffix%"',
+        '  tagsuffix: "%luckperms-suffix%"',
         "",
     ]
     (out / "TAB-groups.yml").write_text("\n".join(tg_lines), encoding="utf-8")
 
-    # 4) Ready-to-use TAB config.yml (surgical line edit on CipiSMP base template)
-    base_tab = ROOT / "templates" / "TAB-config.base.yml"
-    if base_tab.is_file():
-        raw_lines = base_tab.read_text(encoding="utf-8").splitlines()
-        patched: list[str] = [
-            "# [CIPI RANKS] Berdasarkan CipiSMP-TAB-config-1bar.yml (17 Nov 2026).",
-            "# [CIPI RANKS] HANYA 2 bagian yang diubah: scoreboard-teams.sorting-types",
-            "# [CIPI RANKS] dan primary-group-finding-list. Cek tanggal config live-mu dulu",
-            "# [CIPI RANKS] sebelum menimpa agar perubahan lain setelah 17 Nov tidak hilang.",
-        ]
-        in_primary = False
-        primary_done = False
-        import re
-
-        for line in raw_lines:
-            m_groups = re.match(r"^(\s*)-\s*GROUPS:.*$", line)
-            if m_groups:
-                patched.append(f'{m_groups.group(1)}- "GROUPS:{group_order}"')
-                continue
-            if re.match(r"^primary-group-finding-list:\s*$", line):
-                in_primary = True
-                patched.append(line)
-                continue
-            if in_primary:
-                if re.match(r"^\s+-\s+.*$", line):
-                    if not primary_done:
-                        patched.extend(f"  - {r['group']}" for r in tab_ranks)
-                        primary_done = True
-                    continue
-                in_primary = False
-            patched.append(line)
-        (out / "TAB-config-ready.yml").write_text("\n".join(patched) + "\n", encoding="utf-8")
+    # 4) Ready-to-use TAB config.yml patched surgically from the live TAB config (main archive)
+    live_base = ROOT / "templates" / "live" / "TAB-config.base.yml"
+    if live_base.is_file():
+        (out / "TAB-config-ready.yml").write_text(patch_live_tab_config(cfg, with_logo=False), encoding="utf-8")
 
     # 5) EssentialsX chat snippet
     ess = "\n".join(
@@ -444,6 +539,278 @@ def write_plugin_configs(cfg: dict) -> None:
         ]
     )
     (out / "EssentialsX-chat-snippet.yml").write_text(ess, encoding="utf-8")
+
+
+def _extra_char(cfg: dict, extra_id: str) -> str:
+    return next(e["char"] for e in cfg.get("extras", []) if e["id"] == extra_id)
+
+
+def patch_live_tab_config(cfg: dict, with_logo: bool) -> str:
+    """Surgically patch the live TAB config.yml (config-version 7 from main archive).
+
+    Only touches: header (optional logo), GROUPS sorting, primary-group-finding-list,
+    scoreboard title paw icon, and scoreboard rank spacing. Layout/bossbar/footer/animations stay intact.
+    """
+    base = ROOT / "templates" / "live" / "TAB-config.base.yml"
+    raw_lines = base.read_text(encoding="utf-8").replace("\r\n", "\n").splitlines()
+    tab_ranks = sorted_tab_ranks(cfg)
+    group_order = ",".join(r["group"] for r in tab_ranks)
+    paw = _extra_char(cfg, "cipi_paw")
+    logo = _extra_char(cfg, "cipi_logo")
+
+    out: list[str] = [
+        "# [CIPI RANKS] Disesuaikan dari TAB/config.yml asli (main archive, config-version 7).",
+        "# [CIPI RANKS] Perubahan: urutan grup, primary-group-finding-list, judul & baris rank scoreboard,",
+        "# [CIPI RANKS] " + ("serta logo CIPI SMP di header TAB." if with_logo else "header teks asli dipertahankan (tanpa logo)."),
+    ]
+    in_primary = False
+    primary_done = False
+    in_header_footer = False
+    in_default_design = False
+    skipping_header = False
+
+    for line in raw_lines:
+        if skipping_header:
+            if re.match(r"^      -\s", line):
+                continue
+            skipping_header = False
+
+        m_groups = re.match(r"^(\s*)-\s*GROUPS:.*$", line)
+        if m_groups:
+            out.append(f"{m_groups.group(1)}- GROUPS:{group_order}")
+            continue
+
+        if re.match(r"^primary-group-finding-list:\s*$", line):
+            in_primary = True
+            out.append(line)
+            continue
+        if in_primary:
+            if re.match(r"^\s*-\s+.*$", line):
+                if not primary_done:
+                    out.extend(f"- {r['group']}" for r in tab_ranks)
+                    primary_done = True
+                continue
+            in_primary = False
+
+        if re.match(r"^header-footer:\s*$", line):
+            in_header_footer = True
+        elif re.match(r"^[A-Za-z0-9_-]+:\s*", line) and not line.startswith(" "):
+            in_header_footer = False
+            in_default_design = False
+
+        if in_header_footer:
+            if re.match(r"^    default:\s*$", line):
+                in_default_design = True
+            elif re.match(r"^    \S+:\s*$", line) and not line.startswith("      "):
+                in_default_design = False
+            if with_logo and in_default_design and re.match(r"^      header:\s*$", line):
+                out.append(line)
+                out.extend(
+                    [
+                        f"      - '&r{logo}&r'",
+                        "      - ''",
+                        "      - ''",
+                        "      - ''",
+                        "      - ''",
+                        "      - ''",
+                        "      - '%animation:Separator_Long%'",
+                        "      - '&7ʏᴏᴜ ᴀʀᴇ ᴘʟᴀʏɪɴɢ ᴏɴ &fᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ'",
+                        "      - '&r'",
+                    ]
+                )
+                skipping_header = True
+                continue
+
+        if "title: '%animation:SB_Title%'" in line:
+            out.append(line.replace("title: '%animation:SB_Title%'", f"title: '&r{paw}&r %animation:SB_Title%'"))
+            continue
+        if "%animation:Bullet% &7ʀᴀɴᴋ" in line and "%luckperms_prefix%" in line:
+            out.append(re.sub(r"(&7ʀᴀɴᴋ)\s+(&r%luckperms_prefix%)", r"\1    \2", line))
+            continue
+
+        out.append(line)
+
+    return "\n".join(out) + "\n"
+
+
+def build_live_luckperms(cfg: dict, lp_out: Path) -> None:
+    """Patch the real LuckPerms export from main: swap ONLY prefix nodes, keep every user & permission."""
+    lp_out.mkdir(parents=True, exist_ok=True)
+    base_path = ROOT / "templates" / "live" / "LuckPerms-export.base.json.gz"
+    original = json.loads(gzip.open(base_path, "rt", encoding="utf-8").read())
+    patched = copy.deepcopy(original)
+    groups = patched["groups"]
+    by_group = {r["group"]: r for r in cfg["ranks"]}
+
+    cmds: list[str] = [
+        "# ========================================================================",
+        "# CipiSMP Live LuckPerms Update — JALANKAN DARI KONSOL TANPA '/'",
+        "# Aman untuk database live: HANYA mengganti prefix grup, TIDAK menghapus",
+        "# permission, parent/weight grup, maupun data pemain.",
+        "# Jauh lebih aman daripada '/lp import' (import menimpa seluruh data LP lama).",
+        "# ========================================================================",
+        "",
+    ]
+
+    for group_name, gdata in groups.items():
+        nodes = gdata.get("nodes", [])
+        old_prefixes = [n for n in nodes if n.get("type") == "prefix" or str(n.get("key", "")).startswith("prefix.")]
+        if group_name not in by_group:
+            # Unknown legacy group in live export: keep its permissions, just report it.
+            cmds.append(f"# [LEWATI] Grup '{group_name}' tidak ada di ranks.json (tidak diubah).")
+            continue
+        r = by_group[group_name]
+        new_prefix = f"&r{r['char']} &r"
+        cmds.append(f"# {r['label']} -> grup '{group_name}' ({r['unicode']})")
+        for n in old_prefixes:
+            parts = str(n.get("key", "")).split(".", 2)
+            if len(parts) >= 2 and parts[1].isdigit():
+                old_w = int(parts[1])
+                if old_w != int(r["weight"]):
+                    cmds.append(f"lp group {group_name} meta unsetprefix {old_w}")
+        cmds.append(f'lp group {group_name} meta setprefix {r["weight"]} "{new_prefix}"')
+        cmds.append("")
+        kept = [n for n in nodes if n not in old_prefixes]
+        kept.append({"type": "prefix", "key": f"prefix.{r['weight']}.{new_prefix}", "value": True})
+        gdata["nodes"] = kept
+
+    for r in cfg["ranks"]:
+        if r["group"] in groups:
+            continue
+        new_prefix = f"&r{r['char']} &r"
+        groups[r["group"]] = {
+            "nodes": [
+                {"type": "inheritance", "key": "group.default", "value": True},
+                {"type": "prefix", "key": f"prefix.{r['weight']}.{new_prefix}", "value": True},
+            ]
+        }
+        cmds += [
+            f"# [GRUP BARU] {r['label']} -> '{r['group']}' ({r['unicode']})",
+            f"lp creategroup {r['group']}",
+            f"lp group {r['group']} parent add default",
+            f'lp group {r["group"]} meta setprefix {r["weight"]} "{new_prefix}"',
+            "",
+        ]
+
+    cmds.append("lp sync")
+    (lp_out / "live-update-commands.txt").write_text("\n".join(cmds) + "\n", encoding="utf-8")
+
+    patched["metadata"] = dict(patched.get("metadata") or {})
+    patched["metadata"]["patchedBy"] = "nautical-cipi generate.py (prefix-only swap)"
+    payload = (json.dumps(patched, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    (lp_out / "cipismp-badges-export.json").write_bytes(payload)
+    with open(lp_out / "cipismp-badges-export.json.gz", "wb") as raw_gz:
+        with gzip.GzipFile(filename="cipismp-badges-export.json", mode="wb", fileobj=raw_gz, mtime=0) as gz:
+            gz.write(payload)
+
+
+def build_server_pack(cfg: dict, ia_root: Path, mcpack_path: Path) -> Path:
+    """Assemble a plugins/-relative drop-in matching CipiSMP's real LuckPerms/TAB/ItemsAdder/Geyser folders."""
+    sp = BUILD / "server-pack"
+    if sp.exists():
+        shutil.rmtree(sp)
+    sp.mkdir(parents=True)
+
+    ns = cfg["namespace"]
+    shutil.copytree(ia_root / "contents" / ns, sp / "ItemsAdder" / "contents" / ns)
+    geyser_packs = sp / "Geyser-Spigot" / "packs"
+    geyser_packs.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(mcpack_path, geyser_packs / mcpack_path.name)
+
+    tab_out = sp / "TAB"
+    tab_out.mkdir(parents=True, exist_ok=True)
+    (tab_out / "config.yml").write_text(patch_live_tab_config(cfg, with_logo=True), encoding="utf-8")
+    (tab_out / "config-no-logo.yml").write_text(patch_live_tab_config(cfg, with_logo=False), encoding="utf-8")
+    shutil.copyfile(DIST / "configs" / "TAB-groups.yml", tab_out / "groups.yml")
+    anim_src = ROOT / "templates" / "live" / "TAB-animations.base.yml"
+    if anim_src.is_file():
+        shutil.copyfile(anim_src, tab_out / "animations.yml")
+
+    paw = _extra_char(cfg, "cipi_paw")
+    logo = _extra_char(cfg, "cipi_logo")
+    alt_sb = "\n".join(
+        [
+            "# OPSIONAL: Scoreboard ala MRJAY (logo besar di atas + 6 info utama = pas 15 baris).",
+            "# Ganti blok 'scoreboard-1.20.3+:' di TAB/config.yml dengan blok ini jika ingin logo di scoreboard.",
+            "# Baris kosong memakai kode warna &0..&4 agar unik (wajib di scoreboard Minecraft).",
+            "scoreboard-1.20.3+:",
+            f"  title: '&r{paw}&r %animation:SB_Title%'",
+            "  lines:",
+            f"  - '&r{logo}&r'",
+            "  - '&0'",
+            "  - '&1'",
+            "  - '&2'",
+            "  - '&3'",
+            "  - '&4'",
+            "  - '%animation:Separator%'",
+            "  - ' %animation:Bullet% &7ʀᴀɴᴋ &r%luckperms_prefix%'",
+            "  - ' %animation:Bullet% &7ʙᴀʟᴀɴᴄᴇ &#5CFC76$%vault_eco_balance_commas%'",
+            "  - ' %animation:Bullet% &7ѕʜᴀʀᴅѕ &#DDFC5C%donutshard_balance%'",
+            "  - ' %animation:Bullet% &7ᴋɪʟʟѕ &#F5CD58%statistic_player_kills%'",
+            "  - ' %animation:Bullet% &7ᴄʟᴀɪᴍꜱ &#58ACF5%griefprevention_remainingclaims_formatted%'",
+            "  - ' %animation:Bullet% &7ᴏɴʟɪɴᴇ &f%online%&7/&f%server_max_players%'",
+            "  - '&1%animation:Separator%'",
+            "  - ⇾ <gradient:#7DD3FC:#38BDF8><b>ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>",
+            "",
+        ]
+    )
+    (tab_out / "scoreboard-with-logo.yml").write_text(alt_sb, encoding="utf-8")
+
+    build_live_luckperms(cfg, sp / "LuckPerms")
+
+    readme = """================================================================
+ CipiSMP Server Pack — Drop-in ke folder plugins/ (v3.2)
+ Disesuaikan dari arsip main: LuckPerms + TAB (config-version 7)
+ + ItemsAdder 4.0.18 + Geyser/Bedrock.
+================================================================
+
+ISI PAKET (relatif terhadap folder plugins/)
+--------------------------------------------
+ItemsAdder/contents/cipi_ranks/...          -> 21 badge rank + logo + paw
+Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack
+TAB/config.yml                              -> Header LOGO CIPI SMP + urutan grup rapi
+TAB/config-no-logo.yml                      -> Cadangan: header teks asli, urutan grup tetap rapi
+TAB/groups.yml                              -> Semua 21 grup LP -> badge (tanpa Player/world1 palsu)
+TAB/animations.yml                          -> Salinan utuh dari servermu (tidak diubah)
+TAB/scoreboard-with-logo.yml                -> Opsional: scoreboard logo besar ala MRJAY (15 baris)
+LuckPerms/live-update-commands.txt          -> PERINTAH AMAN untuk server live (pakai ini!)
+LuckPerms/cipismp-badges-export.json(.gz)   -> Hasil patch export 22 Nov (hanya untuk fresh install)
+
+CARA PASANG (BACKUP plugins/TAB & plugins/LuckPerms DULU!)
+---------------------------------------------------------
+1. Upload & ekstrak ZIP ini di dalam folder plugins/ sehingga menimpa/menambah
+   folder ItemsAdder/, Geyser-Spigot/, TAB/, LuckPerms/ sesuai daftar di atas.
+   - JANGAN menghapus/menimpa LuckPerms/luckperms-h2-v2.mv.db!
+   - JANGAN menimpa TAB/users.yml, TAB/playerdata.yml, TAB/skincache.yml.
+   - Jika tidak mau logo di header TAB (ingin header pendek), hapus config.yml
+     lalu rename config-no-logo.yml menjadi config.yml.
+
+2. ITEMSADDER (4.0.18)
+   - Jalankan /iazip, lalu upload generated.zip baru ke Dropbox & perbarui URL
+     external-host di ItemsAdder/config.yml seperti biasa.
+
+3. LUCKPERMS (PILIH SALAH SATU — REKOMENDASI: A)
+   A) Server LIVE (aman untuk pemain baru): jalankan isi
+      LuckPerms/live-update-commands.txt dari KONSOL TANPA '/'.
+      Prefix teks lama (bobot 1/101/99/97/93/92/67) dibersihkan, lalu diganti badge.
+   B) Fresh install SAJA: /lp import cipismp-badges-export.json.gz
+      PERINGATAN: import menimpa SELURUH data LP dengan snapshot 22 Nov 2026!
+   - LuckPerms/config.yml tidak perlu diubah (meta-formatting sudah 'highest').
+
+4. TAB
+   - Jalankan /tab reload.
+
+5. RESTART SERVER PENUH agar Geyser memuat .mcpack baru & semua klien unduh pack.
+
+CATATAN BEDROCK / HP
+--------------------
+- Badge rank di chat & scoreboard Bedrock mengikuti glyph_E7.png (1x logis).
+- Player list / Ore UI Bedrock terbaru TIDAK merender custom emoji/font & header
+  TAB Java — itu batasan klien Bedrock, bukan salah config.
+"""
+    (sp / "README-DEPLOY.txt").write_text(readme, encoding="utf-8")
+    zip_dir(sp, DIST / "CipiSMP-Server-Pack.zip")
+    return sp
 
 
 def write_glyph_map(cfg: dict, logicals: dict[str, Image.Image]) -> None:
@@ -478,6 +845,25 @@ def write_glyph_map(cfg: dict, logicals: dict[str, Image.Image]) -> None:
         "(Java & Bedrock) karakter ini tampil sebagai gambar badge.",
         "",
     ]
+    if cfg.get("extras"):
+        lines += [
+            "",
+            "## Glyph Tambahan (Logo & Ikon Server)",
+            "",
+            "| Gambar | ID | Unicode | Karakter | Chat (ItemsAdder) | PlaceholderAPI | Ukuran logis |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        extra_dir = DIST / "badges"
+        for e in cfg["extras"]:
+            ex_lg = render_extras({"extras": [e]}, 1)[0][e["id"]]
+            ex_up = ex_lg.resize((ex_lg.width * 2, ex_lg.height * 2), Image.NEAREST)
+            ex_up.save(extra_dir / f"{e['id']}.png", optimize=True)
+            lines.append(
+                f"| ![{e['id']}](badges/{e['id']}.png) | `{e['id']}` | `{e['unicode']}` | `{e['char']}` "
+                f"| `:{e['ia_name']}:` | `%img_{e['ia_name']}%` | {ex_lg.width}x{ex_lg.height}px |"
+            )
+        lines.append("")
+
     (DIST / "glyph-map.md").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -669,6 +1055,165 @@ def render_ingame_preview(cfg: dict, logicals: dict[str, Image.Image]) -> Path:
     return out
 
 
+def draw_small_text(
+    img: Image.Image, x: int, y: int, text: str, color: tuple[int, int, int, int], shadow: bool = True
+) -> int:
+    """Draw 5x5 text (approximates small-caps UI labels in TAB/scoreboard). Returns advance width."""
+    px = img.load()
+    w, h = img.size
+    sh = (color[0] // 4, color[1] // 4, color[2] // 4, color[3])
+    passes = [(sh, 1, 1), (color, 0, 0)] if shadow else [(color, 0, 0)]
+    for col, dx, dy in passes:
+        cx = x + dx
+        for ch in text.upper():
+            if ch == " ":
+                cx += char_width_5x5(ch)
+                continue
+            rows = FONT_5X5.get(ch)
+            if not rows:
+                cx += 6
+                continue
+            for ry, row in enumerate(rows):
+                for rx, bit in enumerate(row):
+                    if bit == "#" and 0 <= cx + rx < w and 0 <= y + ry + dy < h:
+                        px[cx + rx, y + ry + dy] = col
+            cx += char_width_5x5(ch)
+    return sum(char_width_5x5(c) if c == " " or c in FONT_5X5 else 6 for c in text.upper())
+
+
+def small_text_width(text: str) -> int:
+    return sum(char_width_5x5(c) if c == " " or c in FONT_5X5 else 6 for c in text.upper()) - 1
+
+
+def render_live_ui_preview(cfg: dict, logicals: dict[str, Image.Image], extras_logical: dict[str, Image.Image]) -> Path:
+    """Mockup of CipiSMP's real TAB header (with logo) + real 15-line sidebar scoreboard (1x GUI px, 3x zoom)."""
+    by_group = {r["group"]: r for r in cfg["ranks"]}
+    sky = (174, 211, 241, 255)
+    gray = (170, 170, 178, 255)
+    white = (245, 245, 250, 255)
+
+    # --- Left: TAB header + sample real players from LuckPerms export ---
+    tab_w = 226
+    tab_h = 172
+    tab = Image.new("RGBA", (tab_w, tab_h), (20, 20, 26, 255))
+    draw = ImageDraw.Draw(tab)
+    logo = extras_logical["cipi_logo"]
+    logo_top = 4 + 7 - int(next(e["ascent"] for e in cfg["extras"] if e["id"] == "cipi_logo"))
+    tab.alpha_composite(logo, ((tab_w - logo.width) // 2, logo_top))
+
+    sep_y = 4 + 6 * 9 + 3
+    for x in range(18, tab_w - 18):
+        t = (x - 18) / (tab_w - 36)
+        glow = 1.0 - abs(t - 0.5) * 1.4
+        c = mix(hex_rgba("#7DB7E5"), WHITE, max(0.0, glow) * 0.5)
+        draw.point((x, sep_y), fill=c)
+    sub = "YOU ARE PLAYING ON CIPISMP.MY.ID"
+    sub_w = small_text_width(sub)
+    draw_small_text(tab, (tab_w - sub_w) // 2, 4 + 7 * 9 + 1, sub, white)
+
+    sample_rows = [
+        ("owner", "by2u", 12),
+        ("co-owner", "mysteriox", 24),
+        ("vip", "misterambasing", 31),
+        ("freerank", "FreePlayer", 40),
+        ("default", "piupiwuuu", 18),
+    ]
+    row_start = 88
+    draw.rectangle((0, row_start - 4, tab_w, row_start - 2), fill=(14, 14, 20, 255))
+    for i, (grp, name, ping) in enumerate(sample_rows):
+        y0 = row_start + i * 10
+        if i % 2 == 1:
+            draw.rectangle((0, y0 - 1, tab_w, y0 + 8), fill=(28, 28, 35, 255))
+        b = logicals[by_group[grp]["id"]]
+        tab.alpha_composite(b, (6, y0))
+        draw_mc_text(tab, 6 + b.width + 3, y0 + 1, name, white)
+        bars = max(1, min(5, 6 - ping // 15))
+        for bi in range(5):
+            bx = tab_w - 14 + bi * 2
+            col = (85, 255, 85, 255) if bi < bars else (60, 70, 60, 255)
+            draw.rectangle((bx, y0 + 7 - (bi + 1), bx, y0 + 6), fill=col)
+    foot_txt = "CIPISMP.MY.ID  |  STORE.CIPISMP.MY.ID"
+    foot_w = small_text_width(foot_txt)
+    draw_small_text(tab, (tab_w - foot_w) // 2, 148, foot_txt, sky)
+    for x in range(18, tab_w - 18):
+        draw.point((x, 158), fill=sky)
+
+    # --- Right: Live 15-line scoreboard with worst-case widest tab badge (MEMBER CIPI) ---
+    rank_badge = logicals[by_group["default"]["id"]]
+    lines_spec: list[tuple[str, object]] = [
+        ("sep", None),
+        ("text", ("12:30:55  SUN 6 DEC", white)),
+        ("head", ("PROFILE", sky)),
+        ("rank", rank_badge),
+        ("text", ("BALANCE   $1,250,000", (92, 252, 118, 255))),
+        ("text", ("SHARDS    340", (221, 252, 92, 255))),
+        ("head", ("STATS", sky)),
+        ("text", ("KILLS     128", (245, 205, 88, 255))),
+        ("text", ("DEATHS    45", (245, 148, 88, 255))),
+        ("text", ("CLAIMS    1,024", (88, 172, 245, 255))),
+        ("text", ("AREA      BY2U", (88, 172, 245, 255))),
+        ("head", ("SERVER", sky)),
+        ("text", ("ONLINE    5/100 - 12MS", white)),
+        ("sep", None),
+        ("plain", ("-> CIPISMP.MY.ID", (56, 189, 248, 255))),
+    ]
+    max_line_w = max(
+        4 + 10 + 4 + small_text_width("RANK") + 16 + rank_badge.width + 10,
+        max(small_text_width("- " + p[0]) + 16 for k, p in lines_spec if k == "text"),  # type: ignore[index]
+    )
+    sb_w = max(150, max_line_w)
+    sb_h = 162
+    sb = Image.new("RGBA", (sb_w, sb_h), (22, 22, 26, 255))
+    sdraw = ImageDraw.Draw(sb)
+    paw = extras_logical["cipi_paw"]
+    title_txt = "CIPI SMP"
+    title_total = paw.width + 3 + small_text_width(title_txt)
+    title_x = (sb_w - title_total) // 2
+    sb.alpha_composite(paw, (title_x, 3))
+    draw_small_text(sb, title_x + paw.width + 3, 5, title_txt, sky)
+    sdraw.rectangle((0, 15, sb_w, 15), fill=(60, 60, 70, 255))
+
+    for idx, (kind, payload) in enumerate(lines_spec):
+        y = 20 + idx * 9
+        if kind == "sep":
+            for x in range(6, sb_w - 6):
+                t = (x - 6) / (sb_w - 12)
+                c = mix(hex_rgba("#5FA8DC"), hex_rgba("#AED3F1"), 1.0 - abs(t - 0.5) * 2)
+                sdraw.point((x, y + 3), fill=c)
+        elif kind == "head":
+            txt, col = payload  # type: ignore[misc]
+            tw = small_text_width(txt)
+            draw_small_text(sb, (sb_w - tw) // 2, y + 2, txt, col)
+        elif kind == "rank":
+            lbl_w = draw_small_text(sb, 5, y + 2, "> RANK", gray)
+            sb.alpha_composite(payload, (5 + lbl_w + 12, y))  # type: ignore[arg-type]
+        elif kind == "plain":
+            txt, col = payload  # type: ignore[misc]
+            draw_small_text(sb, 6, y + 2, txt, col)
+        else:
+            txt, col = payload  # type: ignore[misc]
+            draw_small_text(sb, 5, y + 2, "> " + txt, col)
+
+    pad = 12
+    gap = 20
+    title_h = 26
+    t1 = _mc_label("TAB HEADER + LOGO", (255, 182, 225, 255), scale=2)
+    t2 = _mc_label("SCOREBOARD LIVE", (125, 211, 252, 255), scale=2)
+    left_w = max(tab_w, t1.width)
+    right_w = max(sb_w, t2.width)
+    comp_w = pad + left_w + gap + right_w + pad
+    comp_h = pad + title_h + max(tab_h, sb_h) + pad
+    comp = Image.new("RGBA", (comp_w, comp_h), (12, 13, 18, 255))
+    comp.alpha_composite(t1, (pad, 4))
+    comp.alpha_composite(t2, (pad + left_w + gap, 4))
+    comp.alpha_composite(tab, (pad, pad + title_h))
+    comp.alpha_composite(sb, (pad + left_w + gap, pad + title_h))
+
+    out = DIST / "preview-live-tab-scoreboard.png"
+    comp.resize((comp_w * 3, comp_h * 3), Image.NEAREST).convert("RGB").save(out, optimize=True)
+    return out
+
+
 ZIP_FIXED_DATE = (2026, 1, 1, 0, 0, 0)
 
 
@@ -690,7 +1235,13 @@ def zip_dir(src_dir: Path, zip_path: Path, strip_prefix: Path | None = None) -> 
     write_deterministic_zip(zip_path, entries)
 
 
-def validate_outputs(cfg: dict, logicals: dict[str, Image.Image], rendered: dict[str, Image.Image]) -> None:
+def validate_outputs(
+    cfg: dict,
+    logicals: dict[str, Image.Image],
+    rendered: dict[str, Image.Image],
+    extras_logical: dict[str, Image.Image],
+    extras_rendered: dict[str, Image.Image],
+) -> None:
     upscale = int(cfg.get("upscale", 4))
     for r in cfg["ranks"]:
         expected_h = STYLE_HEIGHTS[r["style"]]
@@ -701,6 +1252,12 @@ def validate_outputs(cfg: dict, logicals: dict[str, Image.Image], rendered: dict
         assert java_img.width == logical.width * upscale
         if STYLE_ASCENT[r["style"]] > expected_h:
             raise AssertionError(f"{r['id']}: y_position/ascent > scale_ratio/height (ditolak Minecraft/IA)")
+    for e in cfg.get("extras", []):
+        lg = extras_logical[e["id"]]
+        up = extras_rendered[e["id"]]
+        assert lg.size == (int(e["width"]), int(e["height"]))
+        assert up.size == (lg.width * upscale, lg.height * upscale)
+        assert int(e["ascent"]) <= int(e["height"]) <= 256
 
     # Verify generated JSON files parse cleanly
     json.loads((BUILD / "vanilla" / "assets" / "minecraft" / "font" / "default.json").read_text("utf-8"))
@@ -725,21 +1282,29 @@ def main() -> int:
         logicals[r["id"]] = render_badge_logical(spec)
         rendered[r["id"]] = render_badge(spec, upscale=upscale)
 
-    ia_root = write_itemsadder(cfg, rendered)
-    vanilla_root = write_vanilla_java(cfg, rendered, build_pack_icon(cfg))
-    bedrock_root, bedrock_notes = write_bedrock(cfg, logicals, build_pack_icon(cfg))
+    extras_logical, extras_rendered = render_extras(cfg, upscale)
+    pack_icon = build_pack_icon(cfg)
+
+    ia_root = write_itemsadder(cfg, rendered, extras_rendered)
+    vanilla_root = write_vanilla_java(cfg, rendered, extras_rendered, pack_icon)
+    bedrock_root, bedrock_notes = write_bedrock(cfg, logicals, extras_logical, pack_icon)
 
     write_plugin_configs(cfg)
     write_glyph_map(cfg, logicals)
     gallery_path = render_gallery_preview(cfg, logicals)
     ingame_path = render_ingame_preview(cfg, logicals)
+    live_ui_path = render_live_ui_preview(cfg, logicals, extras_logical)
 
-    validate_outputs(cfg, logicals, rendered)
+    validate_outputs(cfg, logicals, rendered, extras_logical, extras_rendered)
 
     suffix = "" if cfg["style"] == cfg.get("default_style", "compact") else f"-{cfg['style']}"
     zip_dir(ia_root, DIST / f"CipiSMP-Ranks-ItemsAdder{suffix}.zip", strip_prefix=ia_root)
     zip_dir(vanilla_root, DIST / f"CipiSMP-Ranks-Java-Vanilla{suffix}.zip")
-    zip_dir(bedrock_root, DIST / f"CipiSMP-Ranks-Bedrock{suffix}.mcpack")
+    mcpack_path = DIST / f"CipiSMP-Ranks-Bedrock{suffix}.mcpack"
+    zip_dir(bedrock_root, mcpack_path)
+
+    if cfg["style"] == cfg.get("default_style", "compact"):
+        build_server_pack(cfg, ia_root, mcpack_path)
 
     config_entries = [(p, f"configs/{p.name}") for p in (DIST / "configs").glob("*") if p.is_file()]
     config_entries.append((DIST / "glyph-map.md", "glyph-map.md"))
@@ -754,6 +1319,7 @@ def main() -> int:
     print(f"Badge terlebar: {max_w[1]} ({max_w[0]}px logis)")
     print(f"Gallery : {gallery_path.relative_to(ROOT)}")
     print(f"In-game : {ingame_path.relative_to(ROOT)}")
+    print(f"Live UI : {live_ui_path.relative_to(ROOT)}")
     for note in bedrock_notes:
         print(note)
     return 0

@@ -4,7 +4,7 @@
 # ============================================================
 scoreboard-teams:
   sorting-types:
-    - "GROUPS:owner,co-owner,manager,sr-admin,admin,sr-moderator,moderator,helper,trainee,legend,elite,mvp,vip,default"
+    - "GROUPS:owner,co-owner,manager,sr-admin,admin,sr-moderator,moderator,helper,trainee,legend,elite,mvp,vip,freerank,default"
     - "PLACEHOLDER_A_TO_Z:%player%"
 
 primary-group-finding-list:
@@ -21,6 +21,7 @@ primary-group-finding-list:
   - elite
   - mvp
   - vip
+  - freerank
   - default
 
 # Setelah disimpan: /tab reload

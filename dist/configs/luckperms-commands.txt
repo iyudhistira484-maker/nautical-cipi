@@ -2,6 +2,9 @@
 # Prefix berisi karakter Unicode asli + &r agar badge tidak ketint warna chat lain.
 # Jika grup belum dibuat, hapus tanda '#' pada baris 'lp creategroup' yang diperlukan.
 # Berlaku untuk Java DAN Bedrock/Geyser tanpa placeholder tambahan.
+# PENTING (server live CipiSMP): gunakan CipiSMP-Server-Pack.zip ->
+# LuckPerms/live-update-commands.txt, yang sekaligus membersihkan prefix
+# teks lama pada bobot 1, 101, 99, 97, 93, 92, dan 67.
 
 # [STAFF] OWNER -> grup 'owner' (U+E700)
 # lp creategroup owner
@@ -81,5 +84,9 @@ lp group developer meta setprefix 850 "&r &r"
 # [EXTRA] EVENT -> grup 'event' (U+E713)
 # lp creategroup event
 lp group event meta setprefix 80 "&r &r"
+
+# [FREE] GE CIPI -> grup 'freerank' (U+E714)
+# lp creategroup freerank
+lp group freerank meta setprefix 100 "&r &r"
 
 lp sync

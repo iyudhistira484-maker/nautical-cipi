@@ -145,6 +145,15 @@ ICONS: Dict[str, Tuple[str, ...]] = {
         ".HM.MD.",
         "MM...DD",
     ),
+    "paw": (
+        ".M.M.M.",
+        "M.M.M.M",
+        ".HHHM..",
+        "MHHHMMM",
+        "MMMMMMM",
+        ".MMMMM.",
+        "..DDD..",
+    ),
 }
 
 ICON_THEMES: Dict[str, Dict[str, str]] = {

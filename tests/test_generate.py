@@ -1,6 +1,7 @@
 """Automated checks for generated CipiSMP Nautical rank packs."""
 from __future__ import annotations
 
+import gzip
 import io
 import json
 import subprocess
@@ -35,23 +36,24 @@ class RankPackTests(unittest.TestCase):
 
         cls.cfg = json.loads((ROOT / "ranks.json").read_text(encoding="utf-8"))
         cls.ranks = cls.cfg["ranks"]
+        cls.extras = cls.cfg.get("extras", [])
         cls.page = cls.cfg["unicode_page"].upper()
 
     def test_01_expected_rank_count_and_store_groups(self) -> None:
-        self.assertEqual(len(self.ranks), 20)
+        self.assertEqual(len(self.ranks), 21)
         by_group = {r["group"]: r for r in self.ranks}
         # Must match cipismp-website CIPI_RANKS groupName + StaffGroups.java
         for grp in ("vip", "mvp", "elite", "legend"):
             self.assertIn(grp, by_group)
         for grp in (
             "owner", "co-owner", "manager", "sr-admin", "admin",
-            "sr-moderator", "moderator", "helper", "trainee", "default", "creator",
+            "sr-moderator", "moderator", "helper", "trainee", "default", "creator", "freerank",
         ):
             self.assertIn(grp, by_group)
         self.assertNotIn("media", by_group)
 
         badge_files = {p.name for p in (DIST / "badges").glob("*.png")}
-        expected_badges = {f"{r['id']}.png" for r in self.ranks}
+        expected_badges = {f"{r['id']}.png" for r in self.ranks} | {f"{e['id']}.png" for e in self.extras}
         self.assertEqual(badge_files, expected_badges, "Ada PNG badge sisa rank lama di dist/badges/")
 
     def test_02_itemsadder_zip_symbols_and_dimensions(self) -> None:
@@ -61,7 +63,7 @@ class RankPackTests(unittest.TestCase):
             data = yaml.safe_load(zf.read(yml_name).decode("utf-8"))
             self.assertEqual(data["info"]["namespace"], ns)
             font_images = data["font_images"]
-            self.assertEqual(len(font_images), len(self.ranks))
+            self.assertEqual(len(font_images), len(self.ranks) + len(self.extras))
 
             page_base = int(self.page, 16) << 8
             for idx, r in enumerate(self.ranks):
@@ -86,9 +88,9 @@ class RankPackTests(unittest.TestCase):
             self.assertIn("minecraft:include/unifont", refs)
 
             bitmaps = [p for p in providers if p["type"] == "bitmap"]
-            self.assertEqual(len(bitmaps), len(self.ranks))
+            self.assertEqual(len(bitmaps), len(self.ranks) + len(self.extras))
             chars = [p["chars"][0] for p in bitmaps]
-            self.assertEqual(len(set(chars)), len(self.ranks))
+            self.assertEqual(len(set(chars)), len(self.ranks) + len(self.extras))
             for p in bitmaps:
                 self.assertNotIn("filter", p, "Badge harus tetap tampil saat Force Unicode Font aktif")
                 self.assertEqual(len(p["chars"]), 1)
@@ -122,7 +124,7 @@ class RankPackTests(unittest.TestCase):
                     heights.add(y1 - y0)
 
                     # 1:1 pixel parity with Java logical badge (Bedrock HD sheet = 1 tex px per GUI px)
-                    from generate import load_config, spec_for
+                    from generate import load_config, render_extras, spec_for
                     from tools.badge import render_badge_logical
 
                     cfg_run = load_config(self.cfg["default_style"])
@@ -132,8 +134,29 @@ class RankPackTests(unittest.TestCase):
 
                 self.assertEqual(len(heights), 1, f"Tinggi glyph Bedrock tidak seragam: {heights}")
 
-                # All cells after our ranks must be fully transparent
-                for idx in range(len(self.ranks), 256):
+                from generate import render_extras
+
+                extras_lg = render_extras(self.cfg, 1)[0]
+                for off, e in enumerate(self.extras):
+                    idx = len(self.ranks) + off
+                    row, col = divmod(idx, 16)
+                    cell = sheet.crop((col * 128, row * 128, (col + 1) * 128, (row + 1) * 128))
+                    bbox = cell.getbbox()
+                    self.assertIsNotNone(bbox, f"Sel extra {e['id']} kosong")
+                    lg = extras_lg[e["id"]]
+                    lg_bbox = lg.getbbox()
+                    self.assertIsNotNone(lg_bbox)
+                    self.assertEqual((bbox[2] - bbox[0], bbox[3] - bbox[1]), (lg_bbox[2] - lg_bbox[0], lg_bbox[3] - lg_bbox[1]))
+                    lg_vis = lg.crop(lg_bbox)
+                    got_px = cell.crop(bbox).load()
+                    exp_px = lg_vis.load()
+                    for py in range(lg_vis.height):
+                        for px in range(lg_vis.width):
+                            if exp_px[px, py][3] > 0:
+                                self.assertEqual(got_px[px, py], exp_px[px, py])
+
+                # All cells after our ranks + extras must be fully transparent
+                for idx in range(len(self.ranks) + len(self.extras), 256):
                     row, col = divmod(idx, 16)
                     cell = sheet.crop((col * 128, row * 128, (col + 1) * 128, (row + 1) * 128))
                     self.assertIsNone(cell.getbbox(), f"Sel kosong ke-{idx} berisi piksel liar")
@@ -169,27 +192,61 @@ class RankPackTests(unittest.TestCase):
         owner = next(r for r in self.ranks if r["group"] == "owner")
         vip = next(r for r in self.ranks if r["group"] == "vip")
         default = next(r for r in self.ranks if r["group"] == "default")
+        freerank = next(r for r in self.ranks if r["group"] == "freerank")
         self.assertGreater(owner["weight"], vip["weight"])
-        self.assertGreater(vip["weight"], default["weight"])
+        self.assertGreater(vip["weight"], freerank["weight"])
+        self.assertGreater(freerank["weight"], default["weight"])
         self.assertIn(f'lp group owner meta setprefix {owner["weight"]} "&r\ue700 &r"', lp)
         self.assertTrue(lp.rstrip().endswith("lp sync"))
 
     def test_07_ready_tab_config_preserves_everything_else(self) -> None:
-        ready_path = DIST / "configs" / "TAB-config-ready.yml"
-        self.assertTrue(ready_path.is_file())
-        base = yaml.safe_load((ROOT / "templates" / "TAB-config.base.yml").read_text(encoding="utf-8"))
-        ready = yaml.safe_load(ready_path.read_text(encoding="utf-8"))
+        from generate import load_config, sorted_tab_ranks
 
-        expected_groups = [r["group"] for r in self.ranks if r.get("tab_sort")]
-        self.assertEqual(ready["primary-group-finding-list"], expected_groups)
+        cfg_run = load_config("compact")
+        sp_tab = ROOT / "build" / "server-pack" / "TAB"
+        no_logo = yaml.safe_load((sp_tab / "config-no-logo.yml").read_text(encoding="utf-8"))
+        base = yaml.safe_load((ROOT / "templates" / "live" / "TAB-config.base.yml").read_text(encoding="utf-8"))
+
+        expected_groups = [r["group"] for r in sorted_tab_ranks(cfg_run)]
+        self.assertEqual(expected_groups[0], "owner")
+        self.assertLess(expected_groups.index("vip"), expected_groups.index("freerank"))
+        self.assertLess(expected_groups.index("freerank"), expected_groups.index("default"))
+
+        for doc in (no_logo, base):
+            self.assertEqual(doc["config-version"], 7)
+
+        self.assertEqual(no_logo["primary-group-finding-list"], expected_groups)
         self.assertEqual(
-            ready["scoreboard-teams"]["sorting-types"][0],
+            no_logo["scoreboard-teams"]["sorting-types"][0],
             "GROUPS:" + ",".join(expected_groups),
         )
 
-        base["primary-group-finding-list"] = expected_groups
-        base["scoreboard-teams"]["sorting-types"][0] = "GROUPS:" + ",".join(expected_groups)
-        self.assertEqual(base, ready, "Ada pengaturan lain di TAB config yang ikut berubah!")
+        # Normalize ONLY the 4 intentionally patched fields, then everything else must match live 100%
+        base["primary-group-finding-list"] = no_logo["primary-group-finding-list"]
+        base["scoreboard-teams"]["sorting-types"] = no_logo["scoreboard-teams"]["sorting-types"]
+        sb_base = base["scoreboard"]["scoreboards"]["scoreboard-1.20.3+"]
+        sb_new = no_logo["scoreboard"]["scoreboards"]["scoreboard-1.20.3+"]
+        sb_base["title"] = sb_new["title"]
+        sb_base["lines"][3] = sb_new["lines"][3]
+        self.assertEqual(base, no_logo, "Ada pengaturan lain di TAB config live yang ikut berubah!")
+
+        # With-logo header: 48px logo at ascent 8 -> bottom = (7 - 8) + 48 = 47px.
+        # 5 blank spacer lines follow; next drawn line is index 6 at y = 54px (> 47px, zero overlap).
+        with_logo = yaml.safe_load((sp_tab / "config.yml").read_text(encoding="utf-8"))
+        hdr = with_logo["header-footer"]["designs"]["default"]["header"]
+        logo_char = next(e["char"] for e in cfg_run["extras"] if e["id"] == "cipi_logo")
+        self.assertIn(logo_char, hdr[0])
+        self.assertEqual(hdr[1:6], ["", "", "", "", ""])
+        self.assertEqual(hdr[6], "%animation:Separator_Long%")
+        logo_bottom = (7 - 8) + 48
+        self.assertLess(logo_bottom, 6 * 9)
+
+        # Main scoreboard stays within Minecraft's 15-line cap, as does the MRJAY-style alt
+        self.assertLessEqual(len(sb_new["lines"]), 15)
+        alt = yaml.safe_load((sp_tab / "scoreboard-with-logo.yml").read_text(encoding="utf-8"))
+        alt_lines = alt["scoreboard-1.20.3+"]["lines"]
+        self.assertLessEqual(len(alt_lines), 15)
+        self.assertEqual(len(alt_lines), len(set(alt_lines)), "Baris scoreboard alternatif harus unik")
 
     def test_08_unique_gradients_and_bright_fills(self) -> None:
         from generate import load_config, spec_for
@@ -223,9 +280,70 @@ class RankPackTests(unittest.TestCase):
             "preview-badges.png",
             "preview-ingame-chunky.png",
             "preview-badges-chunky.png",
+            "preview-live-tab-scoreboard.png",
         ):
             p = DIST / name
             self.assertTrue(p.is_file() and p.stat().st_size > 5000, f"Preview hilang/kecil: {name}")
+
+    def test_10_server_pack_zip_and_luckperms_preservation(self) -> None:
+        from generate import load_config
+
+        cfg_run = load_config("compact")
+        by_group = {r["group"]: r for r in cfg_run["ranks"]}
+        sp_zip = DIST / "CipiSMP-Server-Pack.zip"
+        self.assertTrue(sp_zip.is_file())
+
+        with zipfile.ZipFile(sp_zip) as zf:
+            names = set(zf.namelist())
+            for required in (
+                "ItemsAdder/contents/cipi_ranks/configs/cipi_ranks.yml",
+                "Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack",
+                "TAB/config.yml",
+                "TAB/config-no-logo.yml",
+                "TAB/groups.yml",
+                "TAB/animations.yml",
+                "TAB/scoreboard-with-logo.yml",
+                "LuckPerms/live-update-commands.txt",
+                "LuckPerms/cipismp-badges-export.json.gz",
+                "README-DEPLOY.txt",
+            ):
+                self.assertIn(required, names)
+            for forbidden in (".mv.db", ".trace.db", "skincache.yml", "users.yml", "playerdata.yml", ".jar"):
+                self.assertFalse(any(n.endswith(forbidden) for n in names), f"File sensitif/live ikut terzip: {forbidden}")
+
+            orig = json.loads(
+                gzip.open(ROOT / "templates" / "live" / "LuckPerms-export.base.json.gz", "rt", encoding="utf-8").read()
+            )
+            patched = json.loads(gzip.decompress(zf.read("LuckPerms/cipismp-badges-export.json.gz")).decode("utf-8"))
+
+            # 1) All users & tracks preserved byte-for-byte
+            self.assertEqual(orig["users"], patched["users"])
+            self.assertEqual(orig["tracks"], patched["tracks"])
+
+            # 2) Every non-prefix node on every original group is preserved in exact order
+            for gname, gdata in orig["groups"].items():
+                old_non_prefix = [n for n in gdata["nodes"] if n.get("type") != "prefix"]
+                new_non_prefix = [n for n in patched["groups"][gname]["nodes"] if n.get("type") != "prefix"]
+                self.assertEqual(old_non_prefix, new_non_prefix, f"Permission/weight grup {gname} berubah!")
+                new_prefixes = [n for n in patched["groups"][gname]["nodes"] if n.get("type") == "prefix"]
+                self.assertEqual(len(new_prefixes), 1)
+                r = by_group[gname]
+                self.assertEqual(new_prefixes[0]["key"], f"prefix.{r['weight']}.&r{r['char']} &r")
+
+            # 3) Newly created groups (creator, etc.) inherit default and carry their badge
+            self.assertEqual(set(patched["groups"]) - set(orig["groups"]), set(by_group) - set(orig["groups"]))
+
+            cmds = zf.read("LuckPerms/live-update-commands.txt").decode("utf-8")
+            self.assertIn("lp group co-owner meta unsetprefix 101", cmds)
+            self.assertIn("lp group freerank meta unsetprefix 67", cmds)
+            self.assertIn("lp creategroup creator", cmds)
+            cmd_lines = [ln for ln in cmds.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+            self.assertFalse(any(ln.startswith("lp import") for ln in cmd_lines))
+            self.assertTrue(cmds.rstrip().endswith("lp sync"))
+
+            groups_yml = yaml.safe_load(zf.read("TAB/groups.yml").decode("utf-8"))
+            self.assertNotIn("Player", groups_yml)
+            self.assertNotIn("per-world", groups_yml)
 
 
 if __name__ == "__main__":

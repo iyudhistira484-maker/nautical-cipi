@@ -31,6 +31,11 @@
     { "id": "creator",     "group": "creator",      "label": "CREATOR",     "color": "#0369A1", "color_to": "#0D9488", "rim": "#38BDF8", "rim_to": "#5EEAD4", "icon_left": "camera",  "icon_theme": "ice",   "weight": 150,  "category": "extra",  "tab_sort": false },
     { "id": "builder",     "group": "builder",      "label": "BUILDER",     "color": "#451A03", "color_to": "#92400E", "rim": "#F59E0B", "rim_to": "#FCD34D", "icon_left": "hammer",  "icon_theme": "gold",  "weight": 90,   "category": "extra",  "tab_sort": false },
     { "id": "developer",   "group": "developer",    "label": "DEVELOPER",   "color": "#1E1B4B", "color_to": "#4F46E5", "rim": "#818CF8", "rim_to": "#A5B4FC", "icon_left": "code",    "icon_theme": "mint",  "weight": 850,  "category": "extra",  "tab_sort": false },
-    { "id": "event",       "group": "event",        "label": "EVENT",       "color": "#0F766E", "color_to": "#059669", "rim": "#5EEAD4", "rim_to": "#6EE7B7", "icon_left": "star",    "icon_theme": "ice",   "weight": 80,   "category": "extra",  "tab_sort": false }
+    { "id": "event",       "group": "event",        "label": "EVENT",       "color": "#0F766E", "color_to": "#059669", "rim": "#5EEAD4", "rim_to": "#6EE7B7", "icon_left": "star",    "icon_theme": "ice",   "weight": 80,   "category": "extra",  "tab_sort": false },
+    { "id": "free_cipi",   "group": "freerank",     "label": "GE CIPI",     "color": "#B45309", "color_to": "#D97706", "rim": "#FCD34D", "rim_to": "#FEF08A", "icon_left": "sparkle", "icon_theme": "cream", "weight": 100,  "category": "free",   "tab_sort": true, "store_name": "GE Cipi (Freerank)" }
+  ],
+  "extras": [
+    { "id": "cipi_logo", "kind": "logo", "source": "assets/cipi-logo.png", "width": 96, "height": 48, "ascent": 8, "description": "Logo CIPI SMP untuk header TAB / scoreboard (Java)" },
+    { "id": "cipi_paw",  "kind": "icon", "icon": "paw", "icon_theme": "lilac", "width": 9, "height": 9, "ascent": 8, "description": "Ikon jejak kucing CIPI SMP untuk judul scoreboard / teks" }
   ]
 }

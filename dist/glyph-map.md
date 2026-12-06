@@ -26,5 +26,14 @@ Salin kolom **Karakter** untuk `/lp editor` (web editor LuckPerms): tambahkan pe
 | ![BUILDER](badges/builder.png) | Builder | `builder` | `U+E711` | `` | `:rank_builder:` | `%img_rank_builder%` | 90 | 53px |
 | ![DEVELOPER](badges/developer.png) | Developer | `developer` | `U+E712` | `` | `:rank_developer:` | `%img_rank_developer%` | 850 | 67px |
 | ![EVENT](badges/event.png) | Event | `event` | `U+E713` | `` | `:rank_event:` | `%img_rank_event%` | 80 | 43px |
+| ![GE CIPI](badges/free_cipi.png) | GE Cipi (Freerank) | `freerank` | `U+E714` | `` | `:rank_free_cipi:` | `%img_rank_free_cipi%` | 100 | 49px |
 
 > **Catatan:** Di Discord / aplikasi di luar Minecraft, karakter PUA (`U+E7xx`) akan terlihat sebagai kotak kosong karena font Discord tidak memiliki tekstur Minecraft. Di dalam game (Java & Bedrock) karakter ini tampil sebagai gambar badge.
+
+
+## Glyph Tambahan (Logo & Ikon Server)
+
+| Gambar | ID | Unicode | Karakter | Chat (ItemsAdder) | PlaceholderAPI | Ukuran logis |
+|---|---|---|---|---|---|---|
+| ![cipi_logo](badges/cipi_logo.png) | `cipi_logo` | `U+E715` | `` | `:cipi_logo:` | `%img_cipi_logo%` | 96x48px |
+| ![cipi_paw](badges/cipi_paw.png) | `cipi_paw` | `U+E716` | `` | `:cipi_paw:` | `%img_cipi_paw%` | 9x9px |

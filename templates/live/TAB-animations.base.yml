@@ -1,0 +1,454 @@
+# ═══════════════════════════════════════════════════════════════
+#  ᴄɪᴘɪ sᴍᴘ — TAB Animations (v2)
+#  Palette: Ice Blue #7DB7E5 → #AED3F1 → #FFFFFF
+#  Prinsip: smooth shimmer, wave motion, breathing accents.
+# ═══════════════════════════════════════════════════════════════
+
+# ─── Brand Title (16-frame shimmer, halus) ────────────────────
+Brand_Title:
+  change-interval: 150
+  texts:
+    - '<gradient:#7DB7E5:#AED3F1:#FFFFFF><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#83BBE7:#B3D6F2:#FFFFFF><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#8AC0E9:#B9D9F3:#FFFFFF><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#91C4EA:#BFDCF4:#FFFFFF><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#98C9EC:#C5DFF5:#FFFFFF><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#A0CDEE:#CBE2F6:#FFFFFF><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#A7D0EF:#D0E5F7:#FFFFFF><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#AED3F1:#D6E9F8:#FFFFFF><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#FFFFFF:#D6E9F8:#AED3F1><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#FFFFFF:#D0E5F7:#A7D0EF><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#FFFFFF:#CBE2F6:#A0CDEE><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#FFFFFF:#C5DFF5:#98C9EC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#FFFFFF:#BFDCF4:#91C4EA><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#FFFFFF:#B9D9F3:#8AC0E9><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#FFFFFF:#B3D6F2:#83BBE7><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#FFFFFF:#AED3F1:#7DB7E5><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+
+# ─── Scoreboard Title (dual shimmer, alt phase) ───────────────
+SB_Title:
+  change-interval: 150
+  texts:
+    - '<gradient:#7DB7E5:#FFFFFF:#7DB7E5><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#83BBE7:#FFFFFF:#83BBE7><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#8AC0E9:#FFFFFF:#8AC0E9><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#91C4EA:#FFFFFF:#91C4EA><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#98C9EC:#FFFFFF:#98C9EC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#A0CDEE:#FFFFFF:#A0CDEE><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#A7D0EF:#FFFFFF:#A7D0EF><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#AED3F1:#FFFFFF:#AED3F1><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#A7D0EF:#FFFFFF:#A7D0EF><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#A0CDEE:#FFFFFF:#A0CDEE><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#98C9EC:#FFFFFF:#98C9EC><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#91C4EA:#FFFFFF:#91C4EA><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#8AC0E9:#FFFFFF:#8AC0E9><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+    - '<gradient:#83BBE7:#FFFFFF:#83BBE7><b>ᴄɪᴘɪ sᴍᴘ</b></gradient>'
+
+# ─── Separator (subtle wave, header/footer/scoreboard) ────────
+Separator:
+  change-interval: 200
+  texts:
+    - '<gradient:#5FA8DC:#AED3F1:#5FA8DC>&m──────────────────&r'
+    - '<gradient:#6BAFE0:#B8DAF3:#6BAFE0>&m──────────────────&r'
+    - '<gradient:#7DB7E5:#C3E0F5:#7DB7E5>&m──────────────────&r'
+    - '<gradient:#8CC0E8:#D0E7F8:#8CC0E8>&m──────────────────&r'
+    - '<gradient:#9BC9EB:#DDEDF9:#9BC9EB>&m──────────────────&r'
+    - '<gradient:#AED3F1:#EAF5FC:#AED3F1>&m──────────────────&r'
+    - '<gradient:#9BC9EB:#DDEDF9:#9BC9EB>&m──────────────────&r'
+    - '<gradient:#8CC0E8:#D0E7F8:#8CC0E8>&m──────────────────&r'
+    - '<gradient:#7DB7E5:#C3E0F5:#7DB7E5>&m──────────────────&r'
+    - '<gradient:#6BAFE0:#B8DAF3:#6BAFE0>&m──────────────────&r'
+
+# ─── Header full separator (long) ─────────────────────────────
+Separator_Long:
+  change-interval: 200
+  texts:
+    - '<gradient:#7DB7E5:#AED3F1:#7DB7E5>&m                                                            &r'
+    - '<gradient:#8CC0E8:#B8DAF3:#8CC0E8>&m                                                            &r'
+    - '<gradient:#9BC9EB:#C3E0F5:#9BC9EB>&m                                                            &r'
+    - '<gradient:#AED3F1:#D0E7F8:#AED3F1>&m                                                            &r'
+    - '<gradient:#9BC9EB:#C3E0F5:#9BC9EB>&m                                                            &r'
+    - '<gradient:#8CC0E8:#B8DAF3:#8CC0E8>&m                                                            &r'
+
+# ─── Section Headings ────────────────────────────────────────
+SB_Heading_Profile:
+  change-interval: 250
+  texts:
+    - '<gradient:#7DB7E5:#AED3F1>&lᴘʀᴏꜰɪʟᴇ</gradient>'
+    - '<gradient:#8CC0E8:#B8DAF3>&lᴘʀᴏꜰɪʟᴇ</gradient>'
+    - '<gradient:#9BC9EB:#C3E0F5>&lᴘʀᴏꜰɪʟᴇ</gradient>'
+    - '<gradient:#AED3F1:#D0E7F8>&lᴘʀᴏꜰɪʟᴇ</gradient>'
+    - '<gradient:#D0E7F8:#AED3F1>&lᴘʀᴏꜰɪʟᴇ</gradient>'
+    - '<gradient:#C3E0F5:#9BC9EB>&lᴘʀᴏꜰɪʟᴇ</gradient>'
+    - '<gradient:#B8DAF3:#8CC0E8>&lᴘʀᴏꜰɪʟᴇ</gradient>'
+    - '<gradient:#AED3F1:#7DB7E5>&lᴘʀᴏꜰɪʟᴇ</gradient>'
+
+SB_Heading_Stats:
+  change-interval: 250
+  texts:
+    - '<gradient:#7DB7E5:#AED3F1>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
+    - '<gradient:#8CC0E8:#B8DAF3>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
+    - '<gradient:#9BC9EB:#C3E0F5>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
+    - '<gradient:#AED3F1:#D0E7F8>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
+    - '<gradient:#D0E7F8:#AED3F1>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
+    - '<gradient:#C3E0F5:#9BC9EB>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
+    - '<gradient:#B8DAF3:#8CC0E8>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
+    - '<gradient:#AED3F1:#7DB7E5>&lѕᴛᴀᴛɪѕᴛɪᴄѕ</gradient>'
+
+SB_Heading_Server:
+  change-interval: 250
+  texts:
+    - '<gradient:#7DB7E5:#AED3F1>&lꜱᴇʀᴠᴇʀ</gradient>'
+    - '<gradient:#8CC0E8:#B8DAF3>&lꜱᴇʀᴠᴇʀ</gradient>'
+    - '<gradient:#AED3F1:#D0E7F8>&lꜱᴇʀᴠᴇʀ</gradient>'
+    - '<gradient:#B8DAF3:#8CC0E8>&lꜱᴇʀᴠᴇʀ</gradient>'
+
+SB_Heading_Footer:
+  change-interval: 250
+  texts:
+    - '<gradient:#3B82F6:#60A5FA>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
+    - '<gradient:#4F8EF8:#7BB8FF>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
+    - '<gradient:#60A5FA:#A5D8FF>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
+    - '<gradient:#7BB8FF:#4F8EF8>&lᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
+
+# ─── Bullet ┃ pulse (breathing accent) ────────────────────────
+Bullet:
+  change-interval: 250
+  texts:
+    - '<#5FA8DC>┃'
+    - '<#6BAFE0>┃'
+    - '<#77B4E3>┃'
+    - '<#7DB7E5>┃'
+    - '<#8CC0E8>┃'
+    - '<#9BC9EB>┃'
+    - '<#AED3F1>┃'
+    - '<#9BC9EB>┃'
+    - '<#8CC0E8>┃'
+    - '<#7DB7E5>┃'
+    - '<#77B4E3>┃'
+    - '<#6BAFE0>┃'
+
+# ─── Clock icon blink ─────────────────────────────────────────
+Clock:
+  change-interval: 500
+  texts:
+    - '<#AED3F1>⌚'
+    - '<#7DB7E5>⌚'
+    - '<#5FA8DC>⌚'
+    - '<#7DB7E5>⌚'
+
+# ─── Progress Timer (16 frame smooth) ─────────────────────────
+Timer:
+  change-interval: 400
+  texts:
+    - '<gradient:#5FA8DC:#AED3F1>▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱</gradient>'
+    - '<gradient:#5FA8DC:#AED3F1>▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱</gradient>'
+    - '<gradient:#5FA8DC:#AED3F1>▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱</gradient>'
+    - '<gradient:#5FA8DC:#AED3F1>▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱</gradient>'
+    - '<gradient:#5FA8DC:#AED3F1>▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱</gradient>'
+    - '<gradient:#5FA8DC:#AED3F1>▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱</gradient>'
+    - '<gradient:#5FA8DC:#AED3F1>▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱</gradient>'
+    - '<gradient:#5FA8DC:#AED3F1>▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱</gradient>'
+    - '<gradient:#5FA8DC:#AED3F1>▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱</gradient>'
+    - '<gradient:#5FA8DC:#AED3F1>▰▰▰▰▰▰▰▰▰▰▱▱▱▱▱</gradient>'
+    - '<gradient:#5FA8DC:#AED3F1>▰▰▰▰▰▰▰▰▰▰▰▱▱▱▱</gradient>'
+    - '<gradient:#5FA8DC:#AED3F1>▰▰▰▰▰▰▰▰▰▰▰▰▱▱▱</gradient>'
+    - '<gradient:#5FA8DC:#AED3F1>▰▰▰▰▰▰▰▰▰▰▰▰▰▱▱</gradient>'
+    - '<gradient:#5FA8DC:#AED3F1>▰▰▰▰▰▰▰▰▰▰▰▰▰▰▱</gradient>'
+    - '<gradient:#7DB7E5:#FFFFFF:#7DB7E5>▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰</gradient>'
+    - '<gradient:#AED3F1:#FFFFFF:#AED3F1>▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰</gradient>'
+
+# ─── Announcement rotator ─────────────────────────────────────
+Announcement_Line1:
+  change-interval: 15000
+  texts:
+    - '&7&nᴅɪꜱᴄᴏʀᴅ&r &8│ &fꜱᴛᴏʀᴇ &8│ &fʜᴇʟᴘ'
+    - '&fᴅɪꜱᴄᴏʀᴅ &8│ &7&nꜱᴛᴏʀᴇ&r &8│ &fʜᴇʟᴘ'
+    - '&fᴅɪꜱᴄᴏʀᴅ &8│ &fꜱᴛᴏʀᴇ &8│ &7&nʜᴇʟᴘ&r'
+
+Announcement_Line2:
+  change-interval: 15000
+  texts:
+    - '&fJoin our Discord to stay up-to-date!'
+    - '&fSupport the server with a purchase on our store!'
+    - '&fNeed help? Ask an online staff member anytime.'
+
+Announcement_Line3:
+  change-interval: 15000
+  texts:
+    - '<gradient:#7DB7E5:#AED3F1>/discord</gradient>'
+    - '<gradient:#7DB7E5:#AED3F1>/buy</gradient>'
+    - '<gradient:#7DB7E5:#AED3F1>/onlinestaff</gradient>'
+
+# ─── Footer brand tag (subtle blink) ─────────────────────────
+Footer_Tag:
+  change-interval: 500
+  texts:
+    - '&8[<gradient:#7DB7E5:#AED3F1>&l✦</gradient>&8] &fcipismp.my.id'
+    - '&8[<gradient:#8CC0E8:#B8DAF3>&l✦</gradient>&8] &fcipismp.my.id'
+    - '&8[<gradient:#AED3F1:#D0E7F8>&l✦</gradient>&8] &fcipismp.my.id'
+    - '&8[<gradient:#FFFFFF:#AED3F1>&l✦</gradient>&8] &fcipismp.my.id'
+    - '&8[<gradient:#AED3F1:#D0E7F8>&l✦</gradient>&8] &fcipismp.my.id'
+    - '&8[<gradient:#8CC0E8:#B8DAF3>&l✦</gradient>&8] &fcipismp.my.id'
+
+
+# ═══════════════════════════════════════════════════════════════
+#  ᴄɪᴘɪ sᴍᴘ — BOSS BAR ANIMATIONS
+#  Pink × Blue Kawaii
+# ═══════════════════════════════════════════════════════════════
+
+BB_Color_PinkBlue:
+  change-interval: 1200
+  texts:
+    - 'PINK'
+    - 'PINK'
+    - 'PURPLE'
+    - 'BLUE'
+    - 'BLUE'
+    - 'PURPLE'
+
+BB_Color_BluePink:
+  change-interval: 1200
+  texts:
+    - 'BLUE'
+    - 'PURPLE'
+    - 'PINK'
+    - 'PURPLE'
+
+BB_Color_Magenta:
+  change-interval: 900
+  texts:
+    - 'PURPLE'
+    - 'PINK'
+    - 'PURPLE'
+    - 'BLUE'
+
+BB_Style_Wave:
+  change-interval: 4000
+  texts:
+    - 'PROGRESS'
+    - 'PROGRESS'
+    - 'NOTCHED_20'
+
+BB_Style_Notch:
+  change-interval: 6000
+  texts:
+    - 'NOTCHED_10'
+    - 'NOTCHED_20'
+
+BB_Progress_Breath:
+  change-interval: 100
+  texts:
+    - '10'
+    - '18'
+    - '28'
+    - '39'
+    - '51'
+    - '63'
+    - '74'
+    - '83'
+    - '90'
+    - '95'
+    - '98'
+    - '100'
+    - '98'
+    - '95'
+    - '90'
+    - '83'
+    - '74'
+    - '63'
+    - '51'
+    - '39'
+    - '28'
+    - '18'
+
+BB_Progress_Sparkle:
+  change-interval: 150
+  texts:
+    - '100'
+    - '92'
+    - '100'
+    - '88'
+    - '100'
+    - '95'
+    - '100'
+    - '90'
+
+# ─── Boss Bar : TEXT — Brand shimmer ───────────────────────────
+BB_Text_Brand:
+  change-interval: 200
+  texts:
+    - '<gradient:#FF6FB5:#FFFFFF:#7DB7E5><b>♡  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ♡</b></gradient>'
+    - '<gradient:#FF80B5:#FFD1E8:#AED3F1><b>♡  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ♡</b></gradient>'
+    - '<gradient:#FFA6D0:#FFFFFF:#D0E7F8><b>✿  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ✿</b></gradient>'
+    - '<gradient:#FFD1E8:#FFFFFF:#7DB7E5><b>✿  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ✿</b></gradient>'
+    - '<gradient:#AED3F1:#FFFFFF:#FF80B5><b>♡  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ♡</b></gradient>'
+    - '<gradient:#7DB7E5:#FFFFFF:#FF6FB5><b>♡  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ♡</b></gradient>'
+    - '<gradient:#5FA8DC:#C77DFF:#FF6FB5><b>✧  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ✧</b></gradient>'
+    - '<gradient:#7DB7E5:#C77DFF:#FF80B5><b>✧  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ✧</b></gradient>'
+
+# ─── Boss Bar : TEXT — Announcement rotator ────────────────────
+BB_Text_Info:
+  change-interval: 6000
+  texts:
+    - '<gradient:#FF80B5:#AED3F1><b>ੈ✩‧₊˚  ᴊᴏɪɴ ᴅɪꜱᴄᴏʀᴅ  ›  &fᴅɪꜱᴄᴏʀᴅ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#AED3F1:#FF80B5><b>♡  30%% ᴏꜰꜰ ѕᴀʟᴇ  ›  &fꜱᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5><b>✿  ᴠᴏᴛᴇ ᴅᴀɪʟʏ  ›  &f/ᴠᴏᴛᴇ</b></gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0><b>✧  ɴᴇᴇᴅ ʜᴇʟᴘ?  ›  &f/ʜᴇʟᴘ  &7ᴏʀ  &f/ᴏɴʟɪɴᴇѕᴛᴀꜰꜰ</b></gradient>'
+
+# ─── Boss Bar : TEXT — Sparkle traveling star ──────────────────
+BB_Text_Sparkle:
+  change-interval: 200
+  texts:
+    - '<gradient:#FF80B5:#AED3F1>⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FF80B5:#AED3F1>♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FF80B5:#AED3F1>♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FF80B5:#AED3F1>♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5>♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5>♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5>♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#AED3F1:#FF80B5>♡  ♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡</gradient>'
+    - '<gradient:#AED3F1:#FF80B5>♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡</gradient>'
+    - '<gradient:#AED3F1:#FF80B5>♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡</gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0>♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦</gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0>✦  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩</gradient>'
+# --- Bossbar rotasi: 1 bar tampil, selang-seling, ada jeda -------
+# Dipakai display-condition di config.yml (BrandBar/InfoBar/SparkleBar).
+# Frame "GAP" tidak match ke bar mana pun = jeda (semua bar TAB hilang sebentar).
+# Catatan: file animations.yml-mu ber-akar FLAT (Brand_Title: mulai dari kolom 0),
+# jadi BossbarSlot: di bawah ini juga harus mulai dari KOLOM 0. Jangan di-indent.
+BossbarSlot:
+  change-interval: 6000
+  texts:
+    - "BRAND"
+    - "BRAND"        # BrandBar 12 dtk
+    - "GAP"          # jeda 6 dtk
+    - "INFO"
+    - "INFO"
+    - "INFO"
+    - "INFO"         # InfoBar 24 dtk = 1 siklus penuh BB_Text_Info -> 4 pengumuman keluar semua
+    - "GAP"          # jeda 6 dtk
+    - "SPARKLE"
+    - "SPARKLE"      # SparkleBar 12 dtk
+    - "GAP"          # jeda 6 dtk
+
+# --- Bossbar: 1 bar persisten, yang berganti TEKSNYA (frame kosong = jeda) ---
+# 1 frame = 500 ms = default-refresh-interval di config.yml, jadi tidak ada frame kelewat.
+# Phase: BRAND 12dtk | JEDA 3dtk | INFO 4x6dtk | JEDA 3dtk | SPARKLE 12dtk | JEDA 3dtk
+BossbarText:
+  change-interval: 500
+  texts:
+    - '<gradient:#FF6FB5:#FFFFFF:#7DB7E5><b>♡  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ♡</b></gradient>'
+    - '<gradient:#FF80B5:#FFD1E8:#AED3F1><b>♡  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ♡</b></gradient>'
+    - '<gradient:#FFA6D0:#FFFFFF:#D0E7F8><b>✿  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ✿</b></gradient>'
+    - '<gradient:#FFD1E8:#FFFFFF:#7DB7E5><b>✿  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ✿</b></gradient>'
+    - '<gradient:#AED3F1:#FFFFFF:#FF80B5><b>♡  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ♡</b></gradient>'
+    - '<gradient:#7DB7E5:#FFFFFF:#FF6FB5><b>♡  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ♡</b></gradient>'
+    - '<gradient:#5FA8DC:#C77DFF:#FF6FB5><b>✧  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ✧</b></gradient>'
+    - '<gradient:#7DB7E5:#C77DFF:#FF80B5><b>✧  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ✧</b></gradient>'
+    - '<gradient:#FF6FB5:#FFFFFF:#7DB7E5><b>♡  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ♡</b></gradient>'
+    - '<gradient:#FF80B5:#FFD1E8:#AED3F1><b>♡  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ♡</b></gradient>'
+    - '<gradient:#FFA6D0:#FFFFFF:#D0E7F8><b>✿  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ✿</b></gradient>'
+    - '<gradient:#FFD1E8:#FFFFFF:#7DB7E5><b>✿  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ✿</b></gradient>'
+    - '<gradient:#AED3F1:#FFFFFF:#FF80B5><b>♡  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ♡</b></gradient>'
+    - '<gradient:#7DB7E5:#FFFFFF:#FF6FB5><b>♡  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ♡</b></gradient>'
+    - '<gradient:#5FA8DC:#C77DFF:#FF6FB5><b>✧  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ✧</b></gradient>'
+    - '<gradient:#7DB7E5:#C77DFF:#FF80B5><b>✧  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ✧</b></gradient>'
+    - '<gradient:#FF6FB5:#FFFFFF:#7DB7E5><b>♡  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ♡</b></gradient>'
+    - '<gradient:#FF80B5:#FFD1E8:#AED3F1><b>♡  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ♡</b></gradient>'
+    - '<gradient:#FFA6D0:#FFFFFF:#D0E7F8><b>✿  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ✿</b></gradient>'
+    - '<gradient:#FFD1E8:#FFFFFF:#7DB7E5><b>✿  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ✿</b></gradient>'
+    - '<gradient:#AED3F1:#FFFFFF:#FF80B5><b>♡  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ♡</b></gradient>'
+    - '<gradient:#7DB7E5:#FFFFFF:#FF6FB5><b>♡  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ♡</b></gradient>'
+    - '<gradient:#5FA8DC:#C77DFF:#FF6FB5><b>✧  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ✧</b></gradient>'
+    - '<gradient:#7DB7E5:#C77DFF:#FF80B5><b>✧  ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ  ᴄɪᴘɪ sᴍᴘ  ✧</b></gradient>'
+    - ' '
+    - ' '
+    - ' '
+    - ' '
+    - ' '
+    - ' '
+    - '<gradient:#FF80B5:#AED3F1><b>ੈ✩‧₊˚  ᴊᴏɪɴ ᴅɪꜱᴄᴏʀᴅ  ›  &fᴅɪꜱᴄᴏʀᴅ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#FF80B5:#AED3F1><b>ੈ✩‧₊˚  ᴊᴏɪɴ ᴅɪꜱᴄᴏʀᴅ  ›  &fᴅɪꜱᴄᴏʀᴅ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#FF80B5:#AED3F1><b>ੈ✩‧₊˚  ᴊᴏɪɴ ᴅɪꜱᴄᴏʀᴅ  ›  &fᴅɪꜱᴄᴏʀᴅ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#FF80B5:#AED3F1><b>ੈ✩‧₊˚  ᴊᴏɪɴ ᴅɪꜱᴄᴏʀᴅ  ›  &fᴅɪꜱᴄᴏʀᴅ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#FF80B5:#AED3F1><b>ੈ✩‧₊˚  ᴊᴏɪɴ ᴅɪꜱᴄᴏʀᴅ  ›  &fᴅɪꜱᴄᴏʀᴅ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#FF80B5:#AED3F1><b>ੈ✩‧₊˚  ᴊᴏɪɴ ᴅɪꜱᴄᴏʀᴅ  ›  &fᴅɪꜱᴄᴏʀᴅ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#FF80B5:#AED3F1><b>ੈ✩‧₊˚  ᴊᴏɪɴ ᴅɪꜱᴄᴏʀᴅ  ›  &fᴅɪꜱᴄᴏʀᴅ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#FF80B5:#AED3F1><b>ੈ✩‧₊˚  ᴊᴏɪɴ ᴅɪꜱᴄᴏʀᴅ  ›  &fᴅɪꜱᴄᴏʀᴅ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#FF80B5:#AED3F1><b>ੈ✩‧₊˚  ᴊᴏɪɴ ᴅɪꜱᴄᴏʀᴅ  ›  &fᴅɪꜱᴄᴏʀᴅ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#FF80B5:#AED3F1><b>ੈ✩‧₊˚  ᴊᴏɪɴ ᴅɪꜱᴄᴏʀᴅ  ›  &fᴅɪꜱᴄᴏʀᴅ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#FF80B5:#AED3F1><b>ੈ✩‧₊˚  ᴊᴏɪɴ ᴅɪꜱᴄᴏʀᴅ  ›  &fᴅɪꜱᴄᴏʀᴅ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#FF80B5:#AED3F1><b>ੈ✩‧₊˚  ᴊᴏɪɴ ᴅɪꜱᴄᴏʀᴅ  ›  &fᴅɪꜱᴄᴏʀᴅ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#AED3F1:#FF80B5><b>♡  30%% ᴏꜰꜰ ѕᴀʟᴇ  ›  &fꜱᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#AED3F1:#FF80B5><b>♡  30%% ᴏꜰꜰ ѕᴀʟᴇ  ›  &fꜱᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#AED3F1:#FF80B5><b>♡  30%% ᴏꜰꜰ ѕᴀʟᴇ  ›  &fꜱᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#AED3F1:#FF80B5><b>♡  30%% ᴏꜰꜰ ѕᴀʟᴇ  ›  &fꜱᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#AED3F1:#FF80B5><b>♡  30%% ᴏꜰꜰ ѕᴀʟᴇ  ›  &fꜱᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#AED3F1:#FF80B5><b>♡  30%% ᴏꜰꜰ ѕᴀʟᴇ  ›  &fꜱᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#AED3F1:#FF80B5><b>♡  30%% ᴏꜰꜰ ѕᴀʟᴇ  ›  &fꜱᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#AED3F1:#FF80B5><b>♡  30%% ᴏꜰꜰ ѕᴀʟᴇ  ›  &fꜱᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#AED3F1:#FF80B5><b>♡  30%% ᴏꜰꜰ ѕᴀʟᴇ  ›  &fꜱᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#AED3F1:#FF80B5><b>♡  30%% ᴏꜰꜰ ѕᴀʟᴇ  ›  &fꜱᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#AED3F1:#FF80B5><b>♡  30%% ᴏꜰꜰ ѕᴀʟᴇ  ›  &fꜱᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#AED3F1:#FF80B5><b>♡  30%% ᴏꜰꜰ ѕᴀʟᴇ  ›  &fꜱᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5><b>✿  ᴠᴏᴛᴇ ᴅᴀɪʟʏ  ›  &f/ᴠᴏᴛᴇ</b></gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5><b>✿  ᴠᴏᴛᴇ ᴅᴀɪʟʏ  ›  &f/ᴠᴏᴛᴇ</b></gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5><b>✿  ᴠᴏᴛᴇ ᴅᴀɪʟʏ  ›  &f/ᴠᴏᴛᴇ</b></gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5><b>✿  ᴠᴏᴛᴇ ᴅᴀɪʟʏ  ›  &f/ᴠᴏᴛᴇ</b></gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5><b>✿  ᴠᴏᴛᴇ ᴅᴀɪʟʏ  ›  &f/ᴠᴏᴛᴇ</b></gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5><b>✿  ᴠᴏᴛᴇ ᴅᴀɪʟʏ  ›  &f/ᴠᴏᴛᴇ</b></gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5><b>✿  ᴠᴏᴛᴇ ᴅᴀɪʟʏ  ›  &f/ᴠᴏᴛᴇ</b></gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5><b>✿  ᴠᴏᴛᴇ ᴅᴀɪʟʏ  ›  &f/ᴠᴏᴛᴇ</b></gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5><b>✿  ᴠᴏᴛᴇ ᴅᴀɪʟʏ  ›  &f/ᴠᴏᴛᴇ</b></gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5><b>✿  ᴠᴏᴛᴇ ᴅᴀɪʟʏ  ›  &f/ᴠᴏᴛᴇ</b></gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5><b>✿  ᴠᴏᴛᴇ ᴅᴀɪʟʏ  ›  &f/ᴠᴏᴛᴇ</b></gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5><b>✿  ᴠᴏᴛᴇ ᴅᴀɪʟʏ  ›  &f/ᴠᴏᴛᴇ</b></gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0><b>✧  ɴᴇᴇᴅ ʜᴇʟᴘ?  ›  &f/ʜᴇʟᴘ  &7ᴏʀ  &f/ᴏɴʟɪɴᴇѕᴛᴀꜰꜰ</b></gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0><b>✧  ɴᴇᴇᴅ ʜᴇʟᴘ?  ›  &f/ʜᴇʟᴘ  &7ᴏʀ  &f/ᴏɴʟɪɴᴇѕᴛᴀꜰꜰ</b></gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0><b>✧  ɴᴇᴇᴅ ʜᴇʟᴘ?  ›  &f/ʜᴇʟᴘ  &7ᴏʀ  &f/ᴏɴʟɪɴᴇѕᴛᴀꜰꜰ</b></gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0><b>✧  ɴᴇᴇᴅ ʜᴇʟᴘ?  ›  &f/ʜᴇʟᴘ  &7ᴏʀ  &f/ᴏɴʟɪɴᴇѕᴛᴀꜰꜰ</b></gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0><b>✧  ɴᴇᴇᴅ ʜᴇʟᴘ?  ›  &f/ʜᴇʟᴘ  &7ᴏʀ  &f/ᴏɴʟɪɴᴇѕᴛᴀꜰꜰ</b></gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0><b>✧  ɴᴇᴇᴅ ʜᴇʟᴘ?  ›  &f/ʜᴇʟᴘ  &7ᴏʀ  &f/ᴏɴʟɪɴᴇѕᴛᴀꜰꜰ</b></gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0><b>✧  ɴᴇᴇᴅ ʜᴇʟᴘ?  ›  &f/ʜᴇʟᴘ  &7ᴏʀ  &f/ᴏɴʟɪɴᴇѕᴛᴀꜰꜰ</b></gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0><b>✧  ɴᴇᴇᴅ ʜᴇʟᴘ?  ›  &f/ʜᴇʟᴘ  &7ᴏʀ  &f/ᴏɴʟɪɴᴇѕᴛᴀꜰꜰ</b></gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0><b>✧  ɴᴇᴇᴅ ʜᴇʟᴘ?  ›  &f/ʜᴇʟᴘ  &7ᴏʀ  &f/ᴏɴʟɪɴᴇѕᴛᴀꜰꜰ</b></gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0><b>✧  ɴᴇᴇᴅ ʜᴇʟᴘ?  ›  &f/ʜᴇʟᴘ  &7ᴏʀ  &f/ᴏɴʟɪɴᴇѕᴛᴀꜰꜰ</b></gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0><b>✧  ɴᴇᴇᴅ ʜᴇʟᴘ?  ›  &f/ʜᴇʟᴘ  &7ᴏʀ  &f/ᴏɴʟɪɴᴇѕᴛᴀꜰꜰ</b></gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0><b>✧  ɴᴇᴇᴅ ʜᴇʟᴘ?  ›  &f/ʜᴇʟᴘ  &7ᴏʀ  &f/ᴏɴʟɪɴᴇѕᴛᴀꜰꜰ</b></gradient>'
+    - ' '
+    - ' '
+    - ' '
+    - ' '
+    - ' '
+    - ' '
+    - '<gradient:#FF80B5:#AED3F1>⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FF80B5:#AED3F1>♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FF80B5:#AED3F1>♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FF80B5:#AED3F1>♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5>♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5>♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5>♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#AED3F1:#FF80B5>♡  ♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡</gradient>'
+    - '<gradient:#AED3F1:#FF80B5>♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡</gradient>'
+    - '<gradient:#AED3F1:#FF80B5>♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡</gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0>♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦</gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0>✦  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩</gradient>'
+    - '<gradient:#FF80B5:#AED3F1>⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FF80B5:#AED3F1>♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FF80B5:#AED3F1>♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FF80B5:#AED3F1>♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5>♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5>♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#FFA6D0:#7DB7E5>♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡  ♡</gradient>'
+    - '<gradient:#AED3F1:#FF80B5>♡  ♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡  ♡</gradient>'
+    - '<gradient:#AED3F1:#FF80B5>♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡  ♡</gradient>'
+    - '<gradient:#AED3F1:#FF80B5>♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦  ♡</gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0>♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩  ✦</gradient>'
+    - '<gradient:#7DB7E5:#FFA6D0>✦  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ♡  ⋆｡°✩</gradient>'
+    - ' '
+    - ' '
+    - ' '
+    - ' '
+    - ' '
+    - ' '

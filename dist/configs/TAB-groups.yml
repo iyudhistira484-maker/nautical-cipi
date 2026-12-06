@@ -106,9 +106,14 @@
   tagprefix: "&r &r"
   # tagprefix: "<gradient:#0F766E:#059669><b>EVENT</b></gradient> <r>"
 
+"freerank":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<gradient:#B45309:#D97706><b>GE CIPI</b></gradient> <r>"
+
 _DEFAULT_:
-  tabprefix: "%luckperms_prefix% "
-  tagprefix: "%luckperms_prefix% "
+  tabprefix: "%luckperms-prefix%"
+  tagprefix: "%luckperms-prefix%"
   customtabname: "%player%"
-  tabsuffix: "%luckperms_suffix%"
-  tagsuffix: "%luckperms_suffix%"
+  tabsuffix: "%luckperms-suffix%"
+  tagsuffix: "%luckperms-suffix%"

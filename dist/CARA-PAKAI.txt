@@ -1,52 +1,63 @@
 ================================================================
  CipiSMP Nautical Ranks — CARA PAKAI SINGKAT (Java + Geyser)
- Revisi v3 (6 Des 2026): Full gradasi cerah + border terang sewarna,
- 20 rank = 20 gradasi unik + ikon 7x7, tanpa latar hitam / cap samping.
- Style default: compact (9px, ascent 8) — aman untuk chat & TAB.
- File *-chunky.* (11px) hanya untuk GUI/menu/scoreboard (jarak >=12px).
+ Revisi v3.2 (6 Des 2026): disesuaikan langsung dengan config LIVE
+ LuckPerms & TAB (config-version 7) dari arsip branch main.
+ - 21 rank = 21 gradasi unik + ikon 7x7 (termasuk freerank GE CIPI)
+ - + Logo CIPI SMP (96x48) di header TAB & ikon paw di judul scoreboard
+ - Style default: compact (9px, ascent 8) — aman untuk chat & TAB.
+ - File *-chunky.* (11px) hanya untuk GUI/menu (jarak baris >=12px).
 ================================================================
 
 ISI FOLDER INI
 --------------
-1. CipiSMP-Ranks-ItemsAdder.zip   -> PAKAI INI untuk server CipiSMP (ItemsAdder)
-2. CipiSMP-Ranks-Bedrock.mcpack   -> WAJIB untuk pemain HP/Bedrock (Geyser)
-3. CipiSMP-Ranks-Java-Vanilla.zip -> Alternatif TANPA ItemsAdder (abaikan jika pakai ItemsAdder)
-4. CipiSMP-Ranks-Configs.zip      -> Isi perintah LuckPerms + config TAB + EssentialsX
-5. preview-badges.png / preview-ingame.png -> Gambar contoh 20 badge
+1. CipiSMP-Server-Pack.zip      -> REKOMENDASI: semua folder plugins/ sekaligus
+                                   (ItemsAdder + Geyser + TAB + LuckPerms)
+2. CipiSMP-Ranks-ItemsAdder.zip -> Konten ItemsAdder saja
+3. CipiSMP-Ranks-Bedrock.mcpack -> Pack Bedrock untuk plugins/Geyser-Spigot/packs/
+4. CipiSMP-Ranks-Java-Vanilla.zip -> Alternatif TANPA ItemsAdder
+5. CipiSMP-Ranks-Configs.zip    -> Snippet/generik LP, TAB, EssentialsX + glyph-map
+6. preview-badges.png / preview-ingame.png / preview-live-tab-scoreboard.png
 
-LANGKAH PASANG (BACKUP DULU SEBELUM MENGUBAH!)
-----------------------------------------------
-1. ITEMSADDER
-   - Ekstrak CipiSMP-Ranks-ItemsAdder.zip ke dalam plugins/ItemsAdder/
-     sehingga terbentuk: plugins/ItemsAdder/contents/cipi_ranks/...
-   - Jalankan: /iazip
-   - Upload ulang generated.zip baru ke Dropbox/hosting kamu & update URL di
-     ItemsAdder/config.yml (karena servermu pakai external-host).
+JALUR PALING MUDAH: CipiSMP-Server-Pack.zip
+-------------------------------------------
+BACKUP DULU: plugins/LuckPerms/, plugins/TAB/, plugins/ItemsAdder/
 
-2. GEYSER / BEDROCK
-   - Taruh CipiSMP-Ranks-Bedrock.mcpack ke: plugins/Geyser-Spigot/packs/
+1. Upload & ekstrak CipiSMP-Server-Pack.zip DI DALAM folder plugins/
+   (struktur di dalamnya sudah ItemsAdder/..., Geyser-Spigot/..., TAB/..., LuckPerms/...).
+   - Paket ini TIDAK berisi database (.mv.db), users.yml, playerdata.yml,
+     ataupun skincache.yml, jadi data pemain & cache skin tidak tertimpa.
+   - TAB/config.yml            = versi DENGAN logo CIPI SMP di header TAB.
+   - TAB/config-no-logo.yml    = cadangan header teks asli (jika ingin TAB pendek,
+                                 hapus config.yml lalu rename file ini -> config.yml).
+   - TAB/scoreboard-with-logo.yml = opsional jika ingin logo besar di scoreboard
+                                    kanan ala MRJAY (pas 15 baris).
 
-3. LUCKPERMS (dari CipiSMP-Ranks-Configs.zip)
-   - Buka configs/luckperms-commands.txt, jalankan baris perintahnya dari
-     KONSOL Pterodactyl TANPA tanda '/' (aktifkan 'lp creategroup' hanya jika
-     grupnya belum ada).
-   - ATAU lewat /lp editor: pakai karakter di tabel glyph-map.md dengan format:
-     prefix.<berat>.&r<karakter> &r
+2. ITEMSADDER (4.0.18)
+   - Jalankan /iazip dari konsol.
+   - Upload ulang generated.zip baru ke Dropbox & perbarui URL external-host
+     di ItemsAdder/config.yml seperti biasa.
 
-4. TAB (dari CipiSMP-Ranks-Configs.zip)
-   - Backup plugins/TAB/groups.yml lama -> ganti dengan configs/TAB-groups.yml
-   - Di plugins/TAB/config.yml: ganti 'sorting-types' & 'primary-group-finding-list'
-     sesuai configs/TAB-config-snippet.yml (atau pakai TAB-config-ready.yml jika
-     config live-mu belum berubah sejak versi Drive 17 Nov 2026).
-   - Jalankan: /tab reload
+3. LUCKPERMS — PAKAI PERINTAH AMAN (bukan /lp import!)
+   - Buka LuckPerms/live-update-commands.txt, jalankan seluruh baris perintahnya
+     dari KONSOL Pterodactyl TANPA tanda '/'.
+   - Perintah ini HANYA mengganti prefix (membersihkan prefix teks lama bobot
+     1/101/99/97/93/92/67) & membuat grup tambahan (youtube/twitch/creator/
+     builder/developer/event) bila belum ada. Semua permission & pemain aman.
+   - LuckPerms/config.yml TIDAK perlu diubah (meta-formatting sudah 'highest').
+   - File cipismp-badges-export.json.gz HANYA untuk fresh install, karena
+     '/lp import' menimpa seluruh database LP dengan snapshot 22 Nov 2026.
 
-5. RESTART SERVER PENUH (wajib agar Geyser memuat .mcpack baru)
+4. TAB
+   - Jalankan /tab reload.
 
-CATATAN
--------
-- Jangan aktifkan pack Vanilla Java terpisah jika sudah pakai pack ItemsAdder.
+5. RESTART SERVER PENUH (wajib agar Geyser memuat .mcpack baru & klien unduh pack).
+
+CATATAN PENTING
+---------------
+- Bedrock / HP: chat & scoreboard menampilkan badge lewat glyph_E7.png. Player
+  list / Ore UI Bedrock terbaru TIDAK mendukung custom font emoji & header TAB
+  Java — itu batasan klien Bedrock, bukan salah config.
 - Di Discord/konsol karakter badge terlihat kotak kosong — itu normal.
-- Jika ingin ganti gradasi (color/color_to/rim/rim_to), teks, atau ikon: edit
-  ranks.json di repo GitHub lalu jalankan generate.py (9 unit test otomatis).
-- Sudah lolos validasi file/JSON/YAML/dimensi/kode Unicode otomatis; tetap tes
-  dengan 1 akun Java + 1 akun Bedrock setelah restart pertama.
+- Jangan aktifkan pack Vanilla Java terpisah jika sudah pakai pack ItemsAdder.
+- Lolos 10 unit test otomatis + CI; tetap tes dengan 1 akun Java + 1 akun
+  Bedrock setelah restart pertama.
