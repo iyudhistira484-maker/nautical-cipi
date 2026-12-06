@@ -1,6 +1,7 @@
 # [CIPI RANKS] Disesuaikan dari TAB/config.yml asli (main archive, config-version 7).
 # [CIPI RANKS] Perubahan: urutan grup, primary-group-finding-list, judul & baris rank scoreboard,
 # [CIPI RANKS] separator bawah scoreboard dibuat unik (&1 tak terlihat),
+# [CIPI RANKS] playerlist-objective dimatikan (konflik dgn layout aktif -> warning TAB 6.2.1),
 # [CIPI RANKS] header teks asli dipertahankan (tanpa logo).
 header-footer:
   enabled: true
@@ -40,7 +41,7 @@ scoreboard-teams:
   can-see-friendly-invisibles: false
   disable-condition: '%world%=disabledworld'
 playerlist-objective:
-  enabled: true
+  enabled: false
   value: '%ping%'
   fancy-value: '&7• &f%ping%&7ms'
   title: TAB

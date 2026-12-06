@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import copy
 import gzip
+import hashlib
 import io
 import json
 import re
@@ -251,11 +252,17 @@ def build_pack_icon(cfg: dict) -> Image.Image:
 
 
 def make_pack_mcmeta() -> dict:
+    # MC 26.3 resource pack format = 97.1. Since 25w31a (1.21.9+), clients read min_format/max_format.
+    # A bare integer max_format (97) covers every minor of 97 (97.0, 97.1, ...). Because min_format
+    # reaches back to 46 (<65, for ViaBackwards 1.21.4+), pack_format & supported_formats are REQUIRED
+    # and their major range (46..97) must match min_format/max_format exactly.
     return {
         "pack": {
-            "pack_format": 46,
-            "supported_formats": {"min_inclusive": 15, "max_inclusive": 999},
-            "description": "CipiSMP Nautical Ranks - Java + Geyser",
+            "pack_format": 97,
+            "min_format": 46,
+            "max_format": 97,
+            "supported_formats": {"min_inclusive": 46, "max_inclusive": 97},
+            "description": "CipiSMP Nautical Ranks - Java 1.21.4 s/d 26.3+ & Geyser",
         }
     }
 
@@ -610,6 +617,7 @@ def patch_live_tab_config(cfg: dict, with_logo: bool, with_health: bool = False)
         "# [CIPI RANKS] Disesuaikan dari TAB/config.yml asli (main archive, config-version 7).",
         "# [CIPI RANKS] Perubahan: urutan grup, primary-group-finding-list, judul & baris rank scoreboard,",
         "# [CIPI RANKS] separator bawah scoreboard dibuat unik (&1 tak terlihat),",
+        "# [CIPI RANKS] playerlist-objective dimatikan (konflik dgn layout aktif -> warning TAB 6.2.1),",
         "# [CIPI RANKS] " + ("serta logo CIPI SMP di header TAB." if with_logo else "header teks asli dipertahankan (tanpa logo)."),
     ]
     if with_health:
@@ -618,6 +626,7 @@ def patch_live_tab_config(cfg: dict, with_logo: bool, with_health: bool = False)
     primary_done = False
     in_header_footer = False
     in_default_design = False
+    in_plo = False
     in_belowname = False
     in_sb_lines = False
     sb_sep_seen = 0
@@ -650,6 +659,11 @@ def patch_live_tab_config(cfg: dict, with_logo: bool, with_health: bool = False)
             in_header_footer = bool(re.match(r"^header-footer:\s*$", line))
             in_default_design = False
             in_belowname = bool(re.match(r"^belowname-objective:\s*$", line))
+            in_plo = bool(re.match(r"^playerlist-objective:\s*$", line))
+
+        if in_plo and re.match(r"^  enabled:\s*true\s*$", line):
+            out.append("  enabled: false")
+            continue
 
         if with_health and in_belowname:
             if re.match(r"^  enabled:\s*false\s*$", line):
@@ -907,6 +921,130 @@ CATATAN BEDROCK / HP
     (sp / "README-DEPLOY.txt").write_text(readme, encoding="utf-8")
     zip_dir(sp, DIST / "CipiSMP-Server-Pack.zip")
     return sp
+
+
+def build_vanilla_server_pack(cfg: dict, vanilla_zip_path: Path, mcpack_path: Path) -> Path:
+    """Assemble the FREE no-ItemsAdder drop-in (Paper 26.3 + ViaBackwards + Geyser).
+
+    Layout matches plugins/ so it can be unarchived in plugins/, except _UPLOAD-KE-HOSTING/
+    which holds the Java resource pack ZIP + its SHA1 to upload to a direct-link host.
+    """
+    vp = BUILD / "vanilla-server-pack"
+    if vp.exists():
+        shutil.rmtree(vp)
+    vp.mkdir(parents=True)
+
+    sp = BUILD / "server-pack"
+    for folder in ("TAB", "LuckPerms", "Essentials"):
+        shutil.copytree(sp / folder, vp / folder)
+    geyser_packs = vp / "Geyser-Spigot" / "packs"
+    geyser_packs.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(mcpack_path, geyser_packs / mcpack_path.name)
+
+    hosting = vp / "_UPLOAD-KE-HOSTING"
+    hosting.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(vanilla_zip_path, hosting / vanilla_zip_path.name)
+    sha1 = hashlib.sha1(vanilla_zip_path.read_bytes()).hexdigest()
+    (hosting / "SHA1.txt").write_text(f"{sha1}\n", encoding="utf-8")
+    (hosting / "contoh-server.properties.txt").write_text(
+        "# Salin 3 baris ini ke server.properties (ganti URL dengan direct-link hasil upload):\n"
+        "resource-pack=https://GANTI-DENGAN-DIRECT-URL-ZIP-KAMU\n"
+        f"resource-pack-sha1={sha1}\n"
+        "require-resource-pack=false\n",
+        encoding="utf-8",
+    )
+
+    readme = f"""================================================================
+ CipiSMP VANILLA Server Pack — TANPA ItemsAdder (100% GRATIS)
+ Untuk Paper 26.3 + ViaVersion/ViaBackwards + Geyser/Floodgate.
+ Semua badge (21 rank), logo CIPI SMP, paw, '20 ❤', welcome chat,
+ dan Bedrock .mcpack tetap jalan tanpa plugin berbayar!
+================================================================
+
+ISI PAKET (relatif terhadap folder plugins/, KECUALI _UPLOAD-KE-HOSTING)
+-----------------------------------------------------------------------
+TAB/config.yml                              -> Logo di header TAB + fix warning TAB 6.2.1
+TAB/config-no-logo.yml                      -> Header teks asli (tanpa logo)
+TAB/config-with-health.yml                  -> OPSI: badge + '20 ❤' di bawah nametag (seperti foto HP)
+TAB/groups.yml                              -> 21 grup LP -> badge di TAB & nametag
+TAB/animations.yml                          -> Salinan utuh dari servermu
+TAB/scoreboard-with-logo.yml                -> OPSI: scoreboard kanan berlogo besar (15 baris)
+Essentials/motd-cipi-logo.txt               -> OPSI: welcome logo di chat saat join (Java + HP)
+LuckPerms/live-update-commands.txt          -> 49 perintah aman untuk server live (tanpa '/')
+Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack
+_UPLOAD-KE-HOSTING/CipiSMP-Ranks-Java-Vanilla.zip  -> Resource pack Java (format MC 26.3 = 97.1)
+_UPLOAD-KE-HOSTING/SHA1.txt                 -> SHA1 wajib untuk server.properties:
+                                               {sha1}
+
+LANGKAH 0 — BERESKAN 2 ERROR STARTUP DI LOG-MU DULU (SERVER STOP)
+----------------------------------------------------------------
+1. Di log-mu ada 'zip END header not found' -> ada 1 file .jar di plugins/ yang
+   CORRUPT (terpotong saat upload/download). Urutkan folder plugins/ berdasarkan
+   ukuran; cek JAR yang 0 KB atau ukurannya jauh lebih kecil dari aslinya. Coba buka
+   JAR mencurigakan dengan 7-Zip/WinRAR — yang gagal dibuka itulah yang rusak.
+   Pindahkan JAR rusak itu keluar dari plugins/ (upload ulang dari sumber resmi jika
+   masih dibutuhkan, mis. ProtocolLib yang hilang di daftar plugin-mu).
+2. Karena kita TIDAK memakai ItemsAdder: buat folder '/backup-jar/' DI LUAR plugins/,
+   lalu PINDAHKAN 'ItemsAdder-4.0.18 (1).jar' ke sana. Jangan hanya rename di dalam
+   plugins/ kecuali ekstensinya bukan .jar (Paper tetap memindai isi folder plugins/).
+   -> Error merah ItemsAdder & ProtocolLib akan hilang total.
+
+LANGKAH 1 — BACKUP & EKSTRAK
+----------------------------
+1. Di konsol jalankan sebelum stop: lp export sebelum-badge
+2. Backup TAB/config.yml, TAB/groups.yml, Essentials/motd.txt, server.properties.
+3. STOP server -> upload ZIP ini ke dalam plugins/ -> Unarchive (Yes/Overwrite).
+   Hanya TAB/config.yml & TAB/groups.yml lama yang tertimpa; database LP (.mv.db),
+   users.yml, skincache.yml, dan Essentials/motd.txt asli TIDAK tersentuh.
+4. Pindahkan folder 'plugins/_UPLOAD-KE-HOSTING/' ke PC-mu (atau hapus dari plugins/
+   setelah disalin) supaya file .zip di dalamnya tidak ikut terbaca Paper.
+
+LANGKAH 2 — HOSTING RESOURCE PACK JAVA (GRATIS, TANPA AKUN)
+----------------------------------------------------------
+1. Cek dulu server.properties lamamu: jika 'resource-pack=' sudah terisi URL pack lain
+   (mis. pack bawaan ItemsAdder lama), kosongkan/ganti dengan pack kita. Jika ada pack
+   lain yang masih dipakai pemain, pack harus digabung, bukan ditumpuk dua.
+2. Buka https://mc-packs.net (gratis, tanpa login) -> upload file
+   '_UPLOAD-KE-HOSTING/CipiSMP-Ranks-Java-Vanilla.zip'.
+   (Alternatif: hosting direct-link lain yang mengembalikan file .zip murni.)
+3. Setelah upload, situs memberi 'Download URL' dan 'SHA-1'. Pastikan SHA-1 di situs
+   SAMA PERSIS dengan isi SHA1.txt di atas.
+4. Buka 'server.properties' di root server, ubah/isi 3 baris ini:
+     resource-pack=<Download URL dari mc-packs.net>
+     resource-pack-sha1={sha1}
+     require-resource-pack=false
+   ('false' dulu supaya pemain tidak ter-kick jika gagal unduh; bisa diganti 'true'
+    setelah kamu tes sendiri berhasil.)
+5. Cek juga folder 'plugins/Geyser-Spigot/packs/': di log-mu Geyser mendaftarkan
+   custom blocks/items. Jika ada .mcpack LAMA (mis. pack ItemsAdder/Nautical lama)
+   yang tidak dipakai lagi, backup & keluarkan agar tidak bentrok font/UUID.
+
+LANGKAH 3 — START SERVER, LUCKPERMS, TAB & WELCOME
+--------------------------------------------------
+1. START server, tunggu 'Done'.
+2. Buka LuckPerms/live-update-commands.txt -> salin HANYA 49 baris yang diawali 'lp '
+   (JANGAN baris '#') ke KONSOL Pterodactyl TANPA '/'. Terakhir harus jalan: lp sync
+   JANGAN pakai '/lp import' di server live.
+3. Pilih varian TAB (jika belum): untuk '20 ❤' di bawah nama seperti fotomu, ganti
+   TAB/config.yml dengan TAB/config-with-health.yml.
+4. Welcome chat berlogo (OPSIONAL): kamu sudah punya plugin 'WelcomeText 2.7.1'.
+   Pilih SALAH SATU agar tidak dobel: pakai Essentials motd.txt (salin 11 baris
+   tanpa '#' dari Essentials/motd-cipi-logo.txt, pertahankan 5 baris '&r') ATAU
+   tetap pakai WelcomeText lama. Lalu jalankan di konsol: ess reload
+5. Jalankan di konsol: tab reload
+6. RESTART penuh server, lalu tes masuk dari Java 26.3 dan HP Bedrock.
+
+CATATAN VIA-VERSION / KLIEN LAMA
+--------------------------------
+- pack.mcmeta sudah diset untuk Java 1.21.4 s/d 26.3+ (format 46 s/d 97.1+), jadi
+  klien 26.3 maupun klien 1.21.x lewat ViaBackwards tidak melihat warning pack usang.
+- Klien di bawah 1.21 (mis. 1.20.4) tidak mengenali font 'reference' vanilla modern;
+  jika kamu punya pemain <=1.20.6, batasi ViaVersion minimal 1.21+ atau beri tahu kami.
+"""
+    (vp / "README-DEPLOY.txt").write_text(readme, encoding="utf-8")
+    zip_dir(vp, DIST / "CipiSMP-Vanilla-Server-Pack.zip")
+    (DIST / "CipiSMP-Ranks-Java-Vanilla.sha1").write_text(f"{sha1}  {vanilla_zip_path.name}\n", encoding="utf-8")
+    return vp
 
 
 def write_glyph_map(cfg: dict, logicals: dict[str, Image.Image]) -> None:
@@ -1511,12 +1649,14 @@ def main() -> int:
 
     suffix = "" if cfg["style"] == cfg.get("default_style", "compact") else f"-{cfg['style']}"
     zip_dir(ia_root, DIST / f"CipiSMP-Ranks-ItemsAdder{suffix}.zip", strip_prefix=ia_root)
-    zip_dir(vanilla_root, DIST / f"CipiSMP-Ranks-Java-Vanilla{suffix}.zip")
+    vanilla_zip_path = DIST / f"CipiSMP-Ranks-Java-Vanilla{suffix}.zip"
+    zip_dir(vanilla_root, vanilla_zip_path)
     mcpack_path = DIST / f"CipiSMP-Ranks-Bedrock{suffix}.mcpack"
     zip_dir(bedrock_root, mcpack_path)
 
     if cfg["style"] == cfg.get("default_style", "compact"):
         build_server_pack(cfg, ia_root, mcpack_path)
+        build_vanilla_server_pack(cfg, vanilla_zip_path, mcpack_path)
 
     config_entries = [(p, f"configs/{p.name}") for p in (DIST / "configs").glob("*") if p.is_file()]
     config_entries.append((DIST / "glyph-map.md", "glyph-map.md"))

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import gzip
+import hashlib
 import io
 import json
 import subprocess
@@ -81,6 +82,15 @@ class RankPackTests(unittest.TestCase):
         with zipfile.ZipFile(DIST / "CipiSMP-Ranks-Java-Vanilla.zip") as zf:
             self.assertIn("pack.mcmeta", zf.namelist())
             self.assertIn("pack.png", zf.namelist())
+            pack = json.loads(zf.read("pack.mcmeta").decode("utf-8"))["pack"]
+            self.assertEqual(pack["pack_format"], 97, "MC 26.3 memakai resource pack format 97.x")
+            self.assertEqual(pack["min_format"], 46)
+            self.assertEqual(pack["max_format"], 97, "Integer 97 mencakup semua minor 97.x (termasuk 97.1 di 26.3)")
+            self.assertEqual(
+                pack["supported_formats"],
+                {"min_inclusive": 46, "max_inclusive": 97},
+                "Major range supported_formats wajib cocok dgn min_format/max_format karena min < 65",
+            )
             font = json.loads(zf.read("assets/minecraft/font/default.json").decode("utf-8"))
             providers = font["providers"]
             refs = [p["id"] for p in providers if p["type"] == "reference"]
@@ -231,6 +241,9 @@ class RankPackTests(unittest.TestCase):
         self.assertEqual(sb_new["lines"][0], "%animation:Separator%")
         self.assertEqual(sb_new["lines"][13], "&1%animation:Separator%")
         sb_base["lines"][13] = sb_new["lines"][13]
+        self.assertTrue(base["layout"]["enabled"])
+        self.assertFalse(no_logo["playerlist-objective"]["enabled"], "playerlist-objective wajib off saat layout aktif (warning TAB 6.2.1)")
+        base["playerlist-objective"]["enabled"] = False
         self.assertEqual(base, no_logo, "Ada pengaturan lain di TAB config live yang ikut berubah!")
 
         # Health variant: identical to with-logo config except belowname-objective enabled + '❤' title
@@ -375,6 +388,34 @@ class RankPackTests(unittest.TestCase):
             self.assertIn(logo_char, motd_lines[0])
             self.assertEqual(motd_lines[1:6], ["&r"] * 5, "5 spacer '&r' wajib agar teks tidak menimpa logo 48px")
             self.assertIn("{DISPLAYNAME}", motd_lines[7])
+
+    def test_11_vanilla_server_pack_no_itemsadder(self) -> None:
+        vp_zip = DIST / "CipiSMP-Vanilla-Server-Pack.zip"
+        self.assertTrue(vp_zip.is_file())
+        vanilla_bytes = (DIST / "CipiSMP-Ranks-Java-Vanilla.zip").read_bytes()
+        expected_sha1 = hashlib.sha1(vanilla_bytes).hexdigest()
+
+        with zipfile.ZipFile(vp_zip) as zf:
+            names = set(zf.namelist())
+            self.assertFalse(any(n.startswith("ItemsAdder/") for n in names), "Paket Vanilla tidak boleh berisi ItemsAdder")
+            for required in (
+                "TAB/config.yml",
+                "TAB/config-with-health.yml",
+                "TAB/config-no-logo.yml",
+                "TAB/groups.yml",
+                "Essentials/motd-cipi-logo.txt",
+                "LuckPerms/live-update-commands.txt",
+                "Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack",
+                "_UPLOAD-KE-HOSTING/CipiSMP-Ranks-Java-Vanilla.zip",
+                "_UPLOAD-KE-HOSTING/SHA1.txt",
+                "README-DEPLOY.txt",
+            ):
+                self.assertIn(required, names)
+            self.assertEqual(zf.read("_UPLOAD-KE-HOSTING/CipiSMP-Ranks-Java-Vanilla.zip"), vanilla_bytes)
+            self.assertEqual(zf.read("_UPLOAD-KE-HOSTING/SHA1.txt").decode("utf-8").strip(), expected_sha1)
+            tab_cfg = yaml.safe_load(zf.read("TAB/config.yml").decode("utf-8"))
+            self.assertFalse(tab_cfg["playerlist-objective"]["enabled"])
+            self.assertTrue(tab_cfg["layout"]["enabled"])
 
 
 if __name__ == "__main__":

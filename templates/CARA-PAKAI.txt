@@ -1,79 +1,85 @@
 ================================================================
  CipiSMP Nautical Ranks — CARA PAKAI SINGKAT (Java + Geyser)
- Revisi v3.3 (6 Des 2026): disesuaikan langsung dengan config LIVE
- LuckPerms & TAB (config-version 7) dari arsip branch main.
- - 21 rank = 21 gradasi unik + ikon 7x7 (termasuk freerank GE CIPI)
- - Logo CIPI SMP (96x48) di header TAB, ikon paw di scoreboard,
-   OPSI darah '20 ❤' di bawah nametag, & welcome logo di chat join.
- - Style default: compact (9px, ascent 8) — aman untuk chat & TAB.
- - File *-chunky.* (11px) hanya untuk GUI/menu (jarak baris >=12px).
+ Revisi v3.4 (6 Des 2026): Jalur VANILLA GRATIS (tanpa ItemsAdder)
+ untuk Paper 26.3 + ViaBackwards, selaras config LIVE LuckPerms &
+ TAB 6.2.1 (config-version 7).
+ - 21 rank = 21 gradasi unik (termasuk freerank GE CIPI) + logo + paw
+ - OPSI darah '20 ❤' di bawah nametag & welcome logo di chat join
+ - Fix warning TAB 6.2.1 (playerlist-objective off saat layout aktif)
+ - pack.mcmeta Java sudah format MC 26.3 (97.1, kompatibel 1.21.4+)
 ================================================================
 
-ISI FOLDER INI
---------------
-1. CipiSMP-Server-Pack.zip      -> REKOMENDASI: semua folder plugins/ sekaligus
-                                   (ItemsAdder + Geyser + TAB + EssentialsX + LP)
-2. CipiSMP-Ranks-ItemsAdder.zip -> Konten ItemsAdder saja
-3. CipiSMP-Ranks-Bedrock.mcpack -> Pack Bedrock untuk plugins/Geyser-Spigot/packs/
-4. CipiSMP-Ranks-Java-Vanilla.zip -> Alternatif TANPA ItemsAdder
-5. CipiSMP-Ranks-Configs.zip    -> Snippet LP, TAB, EssentialsX (chat + motd) + glyph-map
-6. Preview: preview-badges / preview-ingame / preview-live-tab-scoreboard /
-   preview-welcome-chat / preview-nametag (PNG)
+PILIH PAKET UTAMA SESUAI KONDISI SERVERMU
+-----------------------------------------
+A. CipiSMP-Vanilla-Server-Pack.zip  -> REKOMENDASI UNTUK SERVERMU (GRATIS!)
+   Tanpa ItemsAdder / tanpa beli update apa pun. Semua badge & logo tetap jalan.
+B. CipiSMP-Server-Pack.zip          -> Hanya jika kamu punya ItemsAdder versi
+                                       baru yang sudah aktif & support MC 26.3.
+   (ItemsAdder 4.0.18 TIDAK support MC 26.3.)
 
-JALUR PALING MUDAH: CipiSMP-Server-Pack.zip
--------------------------------------------
-BACKUP DULU: plugins/LuckPerms/, plugins/TAB/, plugins/ItemsAdder/, plugins/Essentials/
+FILE PENDUKUNG DI FOLDER INI
+----------------------------
+- CipiSMP-Ranks-Java-Vanilla.zip    -> Resource pack Java (juga ada di dalam A)
+- CipiSMP-Ranks-Java-Vanilla.sha1   -> Kode SHA1 untuk server.properties
+- CipiSMP-Ranks-Bedrock.mcpack      -> Pack Bedrock untuk Geyser (juga ada di A/B)
+- CipiSMP-Ranks-ItemsAdder.zip      -> Konten ItemsAdder saja (abaikan jika Vanilla)
+- CipiSMP-Ranks-Configs.zip         -> Snippet LP, TAB, EssentialsX + glyph-map
+- Preview PNG: badges, ingame, live-tab-scoreboard, welcome-chat, nametag
 
-1. Upload & ekstrak CipiSMP-Server-Pack.zip DI DALAM folder plugins/.
-   - Paket ini TIDAK berisi database (.mv.db), users.yml, playerdata.yml,
-     skincache.yml, maupun Essentials/motd.txt asli -> data live aman.
-   - Pilih TAB/config.yml sesuai selera:
-     * config.yml               = logo di header TAB (tanpa darah di bawah nama).
-     * config-no-logo.yml       = header teks asli (tanpa logo).
-     * config-with-health.yml   = logo di header TAB + '20 ❤' di bawah nametag
-                                  (persis contoh screenshot HP). Rename file ini
-                                  menjadi config.yml jika ingin memakainya.
+================================================================
+LANGKAH PASANG JALUR A — VANILLA (TANPA ITEMSADDER)
+================================================================
+0. BERESKAN ERROR STARTUP (SAAT SERVER STOP)
+   - Di log-mu ada 'zip END header not found' = ada 1 .jar CORRUPT di plugins/.
+     Urutkan plugins/ berdasarkan ukuran & tes buka JAR mencurigakan dengan 7-Zip;
+     pindahkan yang rusak keluar dari plugins/.
+   - Buat folder '/backup-jar/' DI LUAR plugins/, pindahkan
+     'ItemsAdder-4.0.18 (1).jar' ke sana agar error ProtocolLib/ItemsAdder hilang.
 
-2. ITEMSADDER (PENTING UNTUK MINECRAFT 26.3!)
-   - ItemsAdder 4.0.18 stabil HANYA support s/d MC 26.2 (akan error di 26.3).
-   - Pastikan JAR ItemsAdder di server 26.3-mu adalah rilis resmi terbaru yang
-     menyatakan support MC 26.3 (mis. seri 4.1.0/5.0.0 + NativePackets & LoneLibs
-     versi terbaru dari halaman resmi LoneDev). Jika ItemsAdder sudah aktif normal
-     di /plugins, kamu TIDAK perlu mengganti JAR apa pun.
-   - Jalankan /iazip dari konsol.
-   - Upload ulang generated.zip baru ke Dropbox & perbarui URL external-host
-     di ItemsAdder/config.yml seperti biasa.
-   - ALTERNATIF TANPA ITEMSADDER: pakai CipiSMP-Ranks-Java-Vanilla.zip sebagai
-     server resource pack di server.properties (badge/logo tetap jalan 100%).
+1. BACKUP
+   - Sebelum stop, di konsol: lp export sebelum-badge
+   - Backup: TAB/config.yml, TAB/groups.yml, Essentials/motd.txt, server.properties.
 
-3. LUCKPERMS — PAKAI PERINTAH AMAN (bukan /lp import!)
-   - Jalankan seluruh isi LuckPerms/live-update-commands.txt dari KONSOL
-     Pterodactyl TANPA tanda '/'.
-   - Hanya mengganti prefix (membersihkan prefix teks lama bobot
-     1/101/99/97/93/92/67) & membuat grup tambahan yang belum ada.
-   - LuckPerms/config.yml TIDAK perlu diubah (sudah 'highest').
-   - File cipismp-badges-export.json.gz HANYA untuk fresh install.
+2. EKSTRAK CONFIG KE plugins/
+   - STOP server -> upload CipiSMP-Vanilla-Server-Pack.zip ke dalam plugins/
+     -> Unarchive (Yes/Overwrite). Hanya TAB/config.yml & TAB/groups.yml tertimpa.
+   - Pindahkan folder 'plugins/_UPLOAD-KE-HOSTING/' ke PC-mu setelah diekstrak.
+   - Pilih varian TAB:
+     * config.yml               = logo di header TAB (nametag 1 baris).
+     * config-with-health.yml   = logo TAB + '20 ❤' di bawah nametag (seperti foto HP).
+     * config-no-logo.yml       = header teks asli tanpa logo.
 
-4. ESSENTIALSX — WELCOME LOGO DI CHAT SAAT JOIN (OPSIONAL, Java & HP)
-   - Buka Essentials/motd-cipi-logo.txt, salin 11 baris TANPA '#' ke
-     plugins/Essentials/motd.txt (backup motd.txt lama dulu).
-   - PERTAHANKAN 5 baris '&r' di bawah logo agar teks tidak menimpa logo 48px.
-   - Jalankan /ess reload.
-   - JANGAN taruh logo di custom-join-message (akan spam ke semua pemain).
+3. HOSTING RESOURCE PACK JAVA (GRATIS)
+   - Upload '_UPLOAD-KE-HOSTING/CipiSMP-Ranks-Java-Vanilla.zip' ke https://mc-packs.net
+     (gratis, tanpa login) atau direct-link ZIP lain.
+   - Pastikan SHA-1 di situs sama dengan isi '_UPLOAD-KE-HOSTING/SHA1.txt'.
+   - Edit 'server.properties' di root server:
+       resource-pack=<Download URL dari mc-packs.net>
+       resource-pack-sha1=<isi SHA1.txt>
+       require-resource-pack=false
+   - Cek 'plugins/Geyser-Spigot/packs/': keluarkan .mcpack lama yang tidak dipakai
+     (log-mu menunjukkan Geyser memuat custom blocks/items dari mapping/pack lama).
 
-5. TAB & RESTART
-   - Jalankan /tab reload.
-   - RESTART SERVER PENUH (wajib agar Geyser memuat .mcpack baru & klien unduh pack).
+4. START SERVER & LUCKPERMS (KONSOL TANPA '/')
+   - START server, tunggu 'Done'.
+   - Salin HANYA 49 baris berawalan 'lp ' dari LuckPerms/live-update-commands.txt
+     ke konsol TANPA '/' (jangan baris '#'). Terakhir: lp sync.
+   - JANGAN pakai '/lp import' di server live. LuckPerms/config.yml tidak perlu diubah.
 
-CATATAN BEDROCK / HP
---------------------
-- TAMPIL DI HP: chat (termasuk welcome motd), scoreboard kanan, dan nametag
-  atas kepala (badge + nama, opsional + '20 ❤'). Awalan '.'/'_' dari Floodgate
-  tetap muncul pada nama pemain Bedrock.
-- Aturan bawaan HP: nametag atas kepala hilang saat pemain jongkok (sneak)
-  dan hanya terlihat dari jarak dekat.
-- TIDAK TAMPIL DI HP: menu Pause / player list (Ore UI) hanya menampilkan
-  gamertag Xbox asli tanpa badge & tanpa header TAB Java (batasan Bedrock).
-- Di Discord/konsol karakter badge terlihat kotak kosong — itu normal.
-- Lolos 10 unit test otomatis + CI; tetap tes dengan 1 akun Java + 1 akun
-  Bedrock setelah restart pertama.
+5. WELCOME CHAT BERLOGO (OPSIONAL) & RELOAD
+   - Kamu punya plugin 'WelcomeText 2.7.1'. Pilih SALAH SATU agar tidak dobel:
+     pakai Essentials motd.txt (salin 11 baris tanpa '#' dari
+     Essentials/motd-cipi-logo.txt; PERTAHANKAN 5 baris '&r') ATAU WelcomeText lama.
+   - Di konsol: ess reload  lalu  tab reload
+   - RESTART penuh server, lalu tes dari Java 26.3 & HP Bedrock.
+
+================================================================
+CATATAN BEDROCK / HP & VIA-BACKWARDS
+================================================================
+- TAMPIL DI HP: chat (termasuk welcome motd), scoreboard kanan, nametag atas kepala
+  (badge + nama, opsional '20 ❤'). Awalan '.'/'_' dari Floodgate tetap muncul.
+- Aturan bawaan HP: nametag hilang saat jongkok (sneak) & hanya dari jarak dekat.
+- TIDAK TAMPIL DI HP: menu Pause / player list (Ore UI) hanya gamertag Xbox asli.
+- Klien Java 1.21.4 s/d 26.3+ didukung pack.mcmeta. Klien <=1.20.6 sebaiknya dibatasi
+  di ViaVersion karena font 'reference' modern membutuhkan 1.21+.
+- Lolos 11 unit test otomatis + CI.
