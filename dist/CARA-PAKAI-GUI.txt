@@ -1,0 +1,70 @@
+================================================================
+ CIPI SMP NAUTICAL ANIMATED GUI v3.9 — GINKO STUDIO STYLE
+================================================================
+APA YANG ADA DI PAKET INI?
+ 1. CraftEngine/resources/cipi_gui/
+    - 13 desain panel chest pixel-art (1 s/d 6 baris) dengan plaque judul,
+      rivet kuningan, kartu kategori, slot well cekung & gelombang laut.
+    - 6 desain utama punya 4 frame gelombang/lampu laut (U+F000..F017).
+    - Slot 16x16 dicat navy opaque (menutup chest abu-abu vanilla generic_54,
+      sama seperti GUI bawaan CE) -> item, jumlah stack & hover tetap di atasnya.
+    - 23 ikon GUI custom (16x16 HD 4x = 64x64), 21 di antaranya ANIMASI
+      .png.mcmeta 8 frame (0.8 detik loop, interpolate: false -> tajam, no blur).
+      Termasuk 'wave_filler': slot kosong berisi animasi riak air laut!
+ 2. DeluxeMenus/gui_menus/cipi_nautical_menu.yml
+    - Demo aman: buka dengan /cipimenu (TIDAK menimpa /menu live kamu).
+ 3. EconomyShopGUI/cipi-esgui-snippet.yml
+    - Title & item-model siap tempel ke config.yml / sections.yml / shops/*.yml.
+
+KENAPA ANIMASI MEMAKAI ITEM .MCMETA?
+  Font bitmap Minecraft dijahit ke atlas statis -> .mcmeta di textures/font TIDAK
+  beranimasi di Java. Menyalahkan/reopen inventory tiap 0.4 detik bikin hover lore
+  kedip & reset kursor. Karena itu animasi utama dipasang di atlas ITEM (.mcmeta)
+  + wave_filler: halus, 0 lag, 0 flicker, jalan di Java & Bedrock.
+  Frame border _f0.._f3 tetap disediakan jika ingin dipakai per halaman/state.
+
+CARA PASANG (2 MENIT):
+ A. Ekstrak isi ZIP ke folder 'plugins/' (CraftEngine/resources/cipi_gui akan
+    dibuat baru; TIDAK menimpa cipi_ranks, TAB, LuckPerms, atau Essentials).
+ B. Pastikan di plugins/CraftEngine/config.yml:
+      resource-pack.cache-resource-files: false
+      bedrock.container.pocket-layout: classic
+ C. Hapus 'plugins/CraftEngine/cache/mcpacks_default.json' (opsional, disarankan).
+ D. Start server -> tunggu 'Done' -> di KONSOL jalankan:
+      ce reload all
+    Tunggu upload resource pack sukses, lalu jalankan:
+      dm reload
+ E. Disconnect -> masuk lagi -> Accept pack -> ketik: /cipimenu
+
+BEDROCK / HP:
+  Agar panel background muncul juga di Bedrock (bukan hanya ikonnya), pastikan
+  CraftEngine Geyser Extension ada di:
+      plugins/Geyser-Spigot/extensions/craftengine*.jar
+  Tanpa extension itu, Java tetap full panel + animasi; Bedrock tetap rapi karena
+  semua ikon memakai base material vanilla yang tematik (bukan paper polos).
+
+CARA MEMAKAI DI MENU LAIN (DeluxeMenus):
+  menu_title: '&f%shift_raw_-11%%image_raw_cipi_gui:menu_sub%'   (4 baris / size 36)
+  menu_title: '&f%shift_raw_-11%%image_raw_cipi_gui:menu_store%' (4 baris / size 36)
+  menu_title: '&f%shift_raw_-11%%image_raw_cipi_gui:generic_6%'  (6 baris / size 54)
+  Ikon: material: craftengine-cipi_gui:<nama_ikon>
+        (contoh: craftengine-cipi_gui:pearl, compass, key, nether, spawner,
+         vote, discord, coin, shard, next, prev, back, close, filler, wave_filler)
+  PENTING: DeluxeMenus memakai prefix 'craftengine-' (bukan 'craftengine:') dan
+  TIDAK membaca tag MiniMessage <shift:...> -> selalu pakai %shift_raw_-11%
+  atau karakter raw '\uf808\uf802' seperti pada contoh di atas!
+
+DAFTAR UKURAN YANG WAJIB COCOK DENGAN GAMBAR:
+  generic_1      -> size 9  (1 baris)
+  generic_2      -> size 18 (2 baris)
+  confirm        -> size 27 (3 baris)
+  generic_3      -> size 27 (3 baris)
+  menu_sub       -> size 36 (4 baris)
+  menu_store     -> size 36 (4 baris)
+  shop_sections_3-> size 27 (3 baris)
+  shop_sections  -> size 36 (4 baris)
+  generic_4      -> size 36 (4 baris)
+  generic_5      -> size 45 (5 baris)
+  menu_main      -> size 54 (6 baris)
+  shop_section   -> size 54 (6 baris)
+  generic_6      -> size 54 (6 baris)

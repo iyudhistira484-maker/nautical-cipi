@@ -4,6 +4,27 @@ Badge rank tekstur bergaya **Nautical Ranks** yang dibuat khusus untuk **CipiSMP
 
 ![Preview Chat & TAB](dist/preview-ingame.png)
 
+## Nautical Animated GUI Kit (v3.9 — Gaya Ginko Studio)
+
+Modul tambahan mandiri **`generate_gui.py` + `tools/nautical_gui.py`** (tidak menimpa `cipi_ranks`, TAB, LuckPerms, atau Essentials) untuk mereskin **DeluxeMenus 1.14.1** & **EconomyShopGUI 7.3.4** dengan gaya panel pixel-art penuh ala Ginko Studio dalam palet Nautical CipiSMP:
+
+![Preview Main Menu GUI](dist/preview-gui-main-menu.png)
+![Preview EconomyShopGUI](dist/preview-gui-shop.png)
+![Preview Store & Submenu 4 Baris](dist/preview-gui-store.png)
+![Preview Animasi GUI](dist/preview-gui-animated.gif)
+
+- **13 desain panel chest (1 s/d 6 baris, `size` 9..54):** `menu_main` (6), `menu_sub` (4), `menu_store` (4), `shop_sections` (4), `shop_sections_3` (3), `shop_section` (6 = 45 produk + nav bar), `confirm` (3), dan `generic_1..6`. Setiap panel punya plaque judul emas/lilac dengan finial jangkar/mutiara/koin, lampu laut berdenyut, tali tambang, kartu kategori ber-pita ombak, *slot well* cekung, bracket tombol beraksen, serta keel kuningan.
+- **31 glyph GUI dipatenkan di `U+F000..U+F01E`** (`minecraft:default`, `ascent: 18`, `height: 32 + 18*rows`, offset `<shift:-11>` = raw `\uf808\uf802`) — bebas tabrakan dengan rank `E700..E720`, spacer CE `E200+`, emoji `E000+`, dan offset `F800..F81D`. Enam desain utama punya **4 frame border** (`_f0.._f3`) untuk gelombang, lampu laut & kilau rivet. Path tekstur baru `cipi_gui:font/gui_v39/` sehingga kebal cache lama.
+- **Interior slot 16×16 dicat navy opaque** (`alpha=255`), diverifikasi terhadap `internal:item_browser.png` milik CraftEngine 26.11: menutup background abu-abu vanilla `generic_54`, sementara item, angka stack, durability & hover tetap tergambar di stratum lebih tinggi. Margin atas (di luar finial) dan bawah keel tetap transparan agar inventory pemain tidak pernah tertutup.
+- **23 ikon GUI CraftEngine (HD `64×64`, upscale 4× NEAREST dari pixel art `16×16`):** 21 di antaranya **animasi `.png.mcmeta` 8 frame** (`frametime: 2`, `interpolate: false` → loop 0,8 detik tajam tanpa blur): mutiara berkilau, kompas berayun, portal air berputar (`rtp`), peti harta terbuka (`crate`), kunci berkilau (`key`), api nether (`nether`), kurungan soul (`spawner`), bintang vote (`vote`), bubble chat mengetik (`discord`), koin berputar (`coin`), kristal melayang (`shard`), helm penyelam ber-gelembung (`profile`), permata shop (`shop`), panah `next`/`prev`/`back` berdenyut, tombol `close`/`confirm_yes`/`confirm_no`, dan **`wave_filler`** (riak air laut lembut di slot kosong). Dua sisanya statis: `next_off`/`prev_off` & `filler` (transparan + `hide_tooltip`).
+  - **Kenapa animasi utama di item `.mcmeta`?** Font bitmap Java dijahit ke atlas statis (`.mcmeta` di `textures/font/` tidak beranimasi). Reopen/paksa ganti title tiap 0,4 detik membuat hover lore kedip & mereset kursor. Animasi di atlas item berjalan mulus **0 lag, 0 flicker, Java + Bedrock**.
+  - Semua item memakai **base material vanilla yang tematik** (`heart_of_the_sea`, `compass`, `barrel`, `tripwire_hook`, `magma_cream`, `iron_bars`, `nether_star`, `feather`, `gold_ingot`, `amethyst_shard`, `golden_helmet`, `emerald`, `arrow`, `spectral_arrow`, `barrier`, `lime_dye`, `red_dye`, glass pane) sehingga Bedrock tanpa CE Geyser extension tetap rapi (bukan `paper` polos).
+- **Kompatibilitas terverifikasi dari source:**
+  - **DeluxeMenus 1.14.1** mem-parse legacy `&`/`&#RRGGBB` + PlaceholderAPI (**bukan MiniMessage**). Gunakan title `'&f%shift_raw_-11%%image_raw_cipi_gui:menu_main%'` (atau karakter raw seperti di `cipi_nautical_menu.yml`). Hook item CraftEngine di DeluxeMenus memakai prefix **`craftengine-`** → `material: craftengine-cipi_gui:pearl` (bukan `craftengine:`). `suppress_default_italics: true` sudah default aktif.
+  - **Bedrock/HP:** setiap glyph GUI memakai `bedrock.ui_image: true` + `bedrock.container.pocket-layout: classic` (sudah aktif di `CraftEngine-config-v148-SIAP-PAKAI.yml`). Agar panel background juga tergambar di Bedrock, pastikan CraftEngine Geyser Extension terpasang di `plugins/Geyser-Spigot/extensions/craftengine*.jar`.
+- **Isi `dist/CipiSMP-Nautical-GUI-Pack-v3.9.zip`:** `CraftEngine/resources/cipi_gui/`, demo aman `DeluxeMenus/gui_menus/cipi_nautical_menu.yml` (**`/cipimenu`**, tidak membajak `/menu` live), `EconomyShopGUI/cipi-esgui-snippet.yml` (varian title `size` 27/36/54 + `item-model`), dan `CARA-PAKAI-GUI.txt`. Varian `dist/CipiSMP-CE-GUI-Only-v3.9.zip` hanya berisi folder `cipi_gui/` untuk `plugins/CraftEngine/resources/`.
+- **Auto-patcher non-destruktif `tools/apply_cipi_gui.py`:** memetakan setiap menu DeluxeMenus & EconomyShopGUI ke panel sesuai `size`, mengganti filler kaca & tombol nav/fitur menjadi ikon animasi sambil **mempertahankan 100% `open_command`, `*_commands` (ASCII murni), `*_requirement`, harga, halaman, dan item shop**. Juga mendeteksi penyebab warning out-of-range shop `Test` (slot ≥ `size`). Default menulis ke folder output baru; `--in-place` membuat backup `*.bak-cipi`.
+
 ## Penyelarasan Config Live CipiSMP (v3.8 — Clean Scoreboard + Voxel 3D Logo)
 
 Seluruh file plugin di **`CipiSMP-CraftEngine-Server-Pack.zip`** (serta varian Vanilla & ItemsAdder) dibangun langsung di atas config asli dari arsip `main` (`templates/live/`), menyatu sebagai **satu UI kit dengan badge rank & logo voxel CIPI SMP** (Pink `#F472B6` → Lilac `#C084FC` → Sky `#7DD3FC` + highlight Ice `#F5F3FF` + aksen Gold `#FDE047`):
@@ -188,7 +209,13 @@ pip install -r requirements.txt
 python generate.py --style chunky
 python generate.py
 
-# Jalankan 13 pengujian otomatis (gunakan 'set -o pipefail' bila dipipe ke tail!)
+# Build Nautical Animated GUI Kit v3.9 (CraftEngine + DeluxeMenus + EconomyShopGUI)
+python generate_gui.py
+
+# Patch config live (non-destruktif -> folder plugins-cipi-patched/)
+python tools/apply_cipi_gui.py --plugins /path/to/plugins --out /path/to/plugins-cipi-patched
+
+# Jalankan 25 pengujian otomatis (gunakan 'set -o pipefail' bila dipipe ke tail!)
 python -m unittest discover -s tests -v
 ```
 
@@ -207,5 +234,5 @@ python -m unittest discover -s tests -v
 
 ## Status Verifikasi
 
-- ✅ **Sudah diverifikasi otomatis (13 unit test + CI):** validitas JSON/YAML, kecocokan 33 kode Unicode (21 rank + 12 glyph logo/UI) di ItemsAdder ↔ Vanilla Java ↔ CraftEngine ↔ Bedrock `.mcpack`, **kesamaan piksel 1:1 antara glyph logis Java dan sel Bedrock `glyph_E7.png`**, **logo voxel `640×416` tidak terpotong di keempat sisi + wordmark simetris piksel kiri=kanan + urutan chain scoreboard Bedrock→Java + alpha murni 0/255 (NEAREST 8×) + PNG 4K `3840×1920`**, **nol elemen bergaris (`─`, `┃`, `▰`, dsb.) di scoreboard/header/footer/animasi UI & semua slash command ASCII murni**, **sprite ping Nautical di ketiga pack Java (`ping_1` transparan penuh, `ping_5` tanpa hijau neon)**, pelestarian font vanilla (`include/default` & `unifont`), **21 gradasi isi & border unik**, bobot prefix LuckPerms, pelestarian 100% setting live di luar field yang di-patch, invariant layout 60 slot (fixed-slot tak menimpa `3-20`, skin hanya dari cache live), semua `%animation:...%` terdaftar & bossbar live identik, scoreboard 8 baris unik tanpa baris kosong, serta pelestarian 100% user, track, dan node non-prefix LuckPerms.
+- ✅ **Sudah diverifikasi otomatis (25 unit test + CI — 13 rank/TAB v3.8 + 12 GUI v3.9):** untuk GUI v3.9 diverifikasi dimensi kanvas `182×(32+18R)` untuk seluruh 13 layout, **interior 16×16 semua slot opaque `alpha=255`** (nol rembesan `generic_54` abu-abu) & margin bawah/atas transparan (inventory pemain tak tertutup), codepoint `U+F000..U+F01E` bebas tabrakan, strip animasi `.mcmeta` `64×512` 8 frame valid & benar-benar berubah antar-frame, YAML CraftEngine valid (31 images + 23 items), demo DeluxeMenus memakai prefix `craftengine-` tanpa MiniMessage & semua command ASCII murni dengan cakupan slot `0..53` tanpa tumpang tindih, patcher menjaga 100% command/requirement/harga + mendeteksi overflow `Test.yml`, serta rebuild 2× menghasilkan ZIP/PNG/GIF bit-identik. Untuk v3.8: validitas JSON/YAML, kecocokan 33 kode Unicode (21 rank + 12 glyph logo/UI) di ItemsAdder ↔ Vanilla Java ↔ CraftEngine ↔ Bedrock `.mcpack`, **kesamaan piksel 1:1 antara glyph logis Java dan sel Bedrock `glyph_E7.png`**, **logo voxel `640×416` tidak terpotong di keempat sisi + wordmark simetris piksel kiri=kanan + urutan chain scoreboard Bedrock→Java + alpha murni 0/255 (NEAREST 8×) + PNG 4K `3840×1920`**, **nol elemen bergaris (`─`, `┃`, `▰`, dsb.) di scoreboard/header/footer/animasi UI & semua slash command ASCII murni**, **sprite ping Nautical di ketiga pack Java (`ping_1` transparan penuh, `ping_5` tanpa hijau neon)**, pelestarian font vanilla (`include/default` & `unifont`), **21 gradasi isi & border unik**, bobot prefix LuckPerms, pelestarian 100% setting live di luar field yang di-patch, invariant layout 60 slot (fixed-slot tak menimpa `3-20`, skin hanya dari cache live), semua `%animation:...%` terdaftar & bossbar live identik, scoreboard 8 baris unik tanpa baris kosong, serta pelestarian 100% user, track, dan node non-prefix LuckPerms.
 - ✅ **Sudah berjalan di live Paper 26.3 (CraftEngine 26.11 v148 + TAB 6.2.1 + Geyser):** badge rank, bossbar, & format font `reference` terkonfirmasi tampil di game; v3.8 mengganti scoreboard 14 baris berlogo besar menjadi clean scoreboard 8 baris berikon + logo voxel 3D sesuai referensi. Setelah update v3.8, jalankan `tab reload` + `ce reload all`, lalu rejoin & accept pack (disarankan GUI Scale 2–3).
