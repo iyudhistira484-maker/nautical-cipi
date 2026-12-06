@@ -1,0 +1,26 @@
+# ============================================================
+# Edit di plugins/TAB/config.yml
+# Menggantikan daftar lama (owner,admin,mod,helper,builder,vip,default)
+# ============================================================
+scoreboard-teams:
+  sorting-types:
+    - "GROUPS:owner,co-owner,manager,sr-admin,admin,sr-moderator,moderator,helper,trainee,legend,elite,mvp,vip,default"
+    - "PLACEHOLDER_A_TO_Z:%player%"
+
+primary-group-finding-list:
+  - owner
+  - co-owner
+  - manager
+  - sr-admin
+  - admin
+  - sr-moderator
+  - moderator
+  - helper
+  - trainee
+  - legend
+  - elite
+  - mvp
+  - vip
+  - default
+
+# Setelah disimpan: /tab reload

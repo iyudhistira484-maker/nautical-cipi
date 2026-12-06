@@ -1,0 +1,85 @@
+# CipiSMP Nautical Ranks - LuckPerms (jalankan dari KONSOL server tanpa '/')
+# Prefix berisi karakter Unicode asli + &r agar badge tidak ketint warna chat lain.
+# Jika grup belum dibuat, hapus tanda '#' pada baris 'lp creategroup' yang diperlukan.
+# Berlaku untuk Java DAN Bedrock/Geyser tanpa placeholder tambahan.
+
+# [STAFF] OWNER -> grup 'owner' (U+E700)
+# lp creategroup owner
+lp group owner meta setprefix 1000 "&r &r"
+
+# [STAFF] CO-OWNER -> grup 'co-owner' (U+E701)
+# lp creategroup co-owner
+lp group co-owner meta setprefix 900 "&r &r"
+
+# [STAFF] MANAGER -> grup 'manager' (U+E702)
+# lp creategroup manager
+lp group manager meta setprefix 800 "&r &r"
+
+# [STAFF] SR-ADMIN -> grup 'sr-admin' (U+E703)
+# lp creategroup sr-admin
+lp group sr-admin meta setprefix 700 "&r &r"
+
+# [STAFF] ADMIN -> grup 'admin' (U+E704)
+# lp creategroup admin
+lp group admin meta setprefix 600 "&r &r"
+
+# [STAFF] SR-MOD -> grup 'sr-moderator' (U+E705)
+# lp creategroup sr-moderator
+lp group sr-moderator meta setprefix 500 "&r &r"
+
+# [STAFF] MOD -> grup 'moderator' (U+E706)
+# lp creategroup moderator
+lp group moderator meta setprefix 400 "&r &r"
+
+# [STAFF] HELPER -> grup 'helper' (U+E707)
+# lp creategroup helper
+lp group helper meta setprefix 300 "&r &r"
+
+# [STAFF] TRAINEE -> grup 'trainee' (U+E708)
+# lp creategroup trainee
+lp group trainee meta setprefix 200 "&r &r"
+
+# [DONASI] STAR CIPI -> grup 'legend' (U+E709)
+# lp creategroup legend
+lp group legend meta setprefix 140 "&r &r"
+
+# [DONASI] MILK CIPI -> grup 'elite' (U+E70A)
+# lp creategroup elite
+lp group elite meta setprefix 130 "&r &r"
+
+# [DONASI] POP CIPI -> grup 'mvp' (U+E70B)
+# lp creategroup mvp
+lp group mvp meta setprefix 120 "&r &r"
+
+# [DONASI] CUTE CIPI -> grup 'vip' (U+E70C)
+# lp creategroup vip
+lp group vip meta setprefix 110 "&r &r"
+
+# [MEMBER] MEMBER -> grup 'default' (U+E70D)
+lp group default meta setprefix 10 "&r &r"
+
+# [EXTRA] YOUTUBE -> grup 'youtube' (U+E70E)
+# lp creategroup youtube
+lp group youtube meta setprefix 150 "&r &r"
+
+# [EXTRA] TWITCH -> grup 'twitch' (U+E70F)
+# lp creategroup twitch
+lp group twitch meta setprefix 150 "&r &r"
+
+# [EXTRA] MEDIA -> grup 'media' (U+E710)
+# lp creategroup media
+lp group media meta setprefix 150 "&r &r"
+
+# [EXTRA] BUILDER -> grup 'builder' (U+E711)
+# lp creategroup builder
+lp group builder meta setprefix 90 "&r &r"
+
+# [EXTRA] DEVELOPER -> grup 'developer' (U+E712)
+# lp creategroup developer
+lp group developer meta setprefix 850 "&r &r"
+
+# [EXTRA] EVENT -> grup 'event' (U+E713)
+# lp creategroup event
+lp group event meta setprefix 80 "&r &r"
+
+lp sync

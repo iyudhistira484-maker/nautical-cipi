@@ -1,0 +1,114 @@
+# ============================================================
+# Drop-in: plugins/TAB/groups.yml (TAB v4/v5/v6)
+# Backup groups.yml lama dulu sebelum menimpa.
+# tabprefix/tagprefix memakai karakter Unicode langsung -> cocok Java + Geyser.
+# Jika ingin teks berwarna di atas kepala (nametag) alih-alih gambar,
+# ganti baris tagprefix dengan baris komentar MiniMessage di bawahnya.
+# ============================================================
+
+"owner":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<FF2E4C><b>OWNER</b> <r>"
+
+"co-owner":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<FF7A1A><b>CO-OWNER</b> <r>"
+
+"manager":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<D946EF><b>MANAGER</b> <r>"
+
+"sr-admin":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<F43F5E><b>SR-ADMIN</b> <r>"
+
+"admin":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<22C55E><b>ADMIN</b> <r>"
+
+"sr-moderator":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<3B82F6><b>SR-MOD</b> <r>"
+
+"moderator":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<06B6D4><b>MOD</b> <r>"
+
+"helper":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<84CC16><b>HELPER</b> <r>"
+
+"trainee":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<94A3B8><b>TRAINEE</b> <r>"
+
+"legend":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<FFC400><b>STAR CIPI</b> <r>"
+
+"elite":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<B79CFF><b>MILK CIPI</b> <r>"
+
+"mvp":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<2EC4FF><b>POP CIPI</b> <r>"
+
+"vip":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<FF5CB3><b>CUTE CIPI</b> <r>"
+
+"default":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<CBD5E1><b>MEMBER</b> <r>"
+
+"youtube":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<FF0033><b>YOUTUBE</b> <r>"
+
+"twitch":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<9146FF><b>TWITCH</b> <r>"
+
+"media":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<38BDF8><b>MEDIA</b> <r>"
+
+"builder":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<F59E0B><b>BUILDER</b> <r>"
+
+"developer":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<6366F1><b>DEVELOPER</b> <r>"
+
+"event":
+  tabprefix: "&r &r"
+  tagprefix: "&r &r"
+  # tagprefix: "<10B981><b>EVENT</b> <r>"
+
+_DEFAULT_:
+  tabprefix: "%luckperms_prefix% "
+  tagprefix: "%luckperms_prefix% "
+  customtabname: "%player%"
+  tabsuffix: "%luckperms_suffix%"
+  tagsuffix: "%luckperms_suffix%"

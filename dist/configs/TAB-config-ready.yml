@@ -1,0 +1,284 @@
+# [CIPI RANKS] Berdasarkan CipiSMP-TAB-config-1bar.yml (17 Nov 2026).
+# [CIPI RANKS] HANYA 2 bagian yang diubah: scoreboard-teams.sorting-types
+# [CIPI RANKS] dan primary-group-finding-list. Cek tanggal config live-mu dulu
+# [CIPI RANKS] sebelum menimpa agar perubahan lain setelah 17 Nov tidak hilang.
+header-footer:
+  enabled: true
+  designs:
+    world-test:
+      display-condition: '%world%=test'
+      header:
+        - Test header in world 'test'
+      footer:
+        - Test footer in world 'test'
+    default:
+      header:
+        - '%animation:Separator_Long%'
+        - '                    %animation:Brand_Title%&r                    '
+        - '&7ʏᴏᴜ ᴀʀᴇ ᴘʟᴀʏɪɴɢ ᴏɴ &fᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ'
+        - '&r'
+      footer:
+        - ''
+        - '%animation:Announcement_Line1%'
+        - ''
+        - '%animation:Announcement_Line2%'
+        - '%animation:Announcement_Line3%'
+        - ''
+        - '%animation:Timer%'
+        - '%animation:Separator_Long%'
+
+tablist-name-formatting:
+  enabled: true
+  disable-condition: '%world%=disabledworld'
+
+scoreboard-teams:
+  enabled: true
+  enable-collision: true
+  invisible-nametags: false
+  sorting-types:
+    - "GROUPS:owner,co-owner,manager,sr-admin,admin,sr-moderator,moderator,helper,trainee,legend,elite,mvp,vip,default"
+    - PLACEHOLDER_A_TO_Z:%player%
+  case-sensitive-sorting: true
+  can-see-friendly-invisibles: false
+  disable-condition: '%world%=disabledworld'
+
+playerlist-objective:
+  enabled: true
+  value: '%ping%'
+  fancy-value: '&7• &f%ping%&7ms'
+  title: TAB
+  render-type: INTEGER
+  disable-condition: '%world%=disabledworld'
+
+belowname-objective:
+  enabled: false
+  value: '%health%'
+  title: '&cHealth'
+  fancy-value: '&c%health%'
+  fancy-value-default: NPC
+  disable-condition: '%world%=disabledworld'
+
+prevent-spectator-effect:
+  enabled: false
+
+bossbar:
+  enabled: true
+  toggle-command: /bossbar
+  remember-toggle-choice: true
+  hidden-by-default: false
+  bars:
+
+    BrandBar:
+      style: '%animation:BB_Style_Wave%'
+      color: '%animation:BB_Color_PinkBlue%'
+      progress: '%animation:BB_Progress_Breath%'
+      # versi lama (3 bar): text: '%animation:BB_Text_Brand%'  (diarsipkan, tidak dihapus)
+      # 1 bar permanen: yang bergantian hanya TEKS-nya, barnya tidak pernah hilang.
+      #   BossbarText = 150 frame x 500 ms = 75 detik satu loop:
+      #   BRAND 0-12s | jeda 12-15s | INFO promo 15-39s | SHARD 39-57s | jeda 57-60s
+      #   | SPARKLE 60-72s | jeda 72-75s
+      text: '%animation:BossbarText%'
+
+    InfoBar:
+      display-condition: '%player%=__PARK__'   # DIPARKIR (isi bar tetap utuh; hapus baris ini untuk mengaktifkan lagi)
+      style: '%animation:BB_Style_Notch%'
+      color: '%animation:BB_Color_BluePink%'
+      progress: '100'
+      text: '%animation:BB_Text_Info%'
+
+    SparkleBar:
+      display-condition: '%player%=__PARK__'   # DIPARKIR (isi bar tetap utuh; hapus baris ini untuk mengaktifkan lagi)
+      style: PROGRESS
+      color: '%animation:BB_Color_Magenta%'
+      progress: '%animation:BB_Progress_Sparkle%'
+      text: '%animation:BB_Text_Sparkle%'
+
+scoreboard:
+  enabled: true
+  toggle-command: /sbtoggle
+  remember-toggle-choice: false
+  hidden-by-default: false
+  delay-on-join-milliseconds: 0
+  scoreboards:
+    scoreboard-1.20.3+:
+      title: '%animation:SB_Title%'
+      lines:
+        - '%animation:Separator%'
+        - ' %animation:Clock% &f%time% &7&o%date%'
+        - '   %animation:SB_Heading_Profile%'
+        - ' %animation:Bullet% &7ʀᴀɴᴋ      &r%luckperms_prefix%'
+        - ' %animation:Bullet% &7ʙᴀʟᴀɴᴄᴇ   &#5CFC76$%vault_eco_balance_commas%'
+        - ' %animation:Bullet% &7ѕʜᴀʀᴅѕ    &#DDFC5C%donutshard_balance%'
+        - '   %animation:SB_Heading_Stats%'
+        - ' %animation:Bullet% &7ᴋɪʟʟѕ     &#F5CD58%statistic_player_kills%'
+        - ' %animation:Bullet% &7ᴅᴇᴀᴛʜѕ    &#F59458%statistic_deaths%'
+        - ' %animation:Bullet% &7ᴄʟᴀɪᴍꜱ    &#58ACF5%griefprevention_remainingclaims_formatted%'
+        - ' %animation:Bullet% &7ᴀʀᴇᴀ     &#58ACF5%griefprevention_currentclaim_ownername%'
+        - '   %animation:SB_Heading_Server%'
+        - ' %animation:Bullet% &7ᴏɴʟɪɴᴇ    &f%online%&7/&f%server_max_players% &8• &7%ping%&7ms'
+        - '%animation:Separator%'
+        - '⇾ <gradient:#7DD3FC:#38BDF8><b>ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</b></gradient>'
+
+layout:
+  enabled: true
+  direction: COLUMNS
+  default-skin: mineskin:37e93c8e12cd426cb28fce31969e0674
+  enable-remaining-players-text: true
+  remaining-players-text: '&7… and &f%s &7more'
+  empty-slot-ping-value: 10
+
+  layouts:
+    default:
+      fixed-slots:
+        - '2|  %animation:Brand_Title%|texture:879e54cbe87867d14b2fbdf3f1870894352048dfecd962846dea893b2154c85'
+        - '3| <#7DB7E5>➥ &7ᴛᴏᴛᴀʟ ᴘʟᴀʏᴇʀꜱ &8• &f%online%'
+        - '4| <#7DB7E5>➥ &7ᴡᴏʀʟᴅ &8• &f%world%'
+
+        - '43|  <gradient:#7DB7E5:#AED3F1>&lʏᴏᴜʀ ꜱᴛᴀᴛɪꜱᴛɪᴄꜱ</gradient>|texture:8a6d2f471b54047148b355255c7f556e2187fd4e8338b111dbf3adcd2850c498'
+        - '45| <#7DB7E5>🗡 &7ᴋɪʟʟꜱ &8• &f%statistic_player_kills%'
+        - '46| <#7DB7E5>☠ &7ᴅᴇᴀᴛʜꜱ &8• &f%statistic_deaths%'
+        - '47| <#7DB7E5>🪙 &7ʙᴀʟᴀɴᴄᴇ &8• &f$%vault_eco_balance_commas%'
+        - '48| <#7DB7E5>⛏ &7ʙʟᴏᴄᴋꜱ ʙʀᴏᴋᴇɴ &8• &f%statistic_mine_block%'
+        - '49| <#7DB7E5>⌚ &7ᴘʟᴀʏᴛɪᴍᴇ &8• &f%statistic_time_played%'
+
+        - '52|  <gradient:#7DB7E5:#AED3F1>&lꜱᴇʀᴠᴇʀ ɪɴꜰᴏʀᴍᴀᴛɪᴏɴ</gradient>|texture:b0f10e85418e334f82673eb4940b208ecaee0c95c287685e9eaf24751a315bfa'
+        - '54| <#7DB7E5>🌊 &7ᴛᴘꜱ &8• &f%server_tps_1_colored%'
+        - '55| <#7DB7E5>☁ &7ʀᴀᴍ &8• &f%server_ram_used%&8/&f%server_ram_max% MB'
+        - '56| <#7DB7E5>☂ &7ᴜᴘᴛɪᴍᴇ &8• &f%server_uptime%'
+        - '57| <#7DB7E5>🏹 &7ᴠᴇʀꜱɪᴏɴ &8• &f1.0'
+        - '58| <#7DB7E5>📶 &7ᴘɪɴɢ &8• &f%ping%&7ms'
+
+        - '63|  <gradient:#7DB7E5:#AED3F1>&lѕᴛᴏʀᴇ ѕᴀʟᴇ ɴᴏᴡ ᴏɴ</gradient>|texture:6d7f5e2e5235b679f8db9c42e859c88aa7827b1fb5182c07703c456e9125cf5f'
+        - '65| &7ᴡᴇ ᴄᴜʀʀᴇɴᴛʟʏ ʜᴀᴠᴇ ᴀ'
+        - '66| &f30%% &7ᴏꜰꜰ ѕᴀʟᴇ ᴏɴ ᴀʟʟ'
+        - '67| &7ɪᴛᴇᴍѕ ᴏɴ ᴏᴜʀ ѕᴛᴏʀᴇ.'
+        - '68| &7ᴄʜᴇᴄᴋ ɪᴛ ᴏᴜᴛ ɴᴏᴡ!'
+        - '69| <gradient:#7DB7E5:#AED3F1>ѕᴛᴏʀᴇ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
+
+        - '72|  <gradient:#7DB7E5:#AED3F1>&lꜱᴇʀᴠᴇʀ ᴀɴɴᴏᴜɴᴄᴇᴍᴇɴᴛ</gradient>|texture:3fdfd1d694c2b4368fec021b954f2e899c6c5d308e402a6a197bf4057d6da50'
+        - '74| &7ᴊᴏɪɴ ᴏᴜʀ ᴅɪꜱᴄᴏʀᴅ ᴛᴏ'
+        - '75| &7ꜱᴛᴀʏ ᴜᴘ ᴛᴏ ᴅᴀᴛᴇ ᴡɪᴛʜ'
+        - '76| &7ᴛʜᴇ ʟᴀᴛᴇꜱᴛ ɴᴇᴡꜱ, ᴇᴠᴇɴᴛꜱ,'
+        - '77| &7& ᴜᴘᴅᴀᴛᴇꜱ ꜰʀᴏᴍ ᴜꜱ!'
+        - '78| <gradient:#7DB7E5:#AED3F1>ᴅɪꜱᴄᴏʀᴅ.ᴄɪᴘɪsᴍᴘ.ᴍʏ.ɪᴅ</gradient>'
+
+      groups:
+        players:
+          slots:
+            - 5-40
+
+ping-spoof:
+  enabled: false
+  value: 0
+
+global-playerlist:
+  enabled: false
+  display-others-as-spectators: false
+  display-vanished-players-as-spectators: true
+  isolate-unlisted-servers: false
+  update-latency: false
+  spy-servers:
+    - spyserver1
+    - spyserver2
+  server-groups:
+    lobbies:
+      - lobby1
+      - lobby2
+    group2:
+      - server1
+      - server2
+
+placeholders:
+  date-format: E, MMM dd
+  time-format: '[HH:mm:s/ h:mm a]'
+  time-offset: 0
+  register-tab-expansion: false
+  locale: en-US
+
+placeholder-output-replacements:
+  '%essentials_vanished%':
+    'yes': '&7| Vanished'
+    'no': ''
+
+conditions:
+  nick:
+    conditions:
+      - '%player%=%essentials_nickname%'
+    true: '%player%'
+    false: ~%essentials_nickname%
+
+placeholder-refresh-intervals:
+  default-refresh-interval: 500
+  '%server_uptime%': 1000
+  '%server_tps_1_colored%': 1000
+  '%server_unique_joins%': 5000
+  '%player_health%': 200
+  '%player_ping%': 1000
+  '%vault_prefix%': 1000
+  '%rel_factionsuuid_relation_color%': 1000
+
+assign-groups-by-permissions: false
+
+primary-group-finding-list:
+  - owner
+  - co-owner
+  - manager
+  - sr-admin
+  - admin
+  - sr-moderator
+  - moderator
+  - helper
+  - trainee
+  - legend
+  - elite
+  - mvp
+  - vip
+  - default
+
+permission-refresh-interval: 1000
+debug: false
+
+mysql:
+  enabled: false
+  host: 127.0.0.1
+  port: 3306
+  database: tab
+  username: user
+  password: password
+  useSSL: true
+
+proxy-support:
+  enabled: false
+  type: PLUGIN
+  plugin:
+    name: RedisBungee
+  redis:
+    url: redis://:password@localhost:6379/0
+  rabbitmq:
+    exchange: plugin
+    url: amqp://guest:guest@localhost:5672/%2F
+  channel-name-suffix: custom
+
+components:
+  minimessage-support: true
+  disable-shadow-for-heads: true
+
+config-version: 6
+
+per-world-playerlist:
+  enabled: false
+  allow-bypass-permission: false
+  ignore-effect-in-worlds:
+    - ignoredworld
+    - build
+  shared-playerlist-world-groups:
+    lobby:
+      - lobby1
+      - lobby2
+    minigames:
+      - paintball
+      - bedwars
+
+compensate-for-packetevents-bug: false
+use-bukkit-permissions-manager: false
+use-online-uuid-in-tablist: true

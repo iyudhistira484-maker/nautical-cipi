@@ -1,0 +1,36 @@
+{
+  "namespace": "cipi_ranks",
+  "unicode_page": "E7",
+  "default_style": "compact",
+  "upscale": 4,
+  "bedrock_manifest": {
+    "name": "CipiSMP Nautical Ranks",
+    "description": "Badge rank Nautical-style untuk CipiSMP (Java + Geyser/Bedrock)",
+    "header_uuid": "7c190000-0000-4000-8000-c1915af00001",
+    "module_uuid": "7c190000-0000-4000-8000-c1915af00002"
+  },
+  "ranks": [
+    { "id": "owner",       "group": "owner",       "label": "OWNER",      "color": "#FF2E4C", "icon_left": "crown",   "weight": 1000, "category": "staff",  "tab_sort": true },
+    { "id": "co_owner",    "group": "co-owner",    "label": "CO-OWNER",   "color": "#FF7A1A", "icon_left": "cross",   "weight": 900,  "category": "staff",  "tab_sort": true },
+    { "id": "manager",     "group": "manager",     "label": "MANAGER",    "color": "#D946EF", "icon_left": "gem",     "weight": 800,  "category": "staff",  "tab_sort": true },
+    { "id": "sr_admin",    "group": "sr-admin",    "label": "SR-ADMIN",   "color": "#F43F5E", "icon_left": "",        "weight": 700,  "category": "staff",  "tab_sort": true },
+    { "id": "admin",       "group": "admin",       "label": "ADMIN",      "color": "#22C55E", "icon_left": "",        "weight": 600,  "category": "staff",  "tab_sort": true },
+    { "id": "sr_mod",      "group": "sr-moderator","label": "SR-MOD",     "color": "#3B82F6", "icon_left": "",        "weight": 500,  "category": "staff",  "tab_sort": true },
+    { "id": "mod",         "group": "moderator",   "label": "MOD",        "color": "#06B6D4", "icon_left": "",        "weight": 400,  "category": "staff",  "tab_sort": true },
+    { "id": "helper",      "group": "helper",      "label": "HELPER",     "color": "#84CC16", "icon_left": "",        "weight": 300,  "category": "staff",  "tab_sort": true },
+    { "id": "trainee",     "group": "trainee",     "label": "TRAINEE",    "color": "#94A3B8", "icon_left": "",        "weight": 200,  "category": "staff",  "tab_sort": true },
+
+    { "id": "star_cipi",   "group": "legend",      "label": "STAR CIPI",  "color": "#FFC400", "icon_left": "star",    "weight": 140,  "category": "donasi", "tab_sort": true, "store_name": "Star Cipi",  "price_idr": 100000 },
+    { "id": "milk_cipi",   "group": "elite",       "label": "MILK CIPI",  "color": "#B79CFF", "icon_left": "gem",     "weight": 130,  "category": "donasi", "tab_sort": true, "store_name": "Milk Cipi",  "price_idr": 60000 },
+    { "id": "pop_cipi",    "group": "mvp",         "label": "POP CIPI",   "color": "#2EC4FF", "icon_left": "sparkle", "weight": 120,  "category": "donasi", "tab_sort": true, "store_name": "Pop Cipi",   "price_idr": 30000 },
+    { "id": "cute_cipi",   "group": "vip",         "label": "CUTE CIPI",  "color": "#FF5CB3", "icon_left": "heart",   "weight": 110,  "category": "donasi", "tab_sort": true, "store_name": "Cute Cipi",  "price_idr": 10000 },
+    { "id": "member",      "group": "default",     "label": "MEMBER",     "color": "#CBD5E1", "icon_left": "",        "weight": 10,   "category": "member", "tab_sort": true },
+
+    { "id": "youtube",     "group": "youtube",     "label": "YOUTUBE",    "color": "#FF0033", "icon_left": "cross",   "weight": 150,  "category": "extra",  "tab_sort": false },
+    { "id": "twitch",      "group": "twitch",      "label": "TWITCH",     "color": "#9146FF", "icon_left": "",        "weight": 150,  "category": "extra",  "tab_sort": false },
+    { "id": "media",       "group": "media",       "label": "MEDIA",      "color": "#38BDF8", "icon_left": "sparkle", "weight": 150,  "category": "extra",  "tab_sort": false },
+    { "id": "builder",     "group": "builder",     "label": "BUILDER",    "color": "#F59E0B", "icon_left": "",        "weight": 90,   "category": "extra",  "tab_sort": false },
+    { "id": "developer",   "group": "developer",   "label": "DEVELOPER",  "color": "#6366F1", "icon_left": "",        "weight": 850,  "category": "extra",  "tab_sort": false },
+    { "id": "event",       "group": "event",       "label": "EVENT",      "color": "#10B981", "icon_left": "star",    "weight": 80,   "category": "extra",  "tab_sort": false }
+  ]
+}

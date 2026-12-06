@@ -1,0 +1,10 @@
+# plugins/Essentials/config.yml -> bagian chat:
+# EssentialsX + Vault + LuckPerms otomatis memasukkan prefix ke {DISPLAYNAME}
+# selama 'add-prefix-suffix: true' (default) dan plugin Vault terpasang.
+chat:
+  radius: 0
+  add-prefix-suffix: true
+  format: '&r{DISPLAYNAME} &7&o» &r{MESSAGE}'
+
+# Kalau {DISPLAYNAME} tidak menampilkan badge, pakai placeholder eksplisit (butuh EssentialsXChat + Vault):
+#   format: '&r%luckperms_prefix% &r{USERNAME} &7&o» &r{MESSAGE}'

@@ -1,0 +1,49 @@
+================================================================
+ CipiSMP Nautical Ranks — CARA PAKAI SINGKAT (Java + Geyser)
+ Dibuat: 6 Desember 2026 · Style default: compact (9px, ascent 8)
+================================================================
+
+ISI FOLDER INI
+--------------
+1. CipiSMP-Ranks-ItemsAdder.zip   -> PAKAI INI untuk server CipiSMP (ItemsAdder)
+2. CipiSMP-Ranks-Bedrock.mcpack   -> WAJIB untuk pemain HP/Bedrock (Geyser)
+3. CipiSMP-Ranks-Java-Vanilla.zip -> Alternatif TANPA ItemsAdder (abaikan jika pakai ItemsAdder)
+4. CipiSMP-Ranks-Configs.zip      -> Isi perintah LuckPerms + config TAB + EssentialsX
+5. preview-badges.png / preview-ingame.png -> Gambar contoh 20 badge
+
+LANGKAH PASANG (BACKUP DULU SEBELUM MENGUBAH!)
+----------------------------------------------
+1. ITEMSADDER
+   - Ekstrak CipiSMP-Ranks-ItemsAdder.zip ke dalam plugins/ItemsAdder/
+     sehingga terbentuk: plugins/ItemsAdder/contents/cipi_ranks/...
+   - Jalankan: /iazip
+   - Upload ulang generated.zip baru ke Dropbox/hosting kamu & update URL di
+     ItemsAdder/config.yml (karena servermu pakai external-host).
+
+2. GEYSER / BEDROCK
+   - Taruh CipiSMP-Ranks-Bedrock.mcpack ke: plugins/Geyser-Spigot/packs/
+
+3. LUCKPERMS (dari CipiSMP-Ranks-Configs.zip)
+   - Buka configs/luckperms-commands.txt, jalankan baris perintahnya dari
+     KONSOL Pterodactyl TANPA tanda '/' (aktifkan 'lp creategroup' hanya jika
+     grupnya belum ada).
+   - ATAU lewat /lp editor: pakai karakter di tabel glyph-map.md dengan format:
+     prefix.<berat>.&r<karakter> &r
+
+4. TAB (dari CipiSMP-Ranks-Configs.zip)
+   - Backup plugins/TAB/groups.yml lama -> ganti dengan configs/TAB-groups.yml
+   - Di plugins/TAB/config.yml: ganti 'sorting-types' & 'primary-group-finding-list'
+     sesuai configs/TAB-config-snippet.yml (atau pakai TAB-config-ready.yml jika
+     config live-mu belum berubah sejak versi Drive 17 Nov 2026).
+   - Jalankan: /tab reload
+
+5. RESTART SERVER PENUH (wajib agar Geyser memuat .mcpack baru)
+
+CATATAN
+-------
+- Jangan aktifkan pack Vanilla Java terpisah jika sudah pakai pack ItemsAdder.
+- Di Discord/konsol karakter badge terlihat kotak kosong — itu normal.
+- Jika ingin ganti warna/teks/ikon: edit ranks.json di repo GitHub lalu jalankan
+  generate.py (8 unit test otomatis tersedia).
+- Sudah lolos validasi file/JSON/YAML/dimensi/kode Unicode otomatis; tetap tes
+  dengan 1 akun Java + 1 akun Bedrock setelah restart pertama.
