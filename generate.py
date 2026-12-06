@@ -645,13 +645,25 @@ def render_ingame_preview(cfg: dict, logicals: dict[str, Image.Image]) -> Path:
     return out
 
 
-def zip_dir(src_dir: Path, zip_path: Path, strip_prefix: Path | None = None) -> None:
+ZIP_FIXED_DATE = (2026, 1, 1, 0, 0, 0)
+
+
+def write_deterministic_zip(zip_path: Path, entries: list[tuple[Path, str]]) -> None:
+    """Write a byte-for-byte reproducible zip regardless of file mtime/OS."""
     zip_path.parent.mkdir(parents=True, exist_ok=True)
-    base = strip_prefix or src_dir
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        for p in sorted(src_dir.rglob("*")):
-            if p.is_file():
-                zf.write(p, p.relative_to(base).as_posix())
+        for src, arcname in sorted(entries, key=lambda item: item[1]):
+            info = zipfile.ZipInfo(arcname, date_time=ZIP_FIXED_DATE)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.create_system = 3  # Unix
+            info.external_attr = 0o100644 << 16
+            zf.writestr(info, src.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+
+
+def zip_dir(src_dir: Path, zip_path: Path, strip_prefix: Path | None = None) -> None:
+    base = strip_prefix or src_dir
+    entries = [(p, p.relative_to(base).as_posix()) for p in src_dir.rglob("*") if p.is_file()]
+    write_deterministic_zip(zip_path, entries)
 
 
 def validate_outputs(cfg: dict, logicals: dict[str, Image.Image], rendered: dict[str, Image.Image]) -> None:
@@ -705,10 +717,9 @@ def main() -> int:
     zip_dir(vanilla_root, DIST / f"CipiSMP-Ranks-Java-Vanilla{suffix}.zip")
     zip_dir(bedrock_root, DIST / f"CipiSMP-Ranks-Bedrock{suffix}.mcpack")
 
-    with zipfile.ZipFile(DIST / "CipiSMP-Ranks-Configs.zip", "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        for p in sorted((DIST / "configs").glob("*")):
-            zf.write(p, f"configs/{p.name}")
-        zf.write(DIST / "glyph-map.md", "glyph-map.md")
+    config_entries = [(p, f"configs/{p.name}") for p in (DIST / "configs").glob("*") if p.is_file()]
+    config_entries.append((DIST / "glyph-map.md", "glyph-map.md"))
+    write_deterministic_zip(DIST / "CipiSMP-Ranks-Configs.zip", config_entries)
 
     quickstart = ROOT / "templates" / "CARA-PAKAI.txt"
     if quickstart.is_file():
