@@ -22,7 +22,11 @@ DESAIN BARU (FLAT PIXEL ART, TANPA GRADASI / NEON BERANTAKAN):
       membuat container_1..6.png di Bedrock/HP!
  4. 30 layout (51 glyph U+F000..U+F032) + 33 ikon CraftEngine (64x64 HD 4x):
     - 30 ikon ANIMASI .png.mcmeta 8 frame (0.8 detik loop, interpolate: false).
-    - Semua ikon memakai outline 1px tegas & ramp warna datar 3-nada (alpha 0/255).
+    - Semua 33 ikon DIGAMBAR ULANG sebagai pixel-grid 16x16 eksplisit (tools/gui_icons.py):
+      outline tinta 1px sudah tertanam di grid (tanpa auto-outline/dilasi prosedural),
+      siluet simetris (gear settings 8 gigi, kompas, jam, bintang vote, hati, piala,
+      permata, shard, tengkorak), 0 piksel terlepas, ramp datar 3-4 nada (alpha 0/255).
+    - Lihat perbandingan frame 0 vs frame 2 semua ikon di dist/preview-gui-icons.png.
     - Shift judul DIPERBAIKI: \uf80a = tepat -11px (sebelumnya \uf808\uf802 = -12px, geser 1px).
     - Karang + rumput laut bergoyang keluar bingkai kanan (menu_main, menu_store, missions_6)
       digambar pada kanvas 214px mulai container x=173 -> NOL piksel menutupi item slot,

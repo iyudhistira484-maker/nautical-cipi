@@ -9,6 +9,7 @@ Outputs:
   dist/preview-gui-shop.png                 (mockup EconomyShopGUI — parchment 45 slots)
   dist/preview-gui-store.png                (mockup /shopkey — 3 illustrated cards)
   dist/preview-gui-animated.gif             (animasi gelembung Kraken + item .mcmeta)
+  dist/preview-gui-icons.png                (33 ikon pixel-grid 16x16: frame 0 vs frame 2)
   dist/gui-codepoints.md                    (tabel U+F000..F022 + contoh title)
 """
 from __future__ import annotations
@@ -26,10 +27,15 @@ from PIL import Image, ImageDraw
 from generate import ROOT, write_deterministic_zip
 from tools.gui_palette import (
     GOLD,
+    GOLD_HI,
     ICE,
     INK,
     LILAC,
     MINT,
+    PARCH_GRID,
+    PARCH_HI,
+    PARCH_SHADE,
+    PARCH_SLOT,
     PINK,
     ROSE,
     ROSE_DEEP,
@@ -746,7 +752,46 @@ def render_previews(layouts: dict[str, GuiSpec], live_dir: Path | None = None) -
     missions_path = DIST / "preview-gui-missions.png"
     _frame_card(scene_missions, "ISLAND MISSIONS - SCROLL VERTIKAL (6 BARIS)", "FINIAL EMAS DI PUNCAK + PLAQUE KANAN + KARANG").convert("RGB").save(missions_path, optimize=True)
 
-    return [main_path, crate_path, shop_path, store_path, guide_path, missions_path, gif_path]
+    # 8. Icon showcase — all 33 hand-placed 16x16 pixel-grid icons (frame 0 vs frame 2)
+    CW, CH, COLS = 72, 46, 6
+    keys = list(ITEM_SPECS)
+    nrows = (len(keys) + COLS - 1) // COLS
+    sheet = Image.new("RGBA", (COLS * CW + 4, nrows * CH + 4), rgba("#2A1A12"))
+    sd = ImageDraw.Draw(sheet)
+    for idx, key in enumerate(keys):
+        cx = 2 + (idx % COLS) * CW
+        cy = 2 + (idx // COLS) * CH
+        sd.rectangle((cx + 1, cy + 1, cx + CW - 2, cy + CH - 2), fill=PARCH_SHADE, outline=WOOD_OUTLINE)
+        sd.rectangle((cx + 3, cy + 3, cx + CW - 4, cy + 25), fill=PARCH_HI, outline=PARCH_GRID)
+        for wi, fr in enumerate((0, 2 if ITEM_SPECS[key].animated else 0)):
+            wx = cx + 6 + wi * 34
+            sd.rectangle((wx - 1, cy + 4, wx + 16, cy + 21), fill=PARCH_SLOT, outline=PARCH_GRID)
+            if key != "filler":
+                sheet.alpha_composite(render_item_logical(key, fr), (wx, cy + 5))
+        # 3-state frame indicator (lit = animated)
+        anim = ITEM_SPECS[key].animated
+        for di in range(3):
+            dot_col = (SKY if di != 1 else GOLD_HI) if anim else PARCH_GRID
+            sd.rectangle((cx + 59 + di * 3, cy + 6, cx + 60 + di * 3, cy + 7), fill=dot_col)
+        tw = text_pixel_width(key.upper())
+        draw_pixel_text_left(
+            sheet, cx + (CW - tw) // 2, cy + 30, key.upper(),
+            top=WOOD_OUTLINE, bottom=None, outline=None, shadow=None,
+        )
+        for wi, cap in enumerate(("F0", "F2" if anim else "--")):
+            cap_w = text_pixel_width(cap)
+            well_cx = cx + 6 + wi * 34 + 8
+            draw_pixel_text_left(
+                sheet, well_cx - cap_w // 2, cy + 37, cap,
+                top=rgba("#7C5A3C"), bottom=None, outline=None, shadow=None,
+            )
+    icons_path = DIST / "preview-gui-icons.png"
+    _frame_card(
+        sheet, "33 IKON PIXEL-GRID 16X16 (HAND-PLACED)",
+        "F0 VS F2 - OUTLINE 1PX UTUH & SIMETRIS", scale=2,
+    ).convert("RGB").save(icons_path, optimize=True)
+
+    return [main_path, crate_path, shop_path, store_path, guide_path, missions_path, gif_path, icons_path]
 
 
 def write_docs(layouts: dict[str, GuiSpec]) -> tuple[Path, Path]:
@@ -777,7 +822,11 @@ DESAIN BARU (FLAT PIXEL ART, TANPA GRADASI / NEON BERANTAKAN):
       membuat container_1..6.png di Bedrock/HP!
  4. {len(layouts)} layout ({len(CODEPOINTS)} glyph U+F000..U+{last_cp:04X}) + {len(ITEM_SPECS)} ikon CraftEngine (64x64 HD 4x):
     - {sum(1 for s in ITEM_SPECS.values() if s.animated)} ikon ANIMASI .png.mcmeta 8 frame (0.8 detik loop, interpolate: false).
-    - Semua ikon memakai outline 1px tegas & ramp warna datar 3-nada (alpha 0/255).
+    - Semua 33 ikon DIGAMBAR ULANG sebagai pixel-grid 16x16 eksplisit (tools/gui_icons.py):
+      outline tinta 1px sudah tertanam di grid (tanpa auto-outline/dilasi prosedural),
+      siluet simetris (gear settings 8 gigi, kompas, jam, bintang vote, hati, piala,
+      permata, shard, tengkorak), 0 piksel terlepas, ramp datar 3-4 nada (alpha 0/255).
+    - Lihat perbandingan frame 0 vs frame 2 semua ikon di dist/preview-gui-icons.png.
     - Shift judul DIPERBAIKI: \\uf80a = tepat -11px (sebelumnya \\uf808\\uf802 = -12px, geser 1px).
     - Karang + rumput laut bergoyang keluar bingkai kanan (menu_main, menu_store, missions_6)
       digambar pada kanvas 214px mulai container x=173 -> NOL piksel menutupi item slot,

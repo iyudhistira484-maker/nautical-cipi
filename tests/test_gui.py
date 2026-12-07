@@ -389,6 +389,7 @@ class TestNauticalGuiV39(unittest.TestCase):
             ROOT / "dist" / "preview-gui-guide.png",
             ROOT / "dist" / "preview-gui-missions.png",
             ROOT / "dist" / "preview-gui-animated.gif",
+            ROOT / "dist" / "preview-gui-icons.png",
             ROOT / "dist" / "gui-codepoints.md",
             ROOT / "dist" / "CipiSMP-Live-Configs-Patched-v3.9.zip",
             ROOT / "dist" / "live-patch-report.json",
@@ -668,6 +669,60 @@ class TestNauticalGuiV39(unittest.TestCase):
             right_gold = sum(1 for x in range(171, 180) if px[x, 8][3] == 255 and px[x, 8][0] > 150)
             self.assertGreaterEqual(left_gold, 4, f"{key} finial kiri tertutup")
             self.assertGreaterEqual(right_gold, 4, f"{key} finial kanan tertutup")
+
+    def test_17_hand_placed_icons_have_clean_outlines_and_margins(self) -> None:
+        """Anti-'AI-slop' contract: explicit 16x16 pixel grids, no jagged auto-outlines."""
+        from collections import deque
+
+        from tools.gui_icons import INK_ICON
+
+        symmetric_f0 = {
+            "pearl", "compass", "rtp", "crate", "nether", "spawner", "vote", "discord",
+            "coin", "shard", "profile", "shop", "close", "confirm_no", "settings",
+            "trophy", "heart", "clock", "skull",
+        }
+        for key, spec in ITEM_SPECS.items():
+            if key in ("filler", "wave_filler"):
+                continue
+            for f in range(8):
+                with self.subTest(icon=key, frame=f):
+                    im = render_item_logical(key, f)
+                    px = im.load()
+                    opaque = {(x, y) for y in range(16) for x in range(16) if px[x, y][3] == 255}
+                    self.assertTrue(opaque, f"{key} f{f} kosong")
+                    # 1px safe margin on all four edges (never clipped by 16x16 item frame)
+                    for x, y in opaque:
+                        self.assertTrue(1 <= x <= 14 and 1 <= y <= 14, f"{key} f{f} keluar margin di {(x, y)}")
+                    # Single 4-connected silhouette: zero stray/detached pixels
+                    start = next(iter(opaque))
+                    seen = {start}
+                    q = deque([start])
+                    while q:
+                        cx, cy = q.popleft()
+                        for nb in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
+                            if nb in opaque and nb not in seen:
+                                seen.add(nb)
+                                q.append(nb)
+                    self.assertEqual(seen, opaque, f"{key} f{f} punya piksel terlepas")
+                    # Every pixel orthogonally bordering transparency MUST be dark ink outline
+                    for x, y in opaque:
+                        if px[x, y][:3] == INK_ICON[:3]:
+                            continue
+                        for nb in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                            self.assertIn(nb, opaque, f"{key} f{f} outline bocor di {(x, y)}")
+                    if f == 0 and key in symmetric_f0:
+                        # Geometric symmetry: silhouette & 1px ink outline mirror exactly;
+                        # interior shading keeps deliberate top-left light / bottom-right shade.
+                        for y in range(16):
+                            for x in range(16):
+                                m_x = (15 - x, y) in opaque
+                                self.assertEqual((x, y) in opaque, m_x, f"{key} siluet asimetris di {(x, y)}")
+                                if (x, y) in opaque:
+                                    self.assertEqual(
+                                        px[x, y][:3] == INK_ICON[:3],
+                                        px[15 - x, y][:3] == INK_ICON[:3],
+                                        f"{key} outline asimetris di {(x, y)}",
+                                    )
 
 
 if __name__ == "__main__":
