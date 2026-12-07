@@ -3,7 +3,8 @@
 ================================================================
 DESAIN BARU (FLAT PIXEL ART, TANPA GRADASI / NEON BERANTAKAN):
  1. Panel Scroll Kayu + Parchment (gaya Server Selector & Island Missions):
-    - Papan nama kayu cokelat dengan teks putih pixel + drop-shadow 1px.
+    - Papan nama kayu cokelat dengan FULL SMALL FONT 5x5 putih + drop-shadow 1px.
+    - Semua teks PNG (plaque judul, label kartu, tombol OPEN) memakai font 5x5 seragam.
     - Rol parchment krem dengan bola finial emas di kiri & kanan.
     - Tiang kayu hangat sejajar presisi dengan tiang inventory di bawahnya.
     - Grid slot parchment krem berlapis (Island Missions) — item sangat kontras.
@@ -22,6 +23,11 @@ DESAIN BARU (FLAT PIXEL ART, TANPA GRADASI / NEON BERANTAKAN):
  4. 14 layout (35 glyph U+F000..U+F022) + 23 ikon CraftEngine (64x64 HD 4x):
     - 21 ikon ANIMASI .png.mcmeta 8 frame (0.8 detik loop, interpolate: false).
     - Semua ikon memakai outline 1px tegas & ramp warna datar 3-nada (alpha 0/255).
+    - FULL SMALL-CAPS di SEMUA display_name & lore item (CraftEngine + demo DM):
+      contoh: '&#F472B6&lᴄɪᴘɪ ꜱᴛᴏʀᴇ' / '&#94A3B8ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴜᴋᴀ!'.
+      Kode warna (&#RRGGBB/&l) & placeholder %vault_...% otomatis dilindungi.
+    - apply-cipi-gui.py juga mengubah nama/lore tombol live ke full small-caps
+      secara default (tambahkan --keep-case bila ingin kapitalisasi asli).
 
 CARA PASANG (2 MENIT):
  A. Ekstrak isi ZIP ke folder 'plugins/' (membuat CraftEngine/resources/cipi_gui/;

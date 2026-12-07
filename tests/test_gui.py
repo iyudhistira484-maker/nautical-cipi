@@ -15,6 +15,7 @@ import generate_gui
 from tools.apply_cipi_gui import ascii_only, pick_dm_layout
 from tools.nautical_gui import (
     ITEM_SPECS,
+    _glyph_rows,
     build_layouts,
     crop_generic_54,
     render_generic_54,
@@ -26,6 +27,7 @@ from tools.nautical_gui import (
     slot_item_origin,
     text_pixel_width,
 )
+from tools.small_text import has_plain_ascii_letters, to_small_caps
 
 ROOT = Path(__file__).resolve().parents[1]
 CE_GUI = ROOT / "build" / "cipi-gui-pack" / "CraftEngine" / "resources" / "cipi_gui"
@@ -76,10 +78,16 @@ class TestNauticalGuiV39(unittest.TestCase):
             for x in range(spec.width):
                 self.assertEqual(px[x, 0][3], 0)
 
-    def test_04_header_titles_fit_plaque(self) -> None:
+    def test_04_header_titles_fit_plaque_full_small_font(self) -> None:
         for key, spec in self.layouts.items():
             with self.subTest(layout=key):
                 self.assertLessEqual(text_pixel_width(spec.title) + 16, 150)
+                for ch in spec.title:
+                    if ch == " ":
+                        continue
+                    rows = _glyph_rows(ch)
+                    self.assertIsNotNone(rows, f"Glyph hilang untuk {ch!r}")
+                    self.assertLessEqual(len(rows), 5, "Font besar (>5px) tidak boleh dipakai di GUI")
 
     def test_05_codepoints_have_zero_collision(self) -> None:
         cps = sorted(generate_gui.CODEPOINTS.values())
@@ -141,7 +149,7 @@ class TestNauticalGuiV39(unittest.TestCase):
                 self.assertGreaterEqual(cfg["height"], cfg["ascent"])
                 self.assertTrue(cfg["bedrock"]["ui_image"])
                 rel = cfg["file"].split(":", 1)[1]
-                self.assertTrue(rel.startswith("font/gui_v39b/"))
+                self.assertTrue(rel.startswith("font/gui_v39c/"))
                 png = CE_GUI / "resourcepack" / "assets" / "cipi_gui" / "textures" / rel
                 self.assertTrue(png.is_file())
                 with Image.open(png) as im:
@@ -153,6 +161,11 @@ class TestNauticalGuiV39(unittest.TestCase):
         for item_id, cfg in items_doc["items"].items():
             mat = cfg["arguments"]["material"]
             self.assertRegex(mat, r"^[a-z0-9_]+$")
+            name = cfg["arguments"]["name"]
+            if name.strip():
+                self.assertFalse(has_plain_ascii_letters(name), f"Nama belum full small-caps: {item_id} -> {name}")
+            for line in cfg["arguments"]["lore"]:
+                self.assertFalse(has_plain_ascii_letters(line), f"Lore belum full small-caps: {item_id} -> {line}")
 
     def _assert_dm_menu(self, path: Path, commands: list[str], size: int, cp: str) -> None:
         raw = path.read_text(encoding="utf-8")
@@ -172,6 +185,10 @@ class TestNauticalGuiV39(unittest.TestCase):
                 self.assertIsInstance(s, int)
                 self.assertNotIn(s, claimed, f"Slot {s} dipakai ganda oleh {claimed.get(s)} & {item_id}")
                 claimed[s] = item_id
+            if entry.get("display_name", "").strip():
+                self.assertFalse(has_plain_ascii_letters(entry["display_name"]), f"display_name bukan small-caps: {item_id}")
+            for line in entry.get("lore", []):
+                self.assertFalse(has_plain_ascii_letters(line), f"lore bukan small-caps: {item_id} -> {line}")
             for k, v in entry.items():
                 if k.endswith("_commands"):
                     for cmd in v:
@@ -241,6 +258,7 @@ class TestNauticalGuiV39(unittest.TestCase):
                         "material": "MAGMA_CREAM",
                         "slot": 13,
                         "display_name": "&cNether Shop",
+                        "lore": ["&#64748BPrice: &#86EFAC$%vault_eco_balance_formatted%", "&7Klik untuk belanja!"],
                         "left_click_commands": ["[player] shopneth", "[sound] UI_BUTTON_CLICK"],
                         "click_requirement": {
                             "requirements": {"money": {"type": "has money", "amount": 500}}
@@ -287,6 +305,11 @@ class TestNauticalGuiV39(unittest.TestCase):
             self.assertNotIn("custom_model_data", patched_dm["items"]["bg"])
             self.assertTrue(patched_dm["items"]["bg"]["hide_tooltip"])
             self.assertEqual(patched_dm["items"]["nether"]["material"], "craftengine-cipi_gui:nether")
+            self.assertEqual(patched_dm["items"]["nether"]["display_name"], "&cɴᴇᴛʜᴇʀ ꜱʜᴏᴘ")
+            self.assertEqual(
+                patched_dm["items"]["nether"]["lore"],
+                ["&#64748Bᴘʀɪᴄᴇ: &#86EFAC$%vault_eco_balance_formatted%", "&7ᴋʟɪᴋ ᴜɴᴛᴜᴋ ʙᴇʟᴀɴᴊᴀ!"],
+            )
             self.assertEqual(
                 patched_dm["items"]["nether"]["left_click_commands"],
                 ["[player] shopneth", "[sound] UI_BUTTON_CLICK"],
@@ -384,6 +407,20 @@ class TestNauticalGuiV39(unittest.TestCase):
             self.assertEqual(ipx[x + 7, y + 7][3], 255)
         for nx, ny in ((0, 164), (0, 165), (1, 165), (175, 164), (175, 165), (174, 165)):
             self.assertEqual(ipx[nx, ny][3], 0, f"Stray corner pixel at inventory {(nx, ny)}")
+
+    def test_14_small_caps_converter_preserves_colors_and_papi(self) -> None:
+        self.assertEqual(to_small_caps("&#F472B6&lStore Cipi"), "&#F472B6&lꜱᴛᴏʀᴇ ᴄɪᴘɪ")
+        self.assertEqual(to_small_caps("&7&k&l&m&n&o&rTes"), "&7&k&l&m&n&o&rᴛᴇѕ")
+        self.assertEqual(
+            to_small_caps("Saldo: $%vault_eco_balance_formatted% di %world%"),
+            "ꜱᴀʟᴅᴏ: $%vault_eco_balance_formatted% ᴅɪ %world%",
+        )
+        self.assertEqual(
+            to_small_caps("Diskon 30% semua rank & item"),
+            "ᴅɪѕᴋᴏɴ 30% ѕᴇᴍᴜᴀ ʀᴀɴᴋ & ɪᴛᴇᴍ",
+        )
+        self.assertFalse(has_plain_ascii_letters("<!i>&#64748Bʀᴀɴᴋ: %luckperms_prefix%"))
+        self.assertTrue(has_plain_ascii_letters("&#64748BRank: %luckperms_prefix%"))
 
 
 if __name__ == "__main__":

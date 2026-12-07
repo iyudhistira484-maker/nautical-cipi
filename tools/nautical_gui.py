@@ -30,41 +30,31 @@ from math import cos, pi, sin
 
 from PIL import Image, ImageDraw
 
-from .font_5x7 import FONT_5X7
+from .font_5x5 import FONT_5X5
 from .gui_palette import *  # noqa: F401,F403 — flat studio palette & primitives
 from .gui_palette import RGBA, TRANSPARENT, chamfer_rect, outline_points, rgba
 from .gui_scenes import draw_kraken_decor, draw_scene_card, draw_text_5x5, text_5x5_width
 
 # ---------------------------------------------------------------------------
-# Text (flat fill + hard 1px drop shadow; optional 4-way outline for dark bg)
+# Text — FULL SMALL FONT (5x5 everywhere, matching v3.8 scoreboard & card labels)
 # ---------------------------------------------------------------------------
 
-EXTRA_GLYPHS: dict[str, tuple[str, ...]] = {
-    "$": ("00100", "01111", "10100", "01110", "00101", "11110", "00100"),
-    "|": ("1", "1", "1", "1", "1", "1", "1"),
-    ".": ("0", "0", "0", "0", "0", "0", "1"),
-    ",": ("00", "00", "00", "00", "01", "01", "10"),
-    ":": ("0", "0", "1", "0", "0", "1", "0"),
-    ";": ("00", "00", "01", "00", "01", "01", "10"),
-    "-": ("000", "000", "000", "111", "000", "000", "000"),
-    "+": ("000", "010", "010", "111", "010", "010", "000"),
-    "/": ("00001", "00010", "00010", "00100", "01000", "01000", "10000"),
-    "!": ("1", "1", "1", "1", "1", "0", "1"),
-    "?": ("01110", "10001", "00001", "00010", "00100", "00000", "00100"),
-    "'": ("1", "1", "0", "0", "0", "0", "0"),
-    "_": ("00000", "00000", "00000", "00000", "00000", "00000", "11111"),
-    "%": ("11001", "11010", "00010", "00100", "01000", "01011", "10011"),
+_EXTRA_5X5: dict[str, tuple[str, ...]] = {
+    ";": ("..", "..", ".#", ".#", "#."),
 }
 
 
 def _glyph_rows(ch: str) -> tuple[str, ...] | None:
     up = ch.upper()
-    return EXTRA_GLYPHS.get(up) or FONT_5X7.get(up)
+    raw = _EXTRA_5X5.get(up) or FONT_5X5.get(up)
+    if raw is None:
+        return None
+    return tuple(row.replace("#", "1").replace(".", "0") for row in raw)
 
 
 def _glyph_advance(ch: str) -> int:
     if ch == " ":
-        return 4
+        return 3
     rows = _glyph_rows(ch)
     return (len(rows[0]) + 1) if rows else 6
 
@@ -85,7 +75,7 @@ def draw_pixel_text_left(
     outline: RGBA | None = None,
     shadow: RGBA | None = INK,
 ) -> tuple[int, int]:
-    """Draw 5x7 pixel text. If `bottom` is None, uses flat `top` color (no gradient)."""
+    """Draw compact 5x5 small pixel text. If `bottom` is None, uses flat `top` color."""
     px = img.load()
     W, H = img.size
     bottom = top if bottom is None else bottom
@@ -121,7 +111,7 @@ def draw_pixel_text_left(
         if rows:
             for ry, row in enumerate(rows):
                 col = top if bottom == top else (
-                    top if ry < 3 else bottom
+                    top if ry < 2 else bottom
                 )
                 for rx, bit in enumerate(row):
                     if bit == "1":
@@ -283,7 +273,7 @@ def draw_wood_sign(img: Image.Image, cx: int, y0: int, title: str, metal: bool =
         d.point((nx + 1, y0 + 7), fill=nail_lo)
         d.point((nx + 1, y0 + 6), fill=nail_lo)
         d.point((nx, y0 + 7), fill=nail_lo)
-    draw_pixel_text(img, cx, y0 + 3, title, top=WHITE, bottom=None, outline=None, shadow=sh)
+    draw_pixel_text(img, cx, y0 + 4, title, top=WHITE, bottom=None, outline=None, shadow=sh)
 
 
 def draw_scroll_header(img: Image.Image, title: str, frame: int = 0) -> None:

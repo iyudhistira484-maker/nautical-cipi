@@ -33,6 +33,34 @@ from pathlib import Path
 
 import yaml
 
+try:
+    from tools.small_text import to_small_caps
+except ImportError:  # standalone dist/apply-cipi-gui.py executed outside the repo
+    _SC_LOWER = {
+        "a": "ᴀ", "b": "ʙ", "c": "ᴄ", "d": "ᴅ", "e": "ᴇ", "f": "ꜰ", "g": "ɢ",
+        "h": "ʜ", "i": "ɪ", "j": "ᴊ", "k": "ᴋ", "l": "ʟ", "m": "ᴍ", "n": "ɴ",
+        "o": "ᴏ", "p": "ᴘ", "q": "ǫ", "r": "ʀ", "s": "ѕ", "t": "ᴛ", "u": "ᴜ",
+        "v": "ᴠ", "w": "ᴡ", "x": "x", "y": "ʏ", "z": "ᴢ",
+    }
+    _SC_MAP = {**_SC_LOWER, **{k.upper(): v for k, v in _SC_LOWER.items()}, "S": "ꜱ"}
+    _SC_RE = re.compile(
+        r"(?:%[^%\s]+%|&#[0-9A-Fa-f]{6}|§#[0-9A-Fa-f]{6}|&x(?:&[0-9A-Fa-f]){6}"
+        r"|§x(?:§[0-9A-Fa-f]){6}|[&§][0-9A-Fa-fKkLlMmNnOoRrXx]|<#[0-9A-Fa-f]{6}>|</?[A-Za-z0-9_:#\-!.]+>|\{[A-Za-z0-9_]+\})"
+    )
+
+    def to_small_caps(text: str) -> str:
+        if not text:
+            return text
+        out: list[str] = []
+        pos = 0
+        for m in _SC_RE.finditer(text):
+            out.append("".join(_SC_MAP.get(ch, ch) for ch in text[pos:m.start()]))
+            out.append(m.group(0))
+            pos = m.end()
+        out.append("".join(_SC_MAP.get(ch, ch) for ch in text[pos:]))
+        return "".join(out)
+
+
 NS = "cipi_gui"
 LEGACY_RE = re.compile(r"(?:&|§)(?:#[0-9a-fA-F]{6}|[0-9a-fk-orx])|§x(?:§[0-9a-fA-F]){6}")
 MINIMESSAGE_RE = re.compile(r"<[^>]*>")
@@ -231,7 +259,7 @@ def classify_dm_item(entry: dict) -> str | None:
     return None
 
 
-def swap_dm_item(entry: dict, icon: str) -> dict:
+def swap_dm_item(entry: dict, icon: str, small_caps: bool = True) -> dict:
     new_entry = copy.deepcopy(entry)
     for k in MODEL_OVERRIDE_KEYS:
         new_entry.pop(k, None)
@@ -241,10 +269,15 @@ def swap_dm_item(entry: dict, icon: str) -> dict:
         new_entry.pop("lore", None)
         new_entry["hide_tooltip"] = True
         new_entry.pop("item_flags", None)
+    elif small_caps:
+        if isinstance(new_entry.get("display_name"), str):
+            new_entry["display_name"] = to_small_caps(new_entry["display_name"])
+        if isinstance(new_entry.get("lore"), list):
+            new_entry["lore"] = [to_small_caps(x) if isinstance(x, str) else x for x in new_entry["lore"]]
     return new_entry
 
 
-def patch_deluxemenus(dm_dir: Path, report: PatchReport, write) -> None:
+def patch_deluxemenus(dm_dir: Path, report: PatchReport, write, small_caps: bool = True) -> None:
     cfg_path = dm_dir / "config.yml"
     if cfg_path.is_file():
         cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
@@ -285,7 +318,7 @@ def patch_deluxemenus(dm_dir: Path, report: PatchReport, write) -> None:
                         continue
                     icon = classify_dm_item(entry)
                     if icon:
-                        items[item_id] = swap_dm_item(entry, icon)
+                        items[item_id] = swap_dm_item(entry, icon, small_caps=small_caps)
                         report.bump(icon)
         if file_changed:
             write(f, data, header="# [CipiSMP v3.9] Nautical GUI title + animated icons (commands & requirements utuh)\n")
@@ -407,6 +440,7 @@ def main() -> int:
     ap.add_argument("--plugins", required=True, type=Path, help="Folder plugins/ asli (berisi DeluxeMenus/ & EconomyShopGUI/)")
     ap.add_argument("--out", type=Path, help="Folder output (default: <plugins>-cipi-patched)")
     ap.add_argument("--in-place", action="store_true", help="Tulis langsung dengan backup *.bak-cipi per file")
+    ap.add_argument("--keep-case", action="store_true", help="Jangan ubah display_name/lore tombol ke full small-caps")
     args = ap.parse_args()
 
     src = args.plugins.resolve()
@@ -432,7 +466,7 @@ def main() -> int:
     dm = src / "DeluxeMenus"
     es = src / "EconomyShopGUI"
     if dm.is_dir():
-        patch_deluxemenus(dm, report, write)
+        patch_deluxemenus(dm, report, write, small_caps=not args.keep_case)
     else:
         report.skipped.append("DeluxeMenus/ tidak ditemukan")
     if es.is_dir():

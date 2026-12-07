@@ -2,7 +2,7 @@
 
 Semua glyph GUI berada di `minecraft:default` font pada **U+F000..U+F022** (35 glyph, 14 layout),
 `ascent: 18`, `height: 32 + 18*rows`, offset **`<shift:-11>`** (`\uf808\uf802`).
-Tekstur di `cipi_gui:font/gui_v39b/`. Inventory bawah & hotbar berasal dari override
+Tekstur di `cipi_gui:font/gui_v39c/`. Inventory bawah & hotbar berasal dari override
 `assets/minecraft/textures/gui/container/generic_54.png` (Java + CE BedrockGuiGenerator).
 
 | Image ID | Char | Rows | Frame | Title (DeluxeMenus / ESGUI) |

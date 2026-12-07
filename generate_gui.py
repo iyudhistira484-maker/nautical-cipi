@@ -56,11 +56,12 @@ from tools.nautical_gui import (
     slot_item_origin,
     text_pixel_width,
 )
+from tools.small_text import to_small_caps
 
 BUILD = ROOT / "build" / "cipi-gui-pack"
 DIST = ROOT / "dist"
 NS = "cipi_gui"
-GUI_TEX_REL = "font/gui_v39b"  # bumped from gui_v39 so old client/proxy caches never stick
+GUI_TEX_REL = "font/gui_v39c"  # bumped per typography rev so client/proxy caches never stick
 BASE_CODEPOINT = 0xF000
 SHIFT_NEG_11_RAW = "\uf808\uf802"  # CraftEngine <shift:-11> = -8 (\uf808) + -3 (\uf802)
 
@@ -199,14 +200,15 @@ def write_craftengine_pack(layouts: dict[str, GuiSpec]) -> Path:
         tex.save(item_tex_dir / f"{key}.png", optimize=True)
         if mcmeta is not None:
             (item_tex_dir / f"{key}.png.mcmeta").write_text(json.dumps(mcmeta, indent=2) + "\n", encoding="utf-8")
-        lore_yaml = "[" + ", ".join("'" + ("<!i>" + line if line else "").replace("'", "''") + "'" for line in spec.lore) + "]"
+        small_lore = [to_small_caps(line) for line in spec.lore]
+        lore_yaml = "[" + ", ".join("'" + ("<!i>" + line if line else "").replace("'", "''") + "'" for line in small_lore) + "]"
         model_path = f"{NS}:item/gui/{key}"
         item_lines += [
             f"  {NS}:{key}:",
             f"    template: {NS}:gui_icon",
             "    arguments:",
             f"      material: {spec.base_material}",
-            f"      name: \"{spec.name}\"",
+            f"      name: \"{to_small_caps(spec.name)}\"", 
             f"      lore: {lore_yaml}",
             f"      hide_tooltip: {'true' if spec.hidden_tooltip else 'false'}",
             f"      model_path: {model_path}",
@@ -223,8 +225,8 @@ def write_craftengine_pack(layouts: dict[str, GuiSpec]) -> Path:
 def _ce_entry(key: str, name: str, lore: list[str], commands: list[str] | None = None, prio: int = 3) -> dict:
     entry: dict = {
         "material": f"craftengine-{NS}:{key}",
-        "display_name": name,
-        "lore": lore,
+        "display_name": to_small_caps(name),
+        "lore": [to_small_caps(line) for line in lore],
         "priority": prio,
     }
     if commands:
@@ -511,7 +513,7 @@ def _compose_menu_scene(
         if count:
             tw = text_pixel_width(count)
             draw_pixel_text_left(
-                canvas, px_x + 16 - tw, px_y + 16 - 8, count,
+                canvas, px_x + 15 - tw, px_y + 16 - 6, count,
                 top=ICE, bottom=None, outline=None, shadow=INK,
             )
     if hover is not None:
@@ -534,15 +536,20 @@ def _frame_card(scene: Image.Image, badge: str, subtitle: str, scale: int = 3) -
     d.line((margin, head_h - 8, margin + 72, head_h - 8), fill=SKY)
     d.line((margin + 73, head_h - 8, margin + 100, head_h - 8), fill=LILAC)
 
-    head_w = text_pixel_width(badge) + 4
-    head_tmp = Image.new("RGBA", (head_w, 12), TRANSPARENT)
-    draw_pixel_text_left(head_tmp, 2, 2, badge, top=ICE, bottom=None, outline=None, shadow=INK)
-    card.alpha_composite(head_tmp.resize((head_w * 2, 24), Image.Resampling.NEAREST), (margin, 10))
+    head_w = text_pixel_width(badge) + 2
+    head_tmp = Image.new("RGBA", (head_w, 8), TRANSPARENT)
+    draw_pixel_text_left(head_tmp, 0, 1, badge, top=ICE, bottom=None, outline=None, shadow=INK)
+    card.alpha_composite(head_tmp.resize((head_w * 3, 24), Image.Resampling.NEAREST), (margin, 10))
 
-    sub_w = text_pixel_width(subtitle) + 4
-    sub_tmp = Image.new("RGBA", (sub_w, 12), TRANSPARENT)
-    draw_pixel_text_left(sub_tmp, 2, 2, subtitle, top=rgba("#94A3B8"), bottom=None, outline=None, shadow=None)
-    card.alpha_composite(sub_tmp.resize((sub_w * 2, 24), Image.Resampling.NEAREST), (margin, 40))
+    sub_w = text_pixel_width(subtitle) + 2
+    sub_scale = 2 if sub_w * 3 > card.width - margin * 2 else 3
+    assert sub_w * sub_scale <= card.width - margin * 2, f"Subtitle preview melampaui kartu: {subtitle}"
+    sub_tmp = Image.new("RGBA", (sub_w, 8), TRANSPARENT)
+    draw_pixel_text_left(sub_tmp, 0, 1, subtitle, top=rgba("#94A3B8"), bottom=None, outline=None, shadow=None)
+    card.alpha_composite(
+        sub_tmp.resize((sub_w * sub_scale, 8 * sub_scale), Image.Resampling.NEAREST),
+        (margin, 44 if sub_scale == 2 else 40),
+    )
     card.alpha_composite(up, (margin, head_h))
     return card
 
@@ -639,7 +646,8 @@ def write_docs(layouts: dict[str, GuiSpec]) -> tuple[Path, Path]:
 ================================================================
 DESAIN BARU (FLAT PIXEL ART, TANPA GRADASI / NEON BERANTAKAN):
  1. Panel Scroll Kayu + Parchment (gaya Server Selector & Island Missions):
-    - Papan nama kayu cokelat dengan teks putih pixel + drop-shadow 1px.
+    - Papan nama kayu cokelat dengan FULL SMALL FONT 5x5 putih + drop-shadow 1px.
+    - Semua teks PNG (plaque judul, label kartu, tombol OPEN) memakai font 5x5 seragam.
     - Rol parchment krem dengan bola finial emas di kiri & kanan.
     - Tiang kayu hangat sejajar presisi dengan tiang inventory di bawahnya.
     - Grid slot parchment krem berlapis (Island Missions) — item sangat kontras.
@@ -658,6 +666,11 @@ DESAIN BARU (FLAT PIXEL ART, TANPA GRADASI / NEON BERANTAKAN):
  4. 14 layout (35 glyph U+F000..U+{last_cp:04X}) + 23 ikon CraftEngine (64x64 HD 4x):
     - 21 ikon ANIMASI .png.mcmeta 8 frame (0.8 detik loop, interpolate: false).
     - Semua ikon memakai outline 1px tegas & ramp warna datar 3-nada (alpha 0/255).
+    - FULL SMALL-CAPS di SEMUA display_name & lore item (CraftEngine + demo DM):
+      contoh: '&#F472B6&lᴄɪᴘɪ ꜱᴛᴏʀᴇ' / '&#94A3B8ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴜᴋᴀ!'.
+      Kode warna (&#RRGGBB/&l) & placeholder %vault_...% otomatis dilindungi.
+    - apply-cipi-gui.py juga mengubah nama/lore tombol live ke full small-caps
+      secara default (tambahkan --keep-case bila ingin kapitalisasi asli).
 
 CARA PASANG (2 MENIT):
  A. Ekstrak isi ZIP ke folder 'plugins/' (membuat CraftEngine/resources/cipi_gui/;
@@ -724,7 +737,7 @@ DAFTAR UKURAN:
         "",
         f"Semua glyph GUI berada di `minecraft:default` font pada **U+F000..U+{last_cp:04X}** ({len(CODEPOINTS)} glyph, 14 layout),",
         "`ascent: 18`, `height: 32 + 18*rows`, offset **`<shift:-11>`** (`\\uf808\\uf802`).",
-        "Tekstur di `cipi_gui:font/gui_v39b/`. Inventory bawah & hotbar berasal dari override",
+        "Tekstur di `cipi_gui:font/gui_v39c/`. Inventory bawah & hotbar berasal dari override",
         "`assets/minecraft/textures/gui/container/generic_54.png` (Java + CE BedrockGuiGenerator).",
         "",
         "| Image ID | Char | Rows | Frame | Title (DeluxeMenus / ESGUI) |",
