@@ -610,14 +610,19 @@ def build_layouts() -> dict[str, GuiSpec]:
         overhang_reef=True,
     )
 
-    # 4. EconomyShopGUI sections (4 rows & 3 rows)
+    # 4. EconomyShopGUI /shop main menu. ESGUI 'main-menu.gui-rows: N' = N CONTENT rows + 1 nav row:
+    #    live main-menu.gui-rows: 3 -> 27 section slots + 9 nav slots = 36 total (4 rows) -> shop_sections;
+    #    main-menu.gui-rows: 2 -> 18 section slots + 9 nav slots = 27 total (3 rows) -> shop_sections_3.
     layouts["shop_sections"] = GuiSpec(
         key="shop_sections",
         rows=4,
         title="KATEGORI SHOP",
         theme="scroll",
         bottom_bar=True,
-        bar_wells={(0, 3): "gold", (4, 3): "mint", (8, 3): "rose"},
+        # Live main-menu: 7 sections at 1-indexed slots 11..17 -> row 1 cols 1..7;
+        # main-menu-nav-bar keys 1,3,5,7,9 -> bottom row cols 0,2,4,6,8.
+        slot_accents={(c, 1): ("gold" if c == 4 else "sky") for c in range(1, 8)},
+        bar_wells={(0, 3): "gold", (2, 3): "slate", (4, 3): "rose", (6, 3): "gold", (8, 3): "rose"},
     )
     layouts["shop_sections_3"] = GuiSpec(
         key="shop_sections_3",
@@ -625,14 +630,12 @@ def build_layouts() -> dict[str, GuiSpec]:
         title="KATEGORI SHOP",
         theme="scroll",
         bottom_bar=True,
-        # Live main-menu: 7 sections at 1-indexed slots 11..17 -> row 1 cols 1..7;
-        # main-menu-nav-bar keys 1,3,5,7,9 -> bottom row cols 0,2,4,6,8.
         slot_accents={(c, 1): ("gold" if c == 4 else "sky") for c in range(1, 8)},
         bar_wells={(0, 2): "gold", (2, 2): "slate", (4, 2): "rose", (6, 2): "gold", (8, 2): "rose"},
     )
 
-    # 5a. EconomyShopGUI live category pages (3 rows: pages.page1.gui-rows=3 on all 6 real
-    # categories; 7 products at 1-indexed slots 11..17 -> row 1 cols 1..7; nav on row 2)
+    # 5a. EconomyShopGUI live category pages: pages.*.gui-rows = CONTENT rows + 1 nav row.
+    # gui-rows: 2 -> 18 content + 9 nav = 27 total (3 rows: products row 1 cols 1..7, nav row 2)
     layouts["shop_category_3"] = GuiSpec(
         key="shop_category_3",
         rows=3,
@@ -642,7 +645,7 @@ def build_layouts() -> dict[str, GuiSpec]:
         slot_accents={(c, 1): ("gold" if c == 4 else "mint") for c in range(1, 8)},
         bar_wells={(0, 2): "gold", (2, 2): "sky", (4, 2): "gold", (6, 2): "sky", (8, 2): "pink"},
     )
-    # Test category omits gui-rows; max 1-indexed slot 27 -> 3 item rows + 1 nav row = 4 rows
+    # Live categories (all 6 + Test) use gui-rows: 3 -> 27 content + 9 nav = 36 total (4 rows)
     layouts["shop_category_4"] = GuiSpec(
         key="shop_category_4",
         rows=4,

@@ -61,40 +61,43 @@ Tekstur di `cipi_gui:font/gui_v39d/`. Inventory bawah & hotbar berasal dari over
 | `cipi_gui:shop_category_4` | `U+F031` | 4 (size 36) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_category_4%` |
 | `cipi_gui:shop_sections_3` | `U+F032` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_sections_3%` |
 
-## CraftEngine GUI Items (DeluxeMenus: `craftengine-cipi_gui:<id>`)
+## CraftEngine GUI Items (DeluxeMenus 1.14.1: `material` + `item_model`)
 
-| Item ID | Base Material (fallback Bedrock) | Animated |
+Di DeluxeMenus tulis `material: <BASE_UPPER>` + `item_model: <Item ID>` (bukan `craftengine-...`, bukan `AIR`).
+CraftEngine otomatis membuat `assets/cipi_gui/items/<id>.json` dari setiap `cipi_gui:<id>` di bawah.
+
+| Item ID (`item_model`) | DM `material` / Base CE (fallback Bedrock) | Animated |
 |---|---|---|
-| `cipi_gui:back` | `minecraft:spectral_arrow` | 8 frame .mcmeta |
-| `cipi_gui:bed` | `minecraft:light_blue_bed` | 8 frame .mcmeta |
-| `cipi_gui:book` | `minecraft:written_book` | 8 frame .mcmeta |
-| `cipi_gui:chat` | `minecraft:writable_book` | 8 frame .mcmeta |
-| `cipi_gui:clock` | `minecraft:clock` | 8 frame .mcmeta |
-| `cipi_gui:close` | `minecraft:barrier` | 8 frame .mcmeta |
-| `cipi_gui:coin` | `minecraft:gold_ingot` | 8 frame .mcmeta |
-| `cipi_gui:compass` | `minecraft:compass` | 8 frame .mcmeta |
-| `cipi_gui:confirm_no` | `minecraft:red_dye` | 8 frame .mcmeta |
-| `cipi_gui:confirm_yes` | `minecraft:lime_dye` | 8 frame .mcmeta |
-| `cipi_gui:crate` | `minecraft:barrel` | 8 frame .mcmeta |
-| `cipi_gui:discord` | `minecraft:feather` | 8 frame .mcmeta |
-| `cipi_gui:end_eye` | `minecraft:ender_eye` | 8 frame .mcmeta |
-| `cipi_gui:filler` | `minecraft:gray_stained_glass_pane` | static |
-| `cipi_gui:heart` | `minecraft:red_dye` | 8 frame .mcmeta |
-| `cipi_gui:key` | `minecraft:tripwire_hook` | 8 frame .mcmeta |
-| `cipi_gui:nether` | `minecraft:magma_cream` | 8 frame .mcmeta |
-| `cipi_gui:next` | `minecraft:arrow` | 8 frame .mcmeta |
-| `cipi_gui:next_off` | `minecraft:arrow` | static |
-| `cipi_gui:pearl` | `minecraft:heart_of_the_sea` | 8 frame .mcmeta |
-| `cipi_gui:prev` | `minecraft:arrow` | 8 frame .mcmeta |
-| `cipi_gui:prev_off` | `minecraft:arrow` | static |
-| `cipi_gui:profile` | `minecraft:golden_helmet` | 8 frame .mcmeta |
-| `cipi_gui:rtp` | `minecraft:ender_pearl` | 8 frame .mcmeta |
-| `cipi_gui:settings` | `minecraft:comparator` | 8 frame .mcmeta |
-| `cipi_gui:shard` | `minecraft:amethyst_shard` | 8 frame .mcmeta |
-| `cipi_gui:shop` | `minecraft:emerald` | 8 frame .mcmeta |
-| `cipi_gui:skull` | `minecraft:skeleton_skull` | 8 frame .mcmeta |
-| `cipi_gui:spawner` | `minecraft:iron_bars` | 8 frame .mcmeta |
-| `cipi_gui:sword` | `minecraft:netherite_sword` | 8 frame .mcmeta |
-| `cipi_gui:trophy` | `minecraft:bell` | 8 frame .mcmeta |
-| `cipi_gui:vote` | `minecraft:nether_star` | 8 frame .mcmeta |
-| `cipi_gui:wave_filler` | `minecraft:blue_stained_glass_pane` | 8 frame .mcmeta |
+| `cipi_gui:back` | `SPECTRAL_ARROW` (`minecraft:spectral_arrow`) | 8 frame .mcmeta |
+| `cipi_gui:bed` | `LIGHT_BLUE_BED` (`minecraft:light_blue_bed`) | 8 frame .mcmeta |
+| `cipi_gui:book` | `WRITTEN_BOOK` (`minecraft:written_book`) | 8 frame .mcmeta |
+| `cipi_gui:chat` | `WRITABLE_BOOK` (`minecraft:writable_book`) | 8 frame .mcmeta |
+| `cipi_gui:clock` | `CLOCK` (`minecraft:clock`) | 8 frame .mcmeta |
+| `cipi_gui:close` | `BARRIER` (`minecraft:barrier`) | 8 frame .mcmeta |
+| `cipi_gui:coin` | `GOLD_INGOT` (`minecraft:gold_ingot`) | 8 frame .mcmeta |
+| `cipi_gui:compass` | `COMPASS` (`minecraft:compass`) | 8 frame .mcmeta |
+| `cipi_gui:confirm_no` | `RED_DYE` (`minecraft:red_dye`) | 8 frame .mcmeta |
+| `cipi_gui:confirm_yes` | `LIME_DYE` (`minecraft:lime_dye`) | 8 frame .mcmeta |
+| `cipi_gui:crate` | `BARREL` (`minecraft:barrel`) | 8 frame .mcmeta |
+| `cipi_gui:discord` | `FEATHER` (`minecraft:feather`) | 8 frame .mcmeta |
+| `cipi_gui:end_eye` | `ENDER_EYE` (`minecraft:ender_eye`) | 8 frame .mcmeta |
+| `cipi_gui:filler` | `GRAY_STAINED_GLASS_PANE` (`minecraft:gray_stained_glass_pane`) | static |
+| `cipi_gui:heart` | `RED_DYE` (`minecraft:red_dye`) | 8 frame .mcmeta |
+| `cipi_gui:key` | `TRIPWIRE_HOOK` (`minecraft:tripwire_hook`) | 8 frame .mcmeta |
+| `cipi_gui:nether` | `MAGMA_CREAM` (`minecraft:magma_cream`) | 8 frame .mcmeta |
+| `cipi_gui:next` | `ARROW` (`minecraft:arrow`) | 8 frame .mcmeta |
+| `cipi_gui:next_off` | `ARROW` (`minecraft:arrow`) | static |
+| `cipi_gui:pearl` | `HEART_OF_THE_SEA` (`minecraft:heart_of_the_sea`) | 8 frame .mcmeta |
+| `cipi_gui:prev` | `ARROW` (`minecraft:arrow`) | 8 frame .mcmeta |
+| `cipi_gui:prev_off` | `ARROW` (`minecraft:arrow`) | static |
+| `cipi_gui:profile` | `GOLDEN_HELMET` (`minecraft:golden_helmet`) | 8 frame .mcmeta |
+| `cipi_gui:rtp` | `ENDER_PEARL` (`minecraft:ender_pearl`) | 8 frame .mcmeta |
+| `cipi_gui:settings` | `COMPARATOR` (`minecraft:comparator`) | 8 frame .mcmeta |
+| `cipi_gui:shard` | `AMETHYST_SHARD` (`minecraft:amethyst_shard`) | 8 frame .mcmeta |
+| `cipi_gui:shop` | `EMERALD` (`minecraft:emerald`) | 8 frame .mcmeta |
+| `cipi_gui:skull` | `SKELETON_SKULL` (`minecraft:skeleton_skull`) | 8 frame .mcmeta |
+| `cipi_gui:spawner` | `IRON_BARS` (`minecraft:iron_bars`) | 8 frame .mcmeta |
+| `cipi_gui:sword` | `NETHERITE_SWORD` (`minecraft:netherite_sword`) | 8 frame .mcmeta |
+| `cipi_gui:trophy` | `BELL` (`minecraft:bell`) | 8 frame .mcmeta |
+| `cipi_gui:vote` | `NETHER_STAR` (`minecraft:nether_star`) | 8 frame .mcmeta |
+| `cipi_gui:wave_filler` | `BLUE_STAINED_GLASS_PANE` (`minecraft:blue_stained_glass_pane`) | 8 frame .mcmeta |

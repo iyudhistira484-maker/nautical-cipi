@@ -45,7 +45,7 @@ konfigurasi live kamu yang SUDAH dipatch dan SIAP TIMPA:
    warps, shopkey, shopneth (netherite_shop), shopspawner (smart_spawner_shop).
    * Setiap menu punya panel parchment berjudul sendiri dengan bingkai slot berwarna
      yang PAS 1:1 dengan posisi item aslinya (size & slot TIDAK diubah!).
-   * Semua kaca stained-glass jadi transparan (craftengine-cipi_gui:filler).
+   * Semua kaca stained-glass jadi transparan (material vanilla + item_model: cipi_gui:filler).
    * Semua permission, harga [takemoney]/eco & lore tetap utuh + full small-caps.
    * WIRING HUB (atas permintaanmu):
      - /menu (alias /cipimenu & /menum) membuka hub utama (MOTD 'Ketik /menu untuk mulai!'
@@ -64,19 +64,26 @@ konfigurasi live kamu yang SUDAH dipatch dan SIAP TIMPA:
    * rtp.yml: ditambah tombol NETHER (slot 11 -> betterrtp world world_nether) &
      THE END (slot 15 -> betterrtp world world_the_end), sesuai WorldType di BetterRTP.
      Tombol OVERWORLD asli di slot 13 tetap persis sama.
- - EconomyShopGUI v7 (7 kategori + 7 shop + config.yml + lang-en.yml) — UKURAN PRESISI LIVE:
-   * /shop utama (main-menu.gui-rows: 3) -> shop_sections_3 (3 baris):
-     7 bingkai kategori di baris tengah kolom 1..7 + 5 bingkai nav bawah kolom 0,2,4,6,8.
-   * 6 kategori asli (Farming, Food, Miscellaneous, MobsDrop, Ores, Tools) memakai
-     pages.*.gui-rows: 3 -> shop_category_3 (3 baris: 7 produk baris tengah kolom 1..7
-     + nav bawah saldo/prev/back/next/info di kolom 0,2,4,6,8).
-   * Kategori Test (tanpa gui-rows, slot maks 27) -> shop_category_4 (4 baris).
-   * Layar beli/jual/beli-per-stack (menu-size: 3, slot 0-indexed) -> confirm (3 baris):
+ - EconomyShopGUI v7 (7 kategori + config.yml + lang-en.yml + shops/Test.yml) — UKURAN PRESISI:
+   * Aturan resmi ESGUI: 'gui-rows: N' = N baris KONTEN + 1 baris nav-bar (maks 54 slot).
+   * /shop utama (main-menu.gui-rows: 3 = 27 konten + 9 nav = 36 slot) -> shop_sections (4 baris):
+     7 bingkai kategori di baris 1 kolom 1..7 + 5 bingkai nav di baris 3 kolom 0,2,4,6,8.
+   * Semua 7 kategori live (Farming, Food, Miscellaneous, MobsDrop, Ores, Tools, Test) memakai
+     pages.*.gui-rows: 3 (27 konten + 9 nav = 36 slot) -> shop_category_4 (4 baris).
+   * FIX ESGUI 7.3.4: Test.yml sebelumnya tanpa gui-rows -> dihitung 18 slot sehingga 152 item
+     deco di slot 20..27 ditolak. Patcher menambahkan gui-rows: 3 di 19 halaman Test.yml
+     TANPA mengubah harga, slot, atau material produk apa pun.
+   * FIX NPE TransactionItem: filler kaca polos di buy/sell/buy-stacks-screen DIHAPUS dari
+     daftar items (bukan diubah ke material: AIR yang memicu item null di ESGUI 7.3.4).
+     Tombol SELECTED_ITEM, CONFIRM & semua tombol action (+/- jumlah, stacks) tetap utuh.
+   * Layar beli/jual/beli-per-stack (menu-size: 3 = total 3 baris, slot 0-indexed) -> confirm:
      4=stacks/jual-semua, 9-11=-32/-16/-1, 13=item terpilih, 15-17=+1/+8/+16,
      baris bawah 21=Kembali, 22=Ganti Beli/Jual, 23=Konfirmasi.
    * /sellgui (gui-rows: 6) -> sellgui (6 baris: baris 0..4 bebas taruh barang + rel bawah).
-   * shops/*.yml TIDAK disuntikkan title palsu; harga, slot & gui-rows produk 100% utuh.
-   * Filler kaca -> AIR; ikon nav Java memakai item-model: cipi_gui:<ikon> (ID item CE valid).
+   * shops/*.yml TIDAK disuntikkan title palsu; 6 shop yang tidak berubah tidak ditulis ulang.
+   * Filler nav-bar -> AIR (kunci urutan tetap); main-menu.fill-item -> AIR + enable: false.
+     Ikon nav menyertakan item-model: cipi_gui:<ikon> (ID item CE valid; ESGUI Free mengabaikannya
+     dengan aman sehingga tombol tetap jalan dengan material asli & small-caps).
 
 CATATAN PENTING LIVE (tidak diubah otomatis demi keamanan):
  - vote.yml tombol 'vote_now' menjalankan '[player] vote' lalu '[close]' di dalam
@@ -104,10 +111,11 @@ CARA PASANG (PILIH SALAH SATU):
         resource-pack.cache-resource-files: false
         bedrock.container.pocket-layout: classic
    2. Hapus 'plugins/CraftEngine/cache/mcpacks_default.json' agar pack lama tidak nyangkut.
-   3. Di KONSOL server jalankan:
+   3. Nyalakan server -> tunggu 'Done', lalu di KONSOL jalankan:
         ce reload all
         dm reload
-        eshop reload   (atau restart bila ESGUI meminta restart untuk nav/title)
+      (Untuk EconomyShopGUI: pasang config saat server MATI lalu nyalakan penuh; jangan hanya
+       /sreload saat boot sebelumnya gagal. Cek log: harus '13 GUI menus loaded!' & ESGUI hijau.)
    4. Rejoin -> Accept resource pack -> coba:
         /menu  /guide  /rtp  /warps  /shop  /shopkey  /shopneth  /shopspawner  /cipicrate
 
@@ -123,21 +131,39 @@ BEDROCK / HP:
       plugins/Geyser-Spigot/extensions/craftengine*.jar
   dan 'pocket-layout: classic' aktif (sudah aktif di config v148 CipiSMP).
 
-CARA MEMAKAI DI DELUXEMENUS LAIN:
+CARA MEMAKAI DI DELUXEMENUS LAIN (DeluxeMenus 1.14.1+):
   menu_title: '&f%shift_raw_-11%%image_raw_cipi_gui:menu_sub%'   (size 36)
   menu_title: '&f%shift_raw_-11%%image_raw_cipi_gui:menu_store%' (size 36)
   menu_title: '&f%shift_raw_-11%%image_raw_cipi_gui:menu_crate%' (size 27)
-  Ikon: material: craftengine-cipi_gui:<nama_ikon>
-  PENTING: DeluxeMenus memakai prefix 'craftengine-' (bukan 'craftengine:') dan
-  TIDAK membaca MiniMessage <shift:...> -> selalu pakai %shift_raw_-11%.
+  Contoh item ikon (pasangan WAJIB material vanilla non-AIR + item_model):
+    tombol_back:
+      material: SPECTRAL_ARROW          # base material sesuai gui-codepoints.md
+      item_model: cipi_gui:back         # -> assets/cipi_gui/items/back.json (dibuat CE)
+      display_name: '&#D97706&lᴋᴇᴍʙᴀʟɪ'
+      slot: 22
+    filler_bg:
+      material: GRAY_STAINED_GLASS_PANE
+      item_model: cipi_gui:filler
+      display_name: ' '
+      hide_tooltip: true
+      slots: [0, 1, 2, 3, 5, 6, 7, 8]
+  PENTING:
+   - JANGAN pakai 'material: craftengine-cipi_gui:<id>' di DM 1.14.1-Release (hook craftengine-
+     tidak aktif di rilis itu / DM load sebelum CE -> 'Material ... is not valid!' & menu diskip).
+   - JANGAN pakai 'material: AIR' untuk item ber-item_model di DM (DM return sebelum setItemModel).
+   - 'item_model' & 'hide_tooltip' memakai API ItemMeta Bukkit/Paper murni — tetap jalan walau
+     log DM menulis 'Could not setup a NMS hook' (warning NMS hanya mematikan opsi nbt_*).
+   - DM TIDAK membaca MiniMessage <shift:...> -> selalu pakai %shift_raw_-11%.
 
 ECONOMYSHOPGUI (lihat EconomyShopGUI/cipi-esgui-snippet.yml):
-  menu utama 3 baris (lang-en.yml)      -> shop_sections_3
-  halaman kategori live 3 baris         -> shop_category_3 (7 produk baris 1 kolom 1..7)
-  halaman kategori Test 4 baris         -> shop_category_4
-  halaman kategori padat 6 baris        -> shop_section (45 produk; nav col 0,2,4,6,8)
-  layar beli/jual/stacks 3 baris        -> confirm (bingkai pas slot live 0-indexed)
-  /sellgui 6 baris                      -> sellgui
+  Aturan: gui-rows: N = N baris konten + 1 baris nav (menu-size di buy/sell = TOTAL baris).
+  /shop utama gui-rows: 3 (36 total)    -> shop_sections (7 kategori baris 1 col 1..7)
+  /shop utama gui-rows: 2 (27 total)    -> shop_sections_3
+  kategori gui-rows: 3 (36 total, LIVE) -> shop_category_4 (7 produk baris 1 col 1..7; nav baris 3)
+  kategori gui-rows: 2 (27 total)       -> shop_category_3
+  kategori padat (54 total)             -> shop_section (45 produk; nav col 0,2,4,6,8)
+  layar beli/jual/stacks menu-size: 3   -> confirm (bingkai pas slot live 0-indexed)
+  /sellgui gui-rows: 6                  -> sellgui
 
 DAFTAR UKURAN:
   generic_1..6    -> size 9..54 (grid parchment seragam)
@@ -145,8 +171,9 @@ DAFTAR UKURAN:
   menu_rtp        -> size 27 (live /rtp: header 4, nether 11, overworld 13, end 15, tutup 22)
   menu_warps      -> size 27 (live /warps) | menu_rules -> size 27 (live /rules)
   menu_settings   -> size 27 (live /settings) | menu_socials -> size 27 (live /socials, /store)
-  menu_vote       -> size 27 (live /vote) | shop_sections_3 -> size 27 (/shop utama)
-  shop_category_3 -> size 27 (6 kategori ESGUI live) | shop_category_4 -> size 36 (ESGUI Test)
+  menu_vote       -> size 27 (live /vote) | shop_sections_3 -> size 27 (gui-rows: 2)
+  shop_sections   -> size 36 (/shop utama live, gui-rows: 3 + nav)
+  shop_category_3 -> size 27 (gui-rows: 2 + nav) | shop_category_4 -> size 36 (semua 7 kategori live)
   sellgui         -> size 54 (/sellgui)
   menu_sub        -> size 36 | menu_store -> size 36 | shop_sections -> size 36
   menu_guide      -> size 36 (live /guide) | menu_stats -> size 36 (live /stats)

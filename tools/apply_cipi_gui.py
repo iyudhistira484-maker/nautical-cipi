@@ -19,15 +19,20 @@ What it DOES:
     ('&f%shift_raw_-11%%image_raw_cipi_gui:<layout>%' — exact -11 via CraftEngine PAPI).
   - Maps the 11 live CipiSMP DeluxeMenus files to bespoke framed parchment panels
     whose accent wells match their exact live slot positions 1:1.
-  - Replaces ALL stained-glass / glass-pane fillers with invisible craftengine-cipi_gui:filler.
+  - Replaces ALL stained-glass / glass-pane fillers with invisible cipi_gui:filler icons.
   - Swaps navigation & feature buttons to animated CraftEngine icons while keeping every
     original command, requirement & lore; paid product items keep their real material.
+    DeluxeMenus 1.14.1 uses vanilla non-AIR 'material:' + native 'item_model: cipi_gui:<id>'
+    (ItemMeta#setItemModel — no NMS hook & no dependency on CraftEngine load order).
   - Converts every display_name & lore line to full Unicode small-caps (color codes & PAPI safe).
   - Ensures DeluxeMenus suppress_default_italics: true (live config.yml lacked this key).
   - Patches EconomyShopGUI v7 real file layout: sections/*.yml titles, LanguageFiles/lang-*.yml
-    inventory titles, config.yml nav-bars (AIR fillers so Java & Bedrock both show parchment).
-  - Reports EconomyShopGUI pages whose highest slot exceeds configured size, and warns when
-    a menu button calls the menu's own open_command (live vote.yml '[player] vote' loop).
+    inventory titles, config.yml nav-bars (AIR fillers in nav bars; pure decorative fillers in
+    buy/sell/stacks screens are removed, never set to AIR which crashes ESGUI 7 TransactionItem).
+  - Maps ESGUI 'gui-rows: N' as N content rows + 1 nav row (live gui-rows: 3 -> 4-row / 36-slot
+    layouts) and adds missing per-page 'gui-rows' when omitted rows would drop items (Test.yml).
+  - Reports unresolved EconomyShopGUI slot overflows, and warns when a menu button calls the
+    menu's own open_command (live vote.yml '[player] vote' loop).
 """
 from __future__ import annotations
 
@@ -88,8 +93,13 @@ STAINED_PANE_RE = re.compile(r"^[A-Z_]+_STAINED_GLASS_PANE$")
 
 MODEL_OVERRIDE_KEYS = (
     "custom_model_data",
+    "custom-model-data",
+    "model_data",
+    "model-data",
     "custom_model_data_component",
+    "model_data_component",
     "item_model",
+    "item-model",
     "base_texture",
     "skull_owner",
     "nbt",
@@ -98,6 +108,46 @@ MODEL_OVERRIDE_KEYS = (
     "nbt_strings",
     "nbt_ints",
 )
+
+# Vanilla non-AIR base materials matching ITEM_SPECS in tools/nautical_gui.py (and CE items.yml).
+# Kept inline so standalone dist/apply-cipi-gui.py needs ONLY PyYAML (no Pillow). test_19 checks parity.
+# DeluxeMenus returns early for Material.AIR before applying item_meta.setItemModel(), so modeled
+# icons (including invisible fillers) MUST use a non-AIR vanilla material + 'item_model: cipi_gui:<id>'.
+ICON_BASE_MATERIALS: dict[str, str] = {
+    "back": "SPECTRAL_ARROW",
+    "bed": "LIGHT_BLUE_BED",
+    "book": "WRITTEN_BOOK",
+    "chat": "WRITABLE_BOOK",
+    "clock": "CLOCK",
+    "close": "BARRIER",
+    "coin": "GOLD_INGOT",
+    "compass": "COMPASS",
+    "confirm_no": "RED_DYE",
+    "confirm_yes": "LIME_DYE",
+    "crate": "BARREL",
+    "discord": "FEATHER",
+    "end_eye": "ENDER_EYE",
+    "filler": "GRAY_STAINED_GLASS_PANE",
+    "heart": "RED_DYE",
+    "key": "TRIPWIRE_HOOK",
+    "nether": "MAGMA_CREAM",
+    "next": "ARROW",
+    "next_off": "ARROW",
+    "pearl": "HEART_OF_THE_SEA",
+    "prev": "ARROW",
+    "prev_off": "ARROW",
+    "profile": "GOLDEN_HELMET",
+    "rtp": "ENDER_PEARL",
+    "settings": "COMPARATOR",
+    "shard": "AMETHYST_SHARD",
+    "shop": "EMERALD",
+    "skull": "SKELETON_SKULL",
+    "spawner": "IRON_BARS",
+    "sword": "NETHERITE_SWORD",
+    "trophy": "BELL",
+    "vote": "NETHER_STAR",
+    "wave_filler": "BLUE_STAINED_GLASS_PANE",
+}
 
 # Exact live CipiSMP menu -> bespoke framed layout (from live-configs upload 3b822b5)
 LIVE_DM_LAYOUTS: dict[str, str] = {
@@ -292,10 +342,20 @@ def _is_paid_product(cmds_lc: str) -> bool:
 
 def classify_dm_item(entry: dict) -> str | None:
     mat = str(entry.get("material", "")).upper()
-    if mat.startswith("CRAFTENGINE-"):
-        return None  # already custom
     cmds = item_commands(entry)
     cmds_lc = " ".join(cmds).lower()
+    if _is_paid_product(cmds_lc):
+        return None
+    # Idempotent on native item_model output & migrates older v3.9 'craftengine-cipi_gui:*'.
+    im = str(entry.get("item_model", entry.get("item-model", ""))).lower()
+    if im.startswith(f"{NS}:") and im.split(":", 1)[1] in ICON_BASE_MATERIALS:
+        return im.split(":", 1)[1]
+    if mat.startswith(f"CRAFTENGINE-{NS}:".upper()):
+        old = mat.split(":", 1)[1].lower()
+        if old in ICON_BASE_MATERIALS:
+            return old
+    if mat.startswith("CRAFTENGINE-"):
+        return None  # third-party CraftEngine item, leave as-is
     name = strip_colors(entry.get("display_name", ""))
     lore_text = " ".join(strip_colors(x) for x in (entry.get("lore") or []))
     text = f"{name} {lore_text}"
@@ -431,12 +491,17 @@ def classify_dm_item(entry: dict) -> str | None:
     return None
 
 
+def dm_icon_fields(icon: str) -> dict:
+    """DeluxeMenus 1.14.1 native item-model pair (load-order & NMS independent)."""
+    return {"material": ICON_BASE_MATERIALS.get(icon, "PAPER"), "item_model": f"{NS}:{icon}"}
+
+
 def swap_dm_item(entry: dict, icon: str | None, small_caps: bool = True) -> dict:
     new_entry = copy.deepcopy(entry)
     if icon is not None:
         for k in MODEL_OVERRIDE_KEYS:
             new_entry.pop(k, None)
-        new_entry["material"] = f"craftengine-{NS}:{icon}"
+        new_entry.update(dm_icon_fields(icon))
     if icon in ("filler", "wave_filler"):
         new_entry["display_name"] = " "
         new_entry.pop("lore", None)
@@ -483,7 +548,7 @@ def add_rtp_world_buttons(menu: dict, report: PatchReport) -> bool:
     changed = False
     if 11 not in blocked and "nether" not in items:
         items["nether"] = {
-            "material": f"craftengine-{NS}:nether",
+            **dm_icon_fields("nether"),
             "slot": 11,
             "priority": 5,
             "display_name": to_small_caps("&#FB7185&lNETHER RTP"),
@@ -498,7 +563,7 @@ def add_rtp_world_buttons(menu: dict, report: PatchReport) -> bool:
         changed = True
     if 15 not in blocked and "the_end" not in items:
         items["the_end"] = {
-            "material": f"craftengine-{NS}:end_eye",
+            **dm_icon_fields("end_eye"),
             "slot": 15,
             "priority": 5,
             "display_name": to_small_caps("&#C084FC&lTHE END RTP"),
@@ -714,33 +779,104 @@ def pick_esgui_layout(data: dict, default_rows: int = 6, is_sections: bool = Fal
     return f"{NS}:generic_{rows}"
 
 
-def esgui_shop_rows(shop_data: dict | None) -> int | None:
-    """Read real ESGUI v7 page height from shops/<Category>.yml.
+def esgui_total_rows(content_rows: int, nav_enabled: bool = True) -> int:
+    """ESGUI v7 'gui-rows' counts CONTENT rows; an enabled nav-bar adds 1 row (max 54 slots).
 
-    Explicit pages.*.gui-rows wins (all 6 real live categories use gui-rows: 3).
-    When omitted (live Test.yml), ESGUI auto-sizes from max 1-indexed item slot + 1 nav-bar row.
+    Official wiki: 'setting the value to 3 ... creates a GUI of 27 slots to put shop
+    category's in and 1 row that is reserved for the navigation bar' -> 4 rows total.
+    """
+    return max(1, min(6, int(content_rows) + (1 if nav_enabled else 0)))
+
+
+def esgui_shop_layout(total_rows: int) -> str:
+    if total_rows >= 6:
+        return f"{NS}:shop_section"
+    if total_rows == 4:
+        return f"{NS}:shop_category_4"
+    if total_rows == 3:
+        return f"{NS}:shop_category_3"
+    return f"{NS}:generic_{max(1, min(6, total_rows))}"
+
+
+def esgui_main_layout(total_rows: int) -> str:
+    if total_rows == 3:
+        return f"{NS}:shop_sections_3"
+    if total_rows == 4:
+        return f"{NS}:shop_sections"
+    if total_rows >= 6:
+        return f"{NS}:shop_section"
+    return f"{NS}:generic_{max(1, min(6, total_rows))}"
+
+
+def _esgui_slot_nums(sl: object) -> list[int]:
+    """Parse 1-indexed ESGUI shop slot(s): int, list[int], or '1-9,20,24-28'."""
+    if isinstance(sl, bool):
+        return []
+    if isinstance(sl, int):
+        return [sl]
+    if isinstance(sl, list):
+        return [x for x in sl if isinstance(x, int) and not isinstance(x, bool)]
+    if isinstance(sl, str):
+        out: list[int] = []
+        for part in sl.split(","):
+            part = part.strip()
+            m = re.fullmatch(r"(\d+)-(\d+)", part)
+            if m:
+                a, b = int(m.group(1)), int(m.group(2))
+                if 1 <= a <= b <= 54:
+                    out.extend(range(a, b + 1))
+            elif part.isdigit():
+                out.append(int(part))
+        return out
+    return []
+
+
+def _esgui_page_max_slots(page: dict) -> tuple[int, int]:
+    """Return (max 1-indexed slot across ALL items, max across non-dummy static items)."""
+    max_all = 0
+    max_static = 0
+    items = page.get("items")
+    if not isinstance(items, dict):
+        return 0, 0
+    for it in items.values():
+        if not isinstance(it, dict):
+            continue
+        nums = _esgui_slot_nums(it.get("slot", it.get("slots")))
+        if not nums:
+            continue
+        hi = max(nums)
+        max_all = max(max_all, hi)
+        if str(it.get("type", "")).lower() != "dummy":
+            max_static = max(max_static, hi)
+    return max_all, max_static
+
+
+def esgui_shop_rows(shop_data: dict | None) -> int | None:
+    """Read real ESGUI v7 CONTENT rows from shops/<Category>.yml (without the +1 nav-bar row).
+
+    Explicit pages.*.gui-rows (or root gui-rows) wins (all 6 real live categories use 3).
+    When omitted (live Test.yml), infer content rows needed for the highest 1-indexed slot.
     """
     if not isinstance(shop_data, dict) or not isinstance(shop_data.get("pages"), dict):
         return None
+    root = shop_data.get("gui-rows")
     pages = shop_data["pages"]
     explicit = [
         p["gui-rows"] for p in pages.values()
-        if isinstance(p, dict) and isinstance(p.get("gui-rows"), int) and 1 <= p["gui-rows"] <= 6
+        if isinstance(p, dict) and isinstance(p.get("gui-rows"), int) and not isinstance(p.get("gui-rows"), bool)
+        and 1 <= p["gui-rows"] <= 6
     ]
+    if isinstance(root, int) and not isinstance(root, bool) and 1 <= root <= 6:
+        explicit.append(root)
     if explicit:
         return max(explicit)
     max_slot = max(
-        (
-            it["slot"]
-            for p in pages.values() if isinstance(p, dict) and isinstance(p.get("items"), dict)
-            for it in p["items"].values()
-            if isinstance(it, dict) and isinstance(it.get("slot"), int)
-        ),
+        (_esgui_page_max_slots(p)[0] for p in pages.values() if isinstance(p, dict)),
         default=0,
     )
     if max_slot <= 0:
         return None
-    return max(3, min(6, (max_slot + 8) // 9 + 1))
+    return max(2, min(5, (max_slot + 8) // 9))
 
 
 def _esgui_icon_for_nav(entry: dict) -> str | None:
@@ -780,6 +916,62 @@ def _esgui_icon_for_nav(entry: dict) -> str | None:
     if "ᴄɪᴘɪ" in name or "cipishop" in name or "cipi" in name:
         return "shop"
     return None
+
+
+def _is_pure_esgui_filler(entry: dict) -> bool:
+    """Blank decorative glass/pane with no action & no internal type (safe to omit in tx screens)."""
+    if not isinstance(entry, dict) or "action" in entry or "type" in entry:
+        return False
+    mat = str(entry.get("material", "")).upper()
+    raw_name = str(entry.get("name", entry.get("displayname", "")))
+    return _is_filler_material(mat) and mat != "AIR" and strip_colors(raw_name) in ("", "&r", "r")
+
+
+def _fix_esgui_v7_page_rows(f_name: str, data: dict, report: PatchReport) -> bool:
+    """Add missing per-page 'gui-rows' in v7 shops/*.yml so no item is dropped as out-of-range.
+
+    Live Test.yml omits gui-rows on all 19 pages: ESGUI 7.3.4 sizes them from non-dummy items
+    (slot 11..17 -> 18 slots) and rejects all 8 dummy deco items at slots 20..27 per page.
+    Setting gui-rows: 3 (27 content slots + 1 nav row) keeps every slot & price untouched.
+    Explicit gui-rows set by the admin is NEVER overwritten; unresolved overflow is reported.
+    """
+    pages = data.get("pages")
+    if not isinstance(pages, dict):
+        return False
+    root_rows = data.get("gui-rows")
+    has_root_rows = isinstance(root_rows, int) and not isinstance(root_rows, bool) and 1 <= root_rows <= 6
+    changed = False
+    for pno, page in pages.items():
+        if not isinstance(page, dict) or not isinstance(page.get("items"), dict):
+            continue
+        # Legacy 'size'-keyed files are handled by _check_esgui_overflow instead.
+        if "size" in page or "size" in data:
+            continue
+        has_page_rows = (
+            isinstance(page.get("gui-rows"), int) and not isinstance(page.get("gui-rows"), bool)
+            and 1 <= page["gui-rows"] <= 6
+        )
+        max_all, max_static = _esgui_page_max_slots(page)
+        if max_all <= 0:
+            continue
+        if has_page_rows or has_root_rows:
+            rows = page["gui-rows"] if has_page_rows else root_rows
+            capacity = min(45, rows * 9)
+        else:
+            # ESGUI v7 default when gui-rows is omitted: auto-size from static items, min 2 rows.
+            capacity = min(45, max(18, ((max_static + 8) // 9) * 9))
+        if max_all > capacity and not (has_page_rows or has_root_rows):
+            needed = max(2, min(5, (max_all + 8) // 9))
+            page["gui-rows"] = needed
+            capacity = min(45, needed * 9)
+            changed = True
+            report.bump("esgui_gui_rows_added")
+        if max_all > capacity:
+            report.warnings.append(
+                f"EconomyShopGUI/shops/{f_name} halaman {pno}: slot {max_all} melebihi kapasitas konten "
+                f"{capacity} (naikkan gui-rows tanpa mengubah slot item)"
+            )
+    return changed
 
 
 def _patch_esgui_item(entry: dict, report: PatchReport, small_caps: bool = True) -> bool:
@@ -884,7 +1076,7 @@ def patch_economyshopgui(es_dir: Path, report: PatchReport, write, small_caps: b
                 shop_data = yaml.safe_load(shop_file.read_text(encoding="utf-8")) if shop_file.is_file() else None
                 rows = esgui_shop_rows(shop_data)
                 if rows is not None and not (isinstance(data.get("size"), int) and data["size"] % 9 == 0):
-                    layout = pick_esgui_layout({"size": rows * 9}, rows, False)
+                    layout = esgui_shop_layout(esgui_total_rows(rows))
                 else:
                     layout = pick_esgui_layout(data, 6, False)
                 new_title = gui_title(layout)
@@ -912,10 +1104,14 @@ def patch_economyshopgui(es_dir: Path, report: PatchReport, write, small_caps: b
             if not isinstance(data, dict):
                 continue
             _check_esgui_overflow(f.name, data, report)
-            changed = False
+            changed = _fix_esgui_v7_page_rows(f.name, data, report)
             if "title" in data:
-                rows = esgui_shop_rows(data) or 6
-                layout = pick_esgui_layout(data if isinstance(data.get("size"), int) else {"size": rows * 9}, rows, False)
+                rows = esgui_shop_rows(data) or 5
+                layout = (
+                    pick_esgui_layout(data, 6, False)
+                    if isinstance(data.get("size"), int)
+                    else esgui_shop_layout(esgui_total_rows(rows))
+                )
                 new_title = gui_title(layout)
                 if data.get("title") != new_title:
                     data["title"] = new_title
@@ -962,12 +1158,17 @@ def patch_economyshopgui(es_dir: Path, report: PatchReport, write, small_caps: b
 
         main_menu = data.get("main-menu")
         if isinstance(main_menu, dict) and isinstance(main_menu.get("fill-item"), dict):
-            if main_menu["fill-item"].get("material") != "AIR":
-                main_menu["fill-item"]["material"] = "AIR"
-                main_menu["fill-item"]["name"] = " "
+            fi = main_menu["fill-item"]
+            if fi.get("material") != "AIR" or fi.get("enable") is not False:
+                fi["material"] = "AIR"
+                fi["name"] = " "
+                if "enable" in fi:
+                    fi["enable"] = False
                 changed = True
                 report.bump("esgui_air_filler")
 
+        # Nav bars: keep every key (main-menu-nav-bar uses key order 1..9 as slot fallback!).
+        # material: AIR is valid in ESGUI nav bars (default shopstands nav bar uses it).
         for bar_key in (
             "main-menu-nav-bar",
             "shops-nav-bar",
@@ -980,26 +1181,49 @@ def patch_economyshopgui(es_dir: Path, report: PatchReport, write, small_caps: b
                     if _patch_esgui_item(entry, report, small_caps=small_caps):
                         changed = True
 
+        # Transaction screens: ESGUI 7 builds a TransactionItem per entry; material: AIR yields
+        # a null ItemStack -> NPE in TransactionItem.getPlaceholders (item.hasItemMeta()).
+        # Pure blank glass fillers have explicit 0-indexed slots and zero behavior: omit them so
+        # those slots stay naturally empty; keep SELECTED_ITEM, CONFIRM & every action item intact.
+        tx_rows: dict[str, int] = {}
         for scr_key in ("buy-screen", "sell-screen", "buy-stacks-screen"):
             scr = data.get(scr_key)
+            if isinstance(scr, dict) and isinstance(scr.get("menu-size"), int) and not isinstance(scr.get("menu-size"), bool):
+                tx_rows[scr_key] = max(1, min(6, scr["menu-size"]))
             if isinstance(scr, dict) and isinstance(scr.get("items"), dict):
-                for entry in scr["items"].values():
-                    if isinstance(entry, dict) and str(entry.get("type", "")).upper() != "SELECTED_ITEM":
-                        if _patch_esgui_item(entry, report, small_caps=small_caps):
-                            changed = True
+                for ik, entry in list(scr["items"].items()):
+                    if not isinstance(entry, dict) or str(entry.get("type", "")).upper() == "SELECTED_ITEM":
+                        continue
+                    if _is_pure_esgui_filler(entry) or (
+                        str(entry.get("material", "")).upper() == "AIR"
+                        and "action" not in entry and "type" not in entry
+                    ):
+                        del scr["items"][ik]
+                        changed = True
+                        report.bump("esgui_tx_filler_removed")
+                        continue
+                    if _patch_esgui_item(entry, report, small_caps=small_caps):
+                        changed = True
+
+        main_rows = 3
+        if isinstance(main_menu, dict) and isinstance(main_menu.get("gui-rows"), int) and not isinstance(main_menu.get("gui-rows"), bool):
+            main_rows = main_menu["gui-rows"]
+        main_bar = data.get("main-menu-nav-bar")
+        main_nav_on = not (isinstance(main_bar, dict) and main_bar.get("enabled") is False)
+        main_total = esgui_total_rows(main_rows, main_nav_on)
+        sell_rows = 6
+        if (
+            isinstance(data.get("sellgui-screen"), dict)
+            and isinstance(data["sellgui-screen"].get("gui-rows"), int)
+            and not isinstance(data["sellgui-screen"].get("gui-rows"), bool)
+        ):
+            sell_rows = data["sellgui-screen"]["gui-rows"]
 
         if changed:
             write(cfg_path, data, header="# [CipiSMP v3.9] Nautical GUI nav-bar & full small-caps (harga & ekonomi utuh)\n")
             report.changed_files.append("EconomyShopGUI/config.yml")
-
-        main_rows = 3
-        if isinstance(main_menu, dict) and isinstance(main_menu.get("gui-rows"), int):
-            main_rows = main_menu["gui-rows"]
-        sell_rows = 6
-        if isinstance(data.get("sellgui-screen"), dict) and isinstance(data["sellgui-screen"].get("gui-rows"), int):
-            sell_rows = data["sellgui-screen"]["gui-rows"]
     else:
-        main_rows, sell_rows = 3, 6
+        main_total, sell_rows, tx_rows = 4, 6, {}
 
     # 5. LanguageFiles/<language-file> — inventory titles live here in ESGUI v7!
     lang_path = es_dir / "LanguageFiles" / lang_name
@@ -1007,13 +1231,17 @@ def patch_economyshopgui(es_dir: Path, report: PatchReport, write, small_caps: b
         lang = yaml.safe_load(lang_path.read_text(encoding="utf-8"))
         if isinstance(lang, dict):
             changed = False
-            main_layout = f"{NS}:shop_sections_3" if main_rows == 3 else pick_esgui_layout({"size": main_rows * 9}, main_rows, True)
+
+            def _tx_layout(scr_key: str) -> str:
+                r = tx_rows.get(scr_key, 3)
+                return f"{NS}:confirm" if r == 3 else f"{NS}:generic_{r}"
+
             title_map = {
-                "inventory-main-shop-title": main_layout,
+                "inventory-main-shop-title": esgui_main_layout(main_total),
                 "inventory-sellgui-title": f"{NS}:sellgui" if sell_rows == 6 else f"{NS}:generic_{max(1, min(6, sell_rows))}",
-                "inventory-buystacks-title": f"{NS}:confirm",
-                "inventory-howmuchbuy-title": f"{NS}:confirm",
-                "inventory-howmuchsell-title": f"{NS}:confirm",
+                "inventory-buystacks-title": _tx_layout("buy-stacks-screen"),
+                "inventory-howmuchbuy-title": _tx_layout("buy-screen"),
+                "inventory-howmuchsell-title": _tx_layout("sell-screen"),
             }
             for k, lay in title_map.items():
                 if k in lang:

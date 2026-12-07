@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re as _re
 import shutil
 import subprocess
 import sys
@@ -13,7 +14,15 @@ import yaml
 from PIL import Image
 
 import generate_gui
-from tools.apply_cipi_gui import ascii_only, item_commands, patch_plugins, pick_dm_layout
+from tools.apply_cipi_gui import (
+    ICON_BASE_MATERIALS,
+    MODEL_OVERRIDE_KEYS,
+    _is_pure_esgui_filler,
+    ascii_only,
+    item_commands,
+    patch_plugins,
+    pick_dm_layout,
+)
 from tools.nautical_gui import (
     ITEM_SPECS,
     _glyph_rows,
@@ -187,6 +196,7 @@ class TestNauticalGuiV39(unittest.TestCase):
         self.assertNotIn("<shift:", raw)
         self.assertNotIn("<image:", raw)
         self.assertNotIn("craftengine:", raw)
+        self.assertNotIn("craftengine-", raw)
         doc = yaml.safe_load(raw)
         self.assertEqual(doc["open_command"], commands)
         for live_cmd in ("crates", "guide", "shop", "warps", "rtp", "vote", "shopkey", "shopneth", "shopspawner"):
@@ -196,7 +206,11 @@ class TestNauticalGuiV39(unittest.TestCase):
         self.assertTrue(doc["menu_title"].startswith(f"&f\uf80a{cp}"))
         claimed: dict[int, str] = {}
         for item_id, entry in doc["items"].items():
-            self.assertTrue(entry["material"].startswith("craftengine-cipi_gui:"))
+            self.assertTrue(str(entry.get("item_model", "")).startswith("cipi_gui:"), item_id)
+            icon = entry["item_model"].split(":", 1)[1]
+            self.assertIn(icon, ITEM_SPECS)
+            self.assertEqual(entry["material"], ITEM_SPECS[icon].base_material.upper())
+            self.assertNotEqual(entry["material"], "AIR")
             slots = entry.get("slots", [entry.get("slot")])
             for s in slots:
                 self.assertIsInstance(s, int)
@@ -217,13 +231,15 @@ class TestNauticalGuiV39(unittest.TestCase):
         p = ROOT / "build" / "cipi-gui-pack" / "DeluxeMenus" / "gui_menus" / "cipi_nautical_menu.yml"
         doc = self._assert_dm_menu(p, ["cipimenu", "menum", "menu"], 54, "\uf000")
         self.assertEqual(doc["items"]["nav_guide"]["left_click_commands"][0], "[openmenu] guide")
-        self.assertEqual(doc["items"]["nav_guide"]["material"], "craftengine-cipi_gui:book")
+        self.assertEqual(doc["items"]["nav_guide"]["material"], "WRITTEN_BOOK")
+        self.assertEqual(doc["items"]["nav_guide"]["item_model"], "cipi_gui:book")
         self.assertEqual(doc["items"]["nav_settings"]["left_click_commands"][0], "[openmenu] settings")
         self.assertEqual(doc["items"]["bar_47"]["left_click_commands"][0], "[player] shop")
         self.assertEqual(self.layouts["menu_main"].slot_accents[(4, 0)], "gold")
         self.assertEqual(self.layouts["menu_main"].slot_accents[(4, 4)], "sky")
         for card in ("card_warps", "card_rtp", "card_vote", "card_spawner", "card_store"):
-            self.assertEqual(doc["items"][card]["material"], "craftengine-cipi_gui:filler")
+            self.assertEqual(doc["items"][card]["material"], "GRAY_STAINED_GLASS_PANE")
+            self.assertEqual(doc["items"][card]["item_model"], "cipi_gui:filler")
             self.assertTrue(doc["items"][card]["hide_tooltip"])
             self.assertTrue(doc["items"][card]["left_click_commands"])
         self.assertIn("[openmenu] socials", doc["items"]["card_store"]["left_click_commands"])
@@ -326,10 +342,12 @@ class TestNauticalGuiV39(unittest.TestCase):
             self.assertEqual(patched_dm["menu_title"], "&f%shift_raw_-11%%image_raw_cipi_gui:menu_store%")
             self.assertEqual(patched_dm["open_command"], ["shopkey"])
             self.assertEqual(patched_dm["open_requirement"], dm_doc["open_requirement"])
-            self.assertEqual(patched_dm["items"]["bg"]["material"], "craftengine-cipi_gui:filler")
+            self.assertEqual(patched_dm["items"]["bg"]["material"], "GRAY_STAINED_GLASS_PANE")
+            self.assertEqual(patched_dm["items"]["bg"]["item_model"], "cipi_gui:filler")
             self.assertNotIn("custom_model_data", patched_dm["items"]["bg"])
             self.assertTrue(patched_dm["items"]["bg"]["hide_tooltip"])
-            self.assertEqual(patched_dm["items"]["nether"]["material"], "craftengine-cipi_gui:nether")
+            self.assertEqual(patched_dm["items"]["nether"]["material"], "MAGMA_CREAM")
+            self.assertEqual(patched_dm["items"]["nether"]["item_model"], "cipi_gui:nether")
             self.assertEqual(patched_dm["items"]["nether"]["display_name"], "&cɴᴇᴛʜᴇʀ ꜱʜᴏᴘ")
             self.assertEqual(
                 patched_dm["items"]["nether"]["lore"],
@@ -343,7 +361,8 @@ class TestNauticalGuiV39(unittest.TestCase):
                 patched_dm["items"]["nether"]["click_requirement"],
                 dm_doc["items"]["nether"]["click_requirement"],
             )
-            self.assertEqual(patched_dm["items"]["exit"]["material"], "craftengine-cipi_gui:close")
+            self.assertEqual(patched_dm["items"]["exit"]["material"], "BARRIER")
+            self.assertEqual(patched_dm["items"]["exit"]["item_model"], "cipi_gui:close")
             self.assertEqual(patched_dm["items"]["exit"]["left_click_commands"], ["[close]"])
 
             dm_cfg = yaml.safe_load((out / "DeluxeMenus" / "config.yml").read_text(encoding="utf-8"))
@@ -501,8 +520,14 @@ class TestNauticalGuiV39(unittest.TestCase):
                 wells = set(lay.slot_accents) | set(lay.bar_wells)
                 claimed: dict[object, str] = {}
                 for iid, entry in new["items"].items():
-                    self.assertNotIn("STAINED_GLASS_PANE", str(entry["material"]).upper(), f"{f.name}:{iid} kaca belum transparan")
-                    is_fill = entry["material"] == "craftengine-cipi_gui:filler"
+                    model_id = str(entry.get("item_model", ""))
+                    if "STAINED_GLASS_PANE" in str(entry["material"]).upper():
+                        self.assertIn(
+                            model_id, ("cipi_gui:filler", "cipi_gui:wave_filler"),
+                            f"{f.name}:{iid} kaca belum transparan",
+                        )
+                    self.assertFalse(str(entry["material"]).lower().startswith("craftengine-"), f"{f.name}:{iid}")
+                    is_fill = model_id == "cipi_gui:filler"
                     raw = entry.get("slots", [entry.get("slot")])
                     for s in raw if isinstance(raw, list) else [raw]:
                         self.assertNotIn(s, claimed, f"{f.name} slot {s} tabrakan {claimed.get(s)} & {iid}")
@@ -528,7 +553,8 @@ class TestNauticalGuiV39(unittest.TestCase):
                         # Intentional hub wiring: '[close]' -> '[openmenu] cipimenu' + arrow icon
                         self.assertEqual([c.lower() for c in o_cmds if not c.lower().startswith("[sound]")], ["[close]"])
                         self.assertEqual(n_cmds, ["[openmenu] cipimenu", "[sound] UI_BUTTON_CLICK"])
-                        self.assertEqual(n_entry["material"], "craftengine-cipi_gui:back")
+                        self.assertEqual(n_entry["material"], "SPECTRAL_ARROW")
+                        self.assertEqual(n_entry["item_model"], "cipi_gui:back")
                     elif f.stem == "guide" and iid in guide_links:
                         self.assertEqual(n_cmds, [guide_links[iid]])
                     else:
@@ -584,10 +610,17 @@ class TestNauticalGuiV39(unittest.TestCase):
                 self.assertEqual("title" in new, "title" in orig, f"{f.name} tidak boleh disuntikkan title palsu")
                 sec_new = yaml.safe_load((patched / "EconomyShopGUI" / "sections" / f.name).read_text(encoding="utf-8"))
                 lay = self.layouts[_re.search(r"image_raw_cipi_gui:([a-z0-9_]+)%", sec_new["title"]).group(1)]
-                self.assertEqual(lay.rows, 4 if f.stem == "Test" else 3, f"{f.name} tinggi layout != gui-rows live")
+                # ESGUI pages.*.gui-rows: 3 = 27 content slots + 1 nav row = 4 total rows (36).
+                self.assertEqual(lay.rows, 4, f"{f.name} tinggi layout != 3 konten + 1 nav live")
                 for pg, pdoc in orig["pages"].items():
-                    self.assertEqual(new["pages"][pg].get("gui-rows"), pdoc.get("gui-rows"))
+                    n_page = new["pages"][pg]
+                    if "gui-rows" in pdoc:
+                        self.assertEqual(n_page.get("gui-rows"), pdoc["gui-rows"])
+                    else:
+                        self.assertEqual(n_page.get("gui-rows"), 3, f"{f.name}:{pg} gui-rows otomatis")
+                    cap = n_page["gui-rows"] * 9
                     for iid, o_item in pdoc["items"].items():
+                        self.assertLessEqual(o_item["slot"], cap, f"{f.name}:{pg}:{iid} masih out of range")
                         n_item = new["pages"][pg]["items"][iid]
                         for key in ("slot", "buy", "sell", "stack-size"):
                             if key in o_item:
@@ -599,14 +632,15 @@ class TestNauticalGuiV39(unittest.TestCase):
                             if "name" in o_item:
                                 self.assertFalse(has_plain_ascii_letters(n_item["name"]))
 
-        main_lay = self.layouts["shop_sections_3"]
+        main_lay = self.layouts["shop_sections"]
+        self.assertEqual(main_lay.rows, 4)  # main-menu.gui-rows: 3 (27 content) + 1 nav row
         for f in sorted((live / "EconomyShopGUI" / "sections").glob("*.yml")):
             orig = yaml.safe_load(f.read_text(encoding="utf-8"))
             new = yaml.safe_load((patched / "EconomyShopGUI" / "sections" / f.name).read_text(encoding="utf-8"))
             self.assertEqual(new["slot"], orig["slot"])
             self.assertEqual(new["enable"], orig["enable"])
             self.assertEqual(new["fill-item"]["material"], "AIR")
-            self.assertIn("shop_category_4" if f.stem == "Test" else "shop_category_3", new["title"])
+            self.assertIn("shop_category_4", new["title"])
             s0 = orig["slot"] - 1  # 1-indexed on /shop main menu
             self.assertIn((s0 % 9, s0 // 9), main_lay.slot_accents, f"{f.stem} kategori di luar bingkai /shop utama")
 
@@ -624,18 +658,23 @@ class TestNauticalGuiV39(unittest.TestCase):
                 self.assertIn(((pos1 - 1) % 9, lay.rows - 1), lay.bar_wells, f"{bar_name}:{k} tanpa bingkai di {lay.key}")
 
         _check_nav("main-menu-nav-bar", main_lay)
-        _check_nav("shops-nav-bar", self.layouts["shop_category_3"])
         _check_nav("shops-nav-bar", self.layouts["shop_category_4"])
         _check_nav("sellgui-nav-bar", self.layouts["sellgui"])
+        self.assertEqual(es_new_cfg["main-menu"]["fill-item"]["enable"], False)
 
         conf = self.layouts["confirm"]
         conf_wells = set(conf.slot_accents) | set(conf.bar_wells)
         for scr in ("buy-screen", "sell-screen", "buy-stacks-screen"):
             self.assertEqual(es_new_cfg[scr]["menu-size"], es_orig_cfg[scr]["menu-size"])
-            for k, entry in es_new_cfg[scr]["items"].items():
-                o_entry = es_orig_cfg[scr]["items"][k]
+            for k, o_entry in es_orig_cfg[scr]["items"].items():
+                if _is_pure_esgui_filler(o_entry):
+                    self.assertNotIn(k, es_new_cfg[scr]["items"], f"{scr}:{k} filler harus dihapus, bukan AIR")
+                    continue
+                entry = es_new_cfg[scr]["items"][k]
+                self.assertNotEqual(str(entry.get("material", "")).upper(), "AIR", f"{scr}:{k}")
                 self.assertEqual(entry.get("slot"), o_entry.get("slot"))
                 self.assertEqual(entry.get("action"), o_entry.get("action"))
+                self.assertEqual(entry.get("type"), o_entry.get("type"))
                 self.assertEqual(entry.get("stack-size"), o_entry.get("stack-size"))
                 if not entry.get("action"):
                     continue
@@ -646,7 +685,7 @@ class TestNauticalGuiV39(unittest.TestCase):
             self.assertIn((s0 % 9, s0 // 9), conf.bar_wells)
 
         lang = yaml.safe_load((patched / "EconomyShopGUI" / "LanguageFiles" / "lang-en.yml").read_text(encoding="utf-8"))
-        self.assertIn("shop_sections_3", lang["inventory-main-shop-title"])
+        self.assertIn("%image_raw_cipi_gui:shop_sections%", lang["inventory-main-shop-title"])
         self.assertIn("sellgui", lang["inventory-sellgui-title"])
         self.assertIn("confirm", lang["inventory-howmuchbuy-title"])
 
@@ -804,6 +843,97 @@ class TestNauticalGuiV39(unittest.TestCase):
             self.assertIn("LuckPerms/live-update-commands.txt", names)
             self.assertIn("Essentials/motd-cipi-logo.txt", names)
             self.assertIn("Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack", names)
+
+    def test_19_boot_log_regressions_dm_1141_and_esgui_734(self) -> None:
+        """Regressions from Paper 26.3 test boot: DM 3/13 menus + ESGUI 7.3.4 disable/NPE."""
+        # 1. Inline standalone material table must match ITEM_SPECS & generated CE items.yml 1:1.
+        expected_bases = {k: s.base_material.upper() for k, s in ITEM_SPECS.items()}
+        self.assertEqual(ICON_BASE_MATERIALS, expected_bases)
+        ce_items = yaml.safe_load((CE_GUI / "configuration" / "items.yml").read_text(encoding="utf-8"))["items"]
+        self.assertEqual(set(ce_items), {f"cipi_gui:{k}" for k in ITEM_SPECS})
+        for cid, body in ce_items.items():
+            icon = cid.split(":", 1)[1]
+            self.assertEqual(str(body["arguments"]["material"]).upper(), ICON_BASE_MATERIALS[icon])
+            self.assertNotEqual(ICON_BASE_MATERIALS[icon], "AIR")
+
+        # 2. Every DM menu in Live-Patched (13 menus): NO 'craftengine-' material prefix;
+        # every modeled icon uses valid non-AIR vanilla material + native 'item_model: cipi_gui:<id>'
+        # and carries no conflicting model-data / NBT override keys.
+        dm_dir = ROOT / "build" / "cipi-gui-pack" / "Live-Patched" / "DeluxeMenus" / "gui_menus"
+        dm_files = sorted(dm_dir.glob("*.yml"))
+        self.assertEqual(len(dm_files), 13)
+        modeled = 0
+        for f in dm_files:
+            raw = f.read_text(encoding="utf-8")
+            self.assertNotIn("craftengine-cipi_gui:", raw, f.name)
+            doc = yaml.safe_load(raw)
+            for iid, entry in doc["items"].items():
+                mat = str(entry.get("material", ""))
+                self.assertFalse(mat.lower().startswith("craftengine-"), f"{f.name}:{iid}")
+                im = entry.get("item_model")
+                if im is None:
+                    # Unswapped paid product, decorative label, or preserved player head:
+                    # must be a plain Bukkit enum name or a documented DM head/placeholder prefix.
+                    self.assertTrue(
+                        (_re.fullmatch(r"[A-Z][A-Z0-9_]*", mat) and mat != "AIR")
+                        or mat.lower().startswith(("head-", "basehead-", "hdb-", "texture-", "placeholder-")),
+                        f"{f.name}:{iid} material {mat} tidak dikenali DM 1.14.1",
+                    )
+                    continue
+                self.assertTrue(str(im).startswith("cipi_gui:"), f"{f.name}:{iid} {im}")
+                icon = str(im).split(":", 1)[1]
+                self.assertIn(icon, ITEM_SPECS, f"{f.name}:{iid} {im}")
+                self.assertEqual(mat, ICON_BASE_MATERIALS[icon], f"{f.name}:{iid}")
+                self.assertNotEqual(mat, "AIR", f"{f.name}:{iid} DM return dini pada AIR")
+                for mk in MODEL_OVERRIDE_KEYS:
+                    if mk not in ("item_model", "item-model"):
+                        self.assertNotIn(mk, entry, f"{f.name}:{iid} sisa override {mk}")
+                if icon in ("filler", "wave_filler"):
+                    self.assertIs(entry.get("hide_tooltip"), True, f"{f.name}:{iid}")
+                modeled += 1
+        self.assertGreaterEqual(modeled, 80)
+
+        # Idempotent re-patch & automatic migration of old 'craftengine-cipi_gui:*' files.
+        from tools.apply_cipi_gui import classify_dm_item, swap_dm_item
+
+        self.assertEqual(classify_dm_item({"material": "WRITTEN_BOOK", "item_model": "cipi_gui:book", "display_name": "&6ʙᴜᴋᴜ"}), "book")
+        self.assertEqual(classify_dm_item({"material": "craftengine-cipi_gui:nether", "display_name": "&cɴᴇᴛʜᴇʀ"}), "nether")
+        migrated = swap_dm_item({"material": "craftengine-cipi_gui:close", "custom_model_data": 1002, "display_name": "&cTutup"}, "close")
+        self.assertEqual(migrated["material"], "BARRIER")
+        self.assertEqual(migrated["item_model"], "cipi_gui:close")
+        self.assertNotIn("custom_model_data", migrated)
+
+        # 3. ESGUI 7.3.4 Test.yml: all 19 pages fit every item (zero 'page size 18' drops),
+        # prices, slots & non-dummy materials byte-for-byte equal in value to live-configs.
+        live_es = ROOT / "live-configs" / "EconomyShopGUI"
+        pat_es = ROOT / "build" / "cipi-gui-pack" / "Live-Patched" / "EconomyShopGUI"
+        t_orig = yaml.safe_load((live_es / "shops" / "Test.yml").read_text(encoding="utf-8"))
+        t_new = yaml.safe_load((pat_es / "shops" / "Test.yml").read_text(encoding="utf-8"))
+        self.assertEqual(len(t_new["pages"]), 19)
+        for pg, pdoc in t_orig["pages"].items():
+            np = t_new["pages"][pg]
+            self.assertEqual(np["gui-rows"], 3, f"Test:{pg}")
+            for iid, oit in pdoc["items"].items():
+                nit = np["items"][iid]
+                self.assertLessEqual(oit["slot"], np["gui-rows"] * 9, f"Test:{pg}:{iid}")
+                self.assertEqual(nit["slot"], oit["slot"])
+                if str(oit.get("type", "")).lower() != "dummy":
+                    self.assertEqual((nit["buy"], nit["sell"], nit["material"]), (oit["buy"], oit["sell"], oit["material"]))
+
+        # 4. ESGUI transaction screens: no AIR / material-less non-SELECTED_ITEM entry can reach
+        # TransactionItem.getPlaceholders (source of 'item is null' NPE at boot).
+        es_cfg = yaml.safe_load((pat_es / "config.yml").read_text(encoding="utf-8"))
+        for scr in ("buy-screen", "sell-screen", "buy-stacks-screen"):
+            self.assertTrue(es_cfg[scr]["items"], scr)
+            for k, entry in es_cfg[scr]["items"].items():
+                if str(entry.get("type", "")).upper() == "SELECTED_ITEM":
+                    continue
+                mat = str(entry.get("material", "")).strip().upper()
+                self.assertTrue(mat and mat != "AIR", f"{scr}:{k} material {mat!r} berisiko null ItemStack")
+        report = json.loads((ROOT / "dist" / "live-patch-report.json").read_text(encoding="utf-8"))
+        self.assertFalse([w for w in report["warnings"] if "EconomyShopGUI" in w], report["warnings"])
+        self.assertGreaterEqual(report["item_swaps"].get("esgui_gui_rows_added", 0), 19)
+        self.assertGreaterEqual(report["item_swaps"].get("esgui_tx_filler_removed", 0), 30)
 
 
 if __name__ == "__main__":
