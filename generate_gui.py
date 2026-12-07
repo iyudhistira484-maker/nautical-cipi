@@ -435,7 +435,7 @@ def write_esgui_snippet() -> Path:
             "   title kategori ada di sections/<Kategori>.yml -> title (shop_section 6 baris); title layar beli/jual -> confirm (3 baris).",
             "5) Live shops-nav-bar (slot 1..9 = kolom 0..8 baris bawah): 1=saldo(coin), 3=prev, 5=back, 7=next, 9=info(shop).",
             "6) Filler kaca -> material: AIR agar slot kosong & parchment tampil identik di Java DAN Bedrock (tanpa kaca buram).",
-            "7) Ikon nav Java: item-model: cipi_gui:item/gui/<nama> (path model CraftEngine yang sebenarnya).",
+            "7) Ikon nav Java (use-paper-meta: true): item-model: cipi_gui:<nama> (ID item CraftEngine -> assets/cipi_gui/items/<nama>.json).",
         ],
         "title_papi": {
             "main_sections_27": f"&f%shift_raw_-11%%image_raw_{NS}:shop_sections_3%",
@@ -450,11 +450,11 @@ def write_esgui_snippet() -> Path:
             "confirm_27": title_for(f"{NS}:confirm"),
         },
         "nav_items_item_model": {
-            "previous_page": {"material": "ARROW", "item-model": f"{NS}:item/gui/prev", "action": "PAGE_BACK", "slot": 3},
-            "next_page": {"material": "ARROW", "item-model": f"{NS}:item/gui/next", "action": "PAGE_NEXT", "slot": 7},
-            "back_button": {"material": "SPECTRAL_ARROW", "item-model": f"{NS}:item/gui/back", "action": "BACK", "slot": 5},
-            "close_button": {"material": "BARRIER", "item-model": f"{NS}:item/gui/close", "action": "BACK"},
-            "balance_info": {"material": "SUNFLOWER", "item-model": f"{NS}:item/gui/coin", "slot": 1},
+            "previous_page": {"material": "ARROW", "item-model": f"{NS}:prev", "action": "PAGE_BACK", "slot": 3},
+            "next_page": {"material": "ARROW", "item-model": f"{NS}:next", "action": "PAGE_NEXT", "slot": 7},
+            "back_button": {"material": "SPECTRAL_ARROW", "item-model": f"{NS}:back", "action": "BACK", "slot": 5},
+            "close_button": {"material": "BARRIER", "item-model": f"{NS}:close", "action": "BACK"},
+            "balance_info": {"material": "SUNFLOWER", "item-model": f"{NS}:coin", "slot": 1},
             "filler": {"material": "AIR", "name": " "},
         },
     }

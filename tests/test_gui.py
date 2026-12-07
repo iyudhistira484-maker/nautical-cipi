@@ -361,6 +361,22 @@ class TestNauticalGuiV39(unittest.TestCase):
         self.assertIn("shop_page_54", doc["title_papi"])
         for v in doc["title_papi"].values():
             self.assertTrue(v.startswith("&f%shift_raw_-11%%image_raw_cipi_gui:"))
+        for k, v in doc["nav_items_item_model"].items():
+            if "item-model" in v:
+                icon_id = v["item-model"].split(":", 1)[1]
+                self.assertIn(icon_id, ITEM_SPECS, f"{k} item-model tidak terdaftar di CraftEngine items.yml")
+
+        # Live patched ESGUI nav-bars must use CE item IDs (assets/cipi_gui/items/<id>.json)
+        es_cfg = yaml.safe_load((ROOT / "build" / "cipi-gui-pack" / "Live-Patched" / "EconomyShopGUI" / "config.yml").read_text(encoding="utf-8"))
+        nav_count = 0
+        for bar in ("main-menu-nav-bar", "shops-nav-bar", "transaction-screens-nav-bar"):
+            for entry in es_cfg[bar]["items"].values():
+                if "item-model" in entry:
+                    self.assertTrue(entry["item-model"].startswith("cipi_gui:"))
+                    icon_id = entry["item-model"].split(":", 1)[1]
+                    self.assertIn(icon_id, ITEM_SPECS, f"{bar} item-model {entry['item-model']} bukan ID item CE valid")
+                    nav_count += 1
+        self.assertGreaterEqual(nav_count, 10)
 
     def test_12_deterministic_rebuild_bit_identical(self) -> None:
         artifacts = [
