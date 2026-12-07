@@ -192,6 +192,7 @@ class TestNauticalGuiV39(unittest.TestCase):
         for live_cmd in ("crates", "guide", "shop", "warps", "rtp", "vote", "shopkey", "shopneth", "shopspawner"):
             self.assertNotIn(live_cmd, commands)
         self.assertEqual(doc["size"], size)
+        self.assertEqual(doc["pocket-layout"], "classic")
         self.assertTrue(doc["menu_title"].startswith(f"&f\uf80a{cp}"))
         claimed: dict[int, str] = {}
         for item_id, entry in doc["items"].items():
@@ -392,6 +393,7 @@ class TestNauticalGuiV39(unittest.TestCase):
             ROOT / "dist" / "preview-gui-icons.png",
             ROOT / "dist" / "gui-codepoints.md",
             ROOT / "dist" / "CipiSMP-Live-Configs-Patched-v3.9.zip",
+            ROOT / "dist" / "CipiSMP-Full-Plugins-Unarchive-v3.9.zip",
             ROOT / "dist" / "live-patch-report.json",
         ]
         before = {p.name: sha256(p) for p in artifacts}
@@ -723,6 +725,76 @@ class TestNauticalGuiV39(unittest.TestCase):
                                         px[15 - x, y][:3] == INK_ICON[:3],
                                         f"{key} outline asimetris di {(x, y)}",
                                     )
+
+    def test_18_full_plugins_zip_unarchives_directly_into_plugins(self) -> None:
+        """One-click testing ZIP: root == plugins/, no Live-Patched wrapper, new icons inside."""
+        import io
+        import zipfile
+
+        zpath = ROOT / "dist" / "CipiSMP-Full-Plugins-Unarchive-v3.9.zip"
+        self.assertTrue(zpath.is_file())
+        with zipfile.ZipFile(zpath) as zf:
+            names = set(zf.namelist())
+            tops = {n.split("/")[0] for n in names}
+            self.assertEqual(
+                tops,
+                {
+                    "CraftEngine", "DeluxeMenus", "EconomyShopGUI", "TAB", "LuckPerms",
+                    "Essentials", "Geyser-Spigot", "diagnosa-pack.py", "README-DEPLOY.txt",
+                    "MULAI-TESTING.txt",
+                },
+            )
+            for n in names:
+                self.assertFalse(n.startswith(("Live-Patched/", "ItemsAdder/")), n)
+                self.assertNotIn("skincache.yml", n)
+                self.assertNotIn("Essentials/motd.txt", n)
+                self.assertNotIn("CraftEngine/config.yml", n)
+                self.assertFalse(n.endswith((".db", ".jar")), n)
+
+            # GUI v3.9 pack + Ranks v3.8 pack both directly under CraftEngine/resources/
+            items_doc = yaml.safe_load(zf.read("CraftEngine/resources/cipi_gui/configuration/items.yml"))
+            images_doc = yaml.safe_load(zf.read("CraftEngine/resources/cipi_gui/configuration/images.yml"))
+            self.assertEqual(len(items_doc["items"]), 33)
+            self.assertEqual(len(images_doc["images"]), 51)
+            self.assertIn(
+                "CraftEngine/resources/cipi_ranks/resourcepack/assets/minecraft/font/default.json",
+                names,
+            )
+            self.assertIn("CraftEngine/config.v148.ready.yml", names)
+
+            # The settings icon strip inside the full ZIP is pixel-identical to the new grid renderer
+            strip, _ = render_item_texture("settings")
+            buf = io.BytesIO()
+            strip.save(buf, format="PNG")
+            with Image.open(io.BytesIO(buf.getvalue())) as expected, zf.open(
+                "CraftEngine/resources/cipi_gui/resourcepack/assets/cipi_gui/textures/item/gui/settings.png"
+            ) as actual_f:
+                actual = Image.open(actual_f)
+                self.assertEqual(actual.size, expected.size)
+                self.assertEqual(actual.convert("RGBA").tobytes(), expected.convert("RGBA").tobytes())
+
+            # DeluxeMenus: config registers all 13 menus; every menu uses classic pocket layout
+            dm_cfg = yaml.safe_load(zf.read("DeluxeMenus/config.yml"))
+            self.assertTrue(dm_cfg["suppress_default_italics"])
+            self.assertEqual(len(dm_cfg["gui_menus"]), 13)
+            dm_menus = [n for n in names if n.startswith("DeluxeMenus/gui_menus/") and n.endswith(".yml")]
+            self.assertEqual(len(dm_menus), 13)
+            for n in dm_menus:
+                doc = yaml.safe_load(zf.read(n))
+                self.assertEqual(doc.get("pocket-layout"), "classic", n)
+                title = str(doc.get("menu_title", ""))
+                self.assertTrue(
+                    title.startswith("&f\uf80a") or title.startswith("&f%shift_raw_-11%%image_raw_cipi_gui:"),
+                    f"{n}: {title}",
+                )
+
+            self.assertIn("EconomyShopGUI/config.yml", names)
+            self.assertIn("EconomyShopGUI/LanguageFiles/lang-en.yml", names)
+            self.assertIn("TAB/config.yml", names)
+            self.assertIn("TAB/animations.yml", names)
+            self.assertIn("LuckPerms/live-update-commands.txt", names)
+            self.assertIn("Essentials/motd-cipi-logo.txt", names)
+            self.assertIn("Geyser-Spigot/packs/CipiSMP-Ranks-Bedrock.mcpack", names)
 
 
 if __name__ == "__main__":

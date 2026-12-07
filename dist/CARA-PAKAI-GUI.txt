@@ -57,6 +57,8 @@ konfigurasi live kamu yang SUDAH dipatch dan SIAP TIMPA:
        stats, vote, socials) kembali ke /cipimenu. 3 toko (shopkey/shopneth/shopspawner)
        tetap tombol merah TUTUP ([close]).
      - Di /guide: warps, rtp & discord kini memakai [openmenu] langsung (tanpa chat).
+   * Semua menu otomatis diset pocket-layout: classic agar HP/Bedrock memakai chest UI
+     ber-texture CraftEngine (bukan form tombol bawaan DeluxeMenus).
    * config.yml: suppress_default_italics: true ditambahkan (sebelumnya belum ada!)
      + mendaftarkan cipimenu & cipicrate tanpa menimpa ID menu yang sudah ada.
    * rtp.yml: ditambah tombol NETHER (slot 11 -> betterrtp world world_nether) &

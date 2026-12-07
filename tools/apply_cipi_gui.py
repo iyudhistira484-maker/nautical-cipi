@@ -659,6 +659,9 @@ def patch_deluxemenus(
             if wire_hub and wire_hub_navigation(menu_name, menu, report):
                 file_changed = True
             menu["menu_title"] = gui_title(layout)
+            # Force classic chest inventory for Floodgate/Bedrock players (default DM pocket
+            # layout would swap menus to plain Bedrock forms, hiding the CE chest textures).
+            menu["pocket-layout"] = "classic"
             file_changed = True
 
             # Detect self-loop buttons (e.g. live vote.yml '[player] vote' inside /vote menu)

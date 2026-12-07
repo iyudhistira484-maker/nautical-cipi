@@ -18,6 +18,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -351,6 +352,7 @@ def write_deluxemenus_demo() -> Path:
 
     menu = {
         "menu_title": title_for(f"{NS}:menu_main"),
+        "pocket-layout": "classic",
         # Readable PAPI equivalent: '&f%shift_raw_-11%%image_raw_cipi_gui:menu_main%'
         # MOTD live menyuruh 'Ketik /menu untuk mulai!'; tidak ada menu DM live lain yang memakai /menu.
         # DeluxeMenus otomatis melewati alias yang sudah didaftarkan plugin lain (pakai --no-menu-alias bila perlu).
@@ -413,6 +415,7 @@ def write_deluxemenus_crate_demo() -> Path:
     }
     menu = {
         "menu_title": title_for(f"{NS}:menu_crate"),
+        "pocket-layout": "classic",
         "open_command": ["cipicrate"],
         "register_command": True,
         "size": 27,
@@ -857,6 +860,8 @@ konfigurasi live kamu yang SUDAH dipatch dan SIAP TIMPA:
        stats, vote, socials) kembali ke /cipimenu. 3 toko (shopkey/shopneth/shopspawner)
        tetap tombol merah TUTUP ([close]).
      - Di /guide: warps, rtp & discord kini memakai [openmenu] langsung (tanpa chat).
+   * Semua menu otomatis diset pocket-layout: classic agar HP/Bedrock memakai chest UI
+     ber-texture CraftEngine (bukan form tombol bawaan DeluxeMenus).
    * config.yml: suppress_default_italics: true ditambahkan (sebelumnya belum ada!)
      + mendaftarkan cipimenu & cipicrate tanpa menimpa ID menu yang sudah ada.
    * rtp.yml: ditambah tombol NETHER (slot 11 -> betterrtp world world_nether) &
@@ -1027,7 +1032,135 @@ def build_live_patched() -> tuple[Path, dict]:
     return live_dst, summary
 
 
+
+def ensure_craftengine_server_pack() -> Path:
+    """Ensure build/craftengine-server-pack (from generate.py) exists & is newer than rank sources."""
+    ce_pack = ROOT / "build" / "craftengine-server-pack"
+    stamp = ce_pack / "README-DEPLOY.txt"
+    srcs = [ROOT / "generate.py", ROOT / "ranks.json"]
+    for sub in ("tools", "templates"):
+        d = ROOT / sub
+        if d.is_dir():
+            srcs.extend(p for p in d.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+    gui_only = {"gui_icons.py", "gui_palette.py", "gui_scenes.py", "nautical_gui.py", "small_text.py", "apply_cipi_gui.py", "font_5x5.py"}
+    srcs = [p for p in srcs if p.name not in gui_only]
+    newest = max((p.stat().st_mtime for p in srcs if p.is_file()), default=0.0)
+    if not (ce_pack / "CraftEngine" / "resources" / "cipi_ranks").is_dir() or not stamp.is_file() or newest > stamp.stat().st_mtime:
+        subprocess.run(
+            [sys.executable, str(ROOT / "generate.py"), "--style", "compact"],
+            cwd=ROOT, check=True, stdout=subprocess.DEVNULL,
+        )
+    return ce_pack
+
+
+TESTING_README = """================================================================
+ CIPI SMP — FULL PLUGINS UNARCHIVE PACK (v3.9 GUI + v3.8 RANKS)
+ Langsung ekstrak ke dalam folder:  plugins/
+================================================================
+ISI ZIP (sudah berbentuk folder plugin, TANPA pembungkus Live-Patched):
+  CraftEngine/resources/cipi_gui/    -> 30 layout GUI v3.9 + 33 ikon pixel-grid baru
+  CraftEngine/resources/cipi_ranks/  -> 21 badge rank + logo voxel 3D + ikon UI + ping
+  CraftEngine/config.v148.ready.yml  -> config CE siap pakai (tidak menimpa otomatis)
+  DeluxeMenus/                       -> config.yml + 13 menu (11 live + /cipimenu + /cipicrate)
+                                        semua sudah pocket-layout: classic (aman Bedrock)
+  EconomyShopGUI/                    -> config.yml + sections/ + shops/ + LanguageFiles/
+  TAB/                               -> config.yml + animations.yml + groups.yml + varian
+  Essentials/motd-cipi-logo.txt      -> MOTD logo voxel (tidak menimpa motd.txt otomatis)
+  LuckPerms/live-update-commands.txt -> command prefix badge (tanpa sentuh database)
+  Geyser-Spigot/packs/*.mcpack       -> pack font Bedrock untuk badge chat/scoreboard HP
+
+LANGKAH DI SERVER TESTING (Paper 26.3 + Java 25):
+1. Matikan server. Pastikan JAR ini ada di plugins/:
+   - CraftEngine 26.11
+   - PlaceholderAPI
+   - DeluxeMenus 1.14.1-Release
+   - EconomyShopGUI v7 (Free/Premium)
+   - Vault + EssentialsX 2.22.1
+   - LuckPerms 5.5.71
+   - TAB 6.2.1
+   Khusus tes HP/Bedrock, tambahkan:
+   - Geyser-Spigot 2.12.1 & Floodgate 2.2.5 di plugins/
+   - craftengine-geyser-*.jar di plugins/Geyser-Spigot/extensions/  (BUKAN di plugins/)
+   JANGAN pasang ItemsAdder / Nexo / Oraxen bersamaan dengan CraftEngine.
+
+2. Ekstrak SELURUH isi ZIP ini langsung ke dalam folder plugins/.
+   - Jika CraftEngine baru pertama kali dijalankan (fresh): rename
+     plugins/CraftEngine/config.v148.ready.yml -> config.yml
+     (sudah berisi cache-resource-files: false & hosting mcpacks).
+   - Pastikan di server.properties: resource-pack= & resource-pack-sha1= KOSONG.
+   - Jika ingin MOTD berlogo di server testing: salin isi
+     plugins/Essentials/motd-cipi-logo.txt -> plugins/Essentials/motd.txt
+
+3. Nyalakan server sampai 'Done', lalu dari KONSOL (tanpa tanda '/'):
+   papi ecloud download Player
+   papi ecloud download Vault
+   papi ecloud download LuckPerms
+   papi ecloud download Statistic
+   papi ecloud download Server
+   papi ecloud download Essentials
+   papi reload
+   Lalu copy-paste semua baris di plugins/LuckPerms/live-update-commands.txt
+   (JANGAN pakai 'lp import' — cukup command di txt agar permission tidak tertimpa).
+
+4. Wajib reload resource pack setelah server 'Done':
+   ce reload all
+   tab reload
+   (Jika baru memasang Geyser extension / .mcpack: lakukan RESTART penuh 1x dulu.)
+   Tunggu upload mcpacks selesai -> rejoin Java/HP & Accept resource pack (F3+T di Java).
+
+5. Command tes:
+   /menu  (atau /cipimenu)   -> hub utama
+   /shop                     -> EconomyShopGUI 3 baris + klik produk untuk konfirmasi
+   /guide  /settings  /stats -> submenu live dengan panah kembali ke /menu
+   /cipicrate                -> panel Kraken beranimasi (tombol OPEN memanggil /crates)
+
+Catatan plugin opsional live:
+   Tanpa BetterRTP / CoinsEngine / ExcellentCrates / DonutShards / Lifesteal, semua GUI
+   tetap terbuka & ter-texture normal; hanya placeholder lore plugin tersebut tampil
+   mentah (%...%) dan tombolnya tidak beraksi sampai plugin itu dipasang.
+================================================================
+"""
+
+
+def build_full_plugins_zip(pack_root: Path, live_dir: Path) -> Path:
+    """Single drop-in ZIP whose root IS plugins/ (GUI v3.9 + Ranks/TAB v3.8 + Bedrock pack)."""
+    ce_pack = ensure_craftengine_server_pack()
+    entries: list[tuple[Path, str]] = []
+    seen: set[str] = set()
+
+    def add_tree(src_root: Path, prefix: str = "") -> None:
+        for p in sorted(src_root.rglob("*")):
+            if not p.is_file():
+                continue
+            rel = p.relative_to(src_root).as_posix()
+            arc = f"{prefix}{rel}"
+            if arc in seen:
+                raise ValueError(f"Duplicate arcname in full plugins zip: {arc}")
+            seen.add(arc)
+            entries.append((p, arc))
+
+    add_tree(ce_pack)
+    add_tree(pack_root, "CraftEngine/resources/cipi_gui/")
+    add_tree(live_dir / "DeluxeMenus", "DeluxeMenus/")
+    add_tree(live_dir / "EconomyShopGUI", "EconomyShopGUI/")
+    readme_path = BUILD / "MULAI-TESTING.txt"
+    readme_path.parent.mkdir(parents=True, exist_ok=True)
+    readme_path.write_text(TESTING_README, encoding="utf-8")
+    entries.append((readme_path, "MULAI-TESTING.txt"))
+
+    forbidden = ("Live-Patched/", "ItemsAdder/", "skincache.yml", "Essentials/motd.txt", "CraftEngine/config.yml")
+    for _, arc in entries:
+        if any(bad in arc for bad in forbidden) or arc.endswith(".db"):
+            raise ValueError(f"Forbidden entry in plugins drop-in zip: {arc}")
+
+    out = DIST / "CipiSMP-Full-Plugins-Unarchive-v3.9.zip"
+    write_deterministic_zip(out, entries)
+    return out
+
+
 def main() -> int:
+    # generate.py wipes build/ entirely, so ensure rank/CE server-pack BEFORE creating BUILD.
+    ensure_craftengine_server_pack()
     if BUILD.exists():
         shutil.rmtree(BUILD)
     BUILD.mkdir(parents=True)
@@ -1051,8 +1184,10 @@ def main() -> int:
     shutil.copyfile(ROOT / "tools" / "apply_cipi_gui.py", BUILD / "apply-cipi-gui.py")
     zip_subdir(BUILD, full_zip, BUILD)
     zip_subdir(pack_root, ce_zip, pack_root.parent)
+    full_plugins_zip: Path | None = None
     if live_dir.is_dir():
         zip_subdir(live_dir, live_zip, live_dir)
+        full_plugins_zip = build_full_plugins_zip(pack_root, live_dir)
     shutil.copyfile(guide, DIST / "CARA-PAKAI-GUI.txt")
     shutil.copyfile(ROOT / "tools" / "apply_cipi_gui.py", DIST / "apply-cipi-gui.py")
 
@@ -1060,6 +1195,8 @@ def main() -> int:
     if live_zip.is_file():
         outputs.append(live_zip)
         outputs.append(DIST / "live-patch-report.json")
+    if full_plugins_zip is not None:
+        outputs.append(full_plugins_zip)
     for p in outputs:
         print(f"{p.relative_to(ROOT)}  ({p.stat().st_size:,} bytes)  sha256={sha256(p)[:16]}")
     if live_summary.get("warnings"):
