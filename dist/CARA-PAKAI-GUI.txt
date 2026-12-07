@@ -1,16 +1,11 @@
 ================================================================
- CIPI SMP NAUTICAL GUI v4.1 — CAPTAIN'S CHART TABLE / MERCHANT HARBOR / AURASKILLS / HUD
+ CIPI SMP NAUTICAL GUI v4.0 — MERCHANT HARBOR / AURASKILLS / HUD
 ================================================================
-BARU DI v4.1 (ORISINAL CIPI SMP — BUKAN KLON REFERENSI):
- 0. /menu (size 54, lebar vanilla 182px): 16 tombol satu-slot pada ritme 4-3-4-3 + rel dermaga.
-    Latar peta laut pudar, garis pantai simetris, kompas tinta, dan medali jangkar kuningan.
-    Tanpa kolase kartu, tombol melayang, klik lintas-slot, atau tooltip yang disembunyikan.
-    Baris 1: WARPS / RTP / SKILLS / CRATES; baris 2: PASAR / CIPI STORE / SPAWNER;
-    baris 3: VOTE / PANDUAN / ATURAN / DISCORD; baris 4: PROFIL / PENGATURAN / SHARDS;
-    rel bawah: DOMPET / jangkar / TUTUP.
- 0a. /cipicrate: tombol WARP (slot 18-19) & ikon Kraken (slot 13) sekarang menjalankan
+BARU DI v4.0 (ORISINAL CIPI SMP — BUKAN KLON REFERENSI):
+ 0. /cipicrate: tombol WARP (slot 18-19) & ikon Kraken (slot 13) sekarang menjalankan
     [close] -> [player] warp crates -> [sound] ENTITY_ENDERMAN_TELEPORT (bukan /crates).
     Slot 11 menampilkan jumlah 5 kunci ExcellentCrates & membuka /shopkey; slot 24 kembali ke /menu.
+    Rel /menu bertambah: slot 48 = AURA SKILLS (/skills) & slot 50 = CIPI CRATES (/cipicrate).
  0b. MERCHANT HARBOR (EcoShop /shop utama, kategori, beli/jual/stacks, /sellgui & toko DM):
     lengkung mahoni + paku kuningan + pennant swallowtail crimson & teal beranimasi 4 fase +
     ubin peta laut krem + sumur pahat berbingkai kuningan/warna + rel dermaga + timbangan niaga.
@@ -64,9 +59,9 @@ DESAIN DASAR (FLAT PIXEL ART, TANPA GRADASI / NEON BERANTAKAN):
       permata, shard, tengkorak), 0 piksel terlepas, ramp datar 3-4 nada (alpha 0/255).
     - Lihat perbandingan frame 0 vs frame 2 semua ikon di dist/preview-gui-icons.png.
     - Shift judul DIPERBAIKI: \uf80a = tepat -11px (sebelumnya \uf808\uf802 = -12px, geser 1px).
-    - Hub /menu memakai kanvas native 182px dan sejajar dengan inventory vanilla.
-      Karang + rumput laut hanya keluar bingkai kanan pada menu_store & missions_6,
-      mulai container x=173 di luar interior slot (aman untuk Bedrock ui_image CraftEngine).
+    - Karang + rumput laut bergoyang keluar bingkai kanan (menu_main, menu_store, missions_6)
+      digambar pada kanvas 214px mulai container x=173 -> NOL piksel menutupi item slot,
+      dan tetap 1 glyph (aman untuk Bedrock ui_image CraftEngine).
     - Island Missions scroll vertikal ('missions' 4 baris & 'missions_6' 6 baris):
       rol berdiri kiri-kanan, finial emas di puncak tiang, plaque kayu di tiang kanan.
     - Kraken Crate: tentakel lantai di bibir bawah + tombol ungu WARP di KIRI BAWAH (slot 18-19 -> warp crates).
@@ -86,12 +81,9 @@ konfigurasi live kamu yang SUDAH dipatch dan SIAP TIMPA:
    * WIRING HUB (atas permintaanmu):
      - /menu (alias /cipimenu & /menum) membuka hub utama (MOTD 'Ketik /menu untuk mulai!'
        sekarang berfungsi; DeluxeMenus otomatis skip jika plugin lain sudah pakai /menu).
-     - Hub v4.1: 16 item single-slot bertooltip hidup pada susunan 4-3-4-3 + rel bawah;
-       10 WARPS -> warps, 12 RTP -> rtp, 14 SKILLS -> skills, 16 CRATES -> cipicrate;
-       20 PASAR -> /shop, 22 CIPI STORE -> socials, 24 SPAWNER -> shopspawner;
-       28 VOTE -> vote, 30 PANDUAN -> guide, 32 ATURAN -> rules, 34 DISCORD -> socials;
-       38 PROFIL -> stats, 40 PENGATURAN -> settings, 42 SHARDS -> /shards;
-       45 DOMPET -> /shop, 53 TUTUP -> close. Semua slot lain hanya filler visual.
+     - Hub: GUIDE buku (slot 4 -> guide) & SETTINGS gear (slot 40 -> settings),
+       BALANCE koin (slot 47 -> /shop), PROFIL (45 -> stats), SHARDS (49 -> /shards),
+       DISCORD (51 -> socials), TUTUP (53 -> close), 5 kartu ilustrasi -> menu live.
      - Tombol panah 'KEMBALI KE MENU' di 8 submenu (guide, warps, rtp, rules, settings,
        stats, vote, socials) kembali ke /cipimenu. 3 toko (shopkey/shopneth/shopspawner)
        tetap tombol merah TUTUP ([close]).
@@ -229,6 +221,6 @@ DAFTAR UKURAN:
   menu_guide      -> size 36 (live /guide) | menu_stats -> size 36 (live /stats)
   missions        -> size 36 (scroll vertikal Jinno)
   menu_shopkey    -> size 45 (live /shopkey)
-  menu_main       -> size 54 (/menu, Meja Peta Nahkoda; lebar native 182px) | shop_section -> size 54
+  menu_main       -> size 54 (/cipimenu + karang kanan) | shop_section -> size 54
   menu_shopneth   -> size 54 (live /shopneth) | menu_shopspawner -> size 54 (live /shopspawner)
   missions_6      -> size 54 (scroll vertikal Jinno + karang kanan)
