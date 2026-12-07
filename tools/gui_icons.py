@@ -1022,7 +1022,214 @@ def _icon_wave_filler(f: int) -> Image.Image:
     return im
 
 
+# ===========================================================================
+# v4.0 ADDITIONS — anchor, skill (AuraSkills), mana, food, map, sort
+# ===========================================================================
+
+ANCHOR_H = [
+    "........",
+    ".....OOO",
+    "....OOhw",
+    "....OOhm",
+    ".....OOO",
+    "......Oh",
+    "...OOOOO",
+    "...Ohhhh",
+    "...OOOOO",
+    "......Oh",
+    "...O..Oh",
+    "..OOO.Oh",
+    ".OhhOOhh",
+    ".OOOOOOO",
+    "..OOOOOO",
+    "........",
+]
+ANCHOR_BASE = swap_char(_mirror_h(ANCHOR_H), {"h": "m", "w": "h"})
+# Shade right half (top-left light / bottom-right brass shade) while keeping silhouette & O symmetric.
+ANCHOR_SHADED = tuple(
+    r[:8] + r[8:].translate(str.maketrans({"m": "d", "h": "m"}))
+    for r in ANCHOR_BASE
+)
+
+
+def _icon_anchor(f: int) -> Image.Image:
+    glints = [(6, 2), (7, 2), (4, 7), (5, 7), (6, 7), (7, 10), (3, 12), (12, 12)]
+    pts: dict[tuple[int, int], str] = {(7, 2): "h", (8, 2): "m"}
+    gx, gy = glints[f % 8]
+    if ANCHOR_SHADED[gy][gx] not in (".", "O"):
+        pts[(gx, gy)] = "w"
+    return paint(replace_at(ANCHOR_SHADED, pts), {**GOLD_P, "s": GOLD_P["s"]})
+
+
+SKILL_Q = [
+    "........",
+    "........",
+    ".......O",
+    "......Oh",
+    "....OOhm",
+    "..OOOhmm",
+    ".Ohhhhmm",
+    ".Ohwwwww",
+]
+SKILL_BASE = _quad(SKILL_Q)
+
+
+def _icon_skill(f: int) -> Image.Image:
+    pal = {"h": "#C084FC", "m": "#8B5CF6", "w": "#FDE047", "c": "#67E8F9", "W": "#FFFFFF"}
+    rows = swap_char(SKILL_BASE, {"w": "c"})
+    # Pulsing gold core 4x4 + rotating cardinal white sparkles (all strictly interior)
+    core = [(x, y) for y in (6, 7, 8, 9) for x in (6, 7, 8, 9)]
+    pts = {p: ("w" if (f + p[0] + p[1]) % 3 else "W") for p in core}
+    sparks = [((7, 3), (8, 3)), ((11, 7), (11, 8)), ((7, 12), (8, 12)), ((4, 7), (4, 8))]
+    for i, pair in enumerate(sparks):
+        if (f // 2) % 4 == i:
+            for p in pair:
+                if rows[p[1]][p[0]] not in (".", "O"):
+                    pts[p] = "W"
+    return paint(replace_at(rows, pts), pal)
+
+
+MANA_H = [
+    "........",
+    "........",
+    ".......O",
+    "......Oh",
+    "......Oh",
+    ".....Ohc",
+    "....Ohcc",
+    "...Ohccc",
+    "...Owcmm",
+    "..Ohcccm",
+    "..Occcmm",
+    "..Occmmm",
+    "...Ocmmm",
+    "....Ommm",
+    ".....OOO",
+    "........",
+]
+MANA_BASE = _mirror_h(MANA_H)
+
+
+def _icon_mana(f: int) -> Image.Image:
+    pal = {"h": "#A5F3FC", "c": "#22D3EE", "m": "#0284C7", "w": "#FFFFFF", "l": "#67E8F9"}
+    track = [(4, 8), (5, 8), (5, 9), (6, 9), (6, 10), (7, 10), (7, 11), (8, 11)]
+    pts: dict[tuple[int, int], str] = {(4, 8): "l", (5, 8): "h"}
+    tx, ty = track[f % 8]
+    pts[(tx, ty)] = "w"
+    # Gentle inner tide band rises/falls 1px inside lower half
+    band_y = 10 + (1 if f % 4 in (1, 2) else 0)
+    for x in range(3, 13):
+        if MANA_BASE[band_y][x] in ("c", "m"):
+            pts[(x, band_y)] = "c"
+    return paint(replace_at(MANA_BASE, pts), pal)
+
+
+FOOD = _grid([
+    "................",
+    "................",
+    "................",
+    "......OOOOOO....",
+    "...OOOOhhhhOOO..",
+    "..OmmOOddddddO..",
+    ".OmhhOdddddpwO..",
+    ".OmmhOddddddpO..",
+    ".OmmhOddddddO...",
+    "..OmmOOmmmmmmO..",
+    "...OOOOmmmmOOO..",
+    "......OOOOOO....",
+    "................",
+    "................",
+    "................",
+    "................",
+])
+
+
+def _icon_food(f: int) -> Image.Image:
+    pal = {"h": "#FDE68A", "m": "#D97706", "d": "#F59E0B", "p": INK_ICON, "w": "#FFFFFF", "l": "#FEF3C7"}
+    pts: dict[tuple[int, int], str] = {}
+    sweep = (7, 8, 9, 10, 9, 8, 7, 6)[f % 8]
+    for dy in (7, 8):
+        pts[(sweep, dy)] = "l"
+        if sweep + 1 <= 10:
+            pts[(sweep + 1, dy)] = "h"
+    return paint(replace_at(FOOD, pts), pal)
+
+
+MAP = _grid([
+    "................",
+    "................",
+    "...OOOOOOOOOO...",
+    "..OhhhhhhhhhwO..",
+    "..OhmccmmmccwO..",
+    "..OhmcccmmcwwO..",
+    "..OhmmccrccmwO..",
+    "..OhmccrrrcmwO..",
+    "..OhmcmmrcmmwO..",
+    "..OhccmmmccmwO..",
+    "..OhmcccmcmmwO..",
+    "..OhmmmcmmmcwO..",
+    "..OdmmmmmmmmdO..",
+    "..OOOOOOOOOOOO..",
+    "...OOOOOOOOOO...",
+    "................",
+])
+
+
+def _icon_map(f: int) -> Image.Image:
+    pal = {
+        "h": "#FFF8E2", "m": "#F3E3B8", "d": "#C6A76D", "w": "#E7D29E",
+        "c": "#38BDF8", "r": "#E11D48", "g": "#FACC15", "G": "#FFF7AE",
+    }
+    route = [(8, 10), (7, 9), (6, 8), (6, 7), (7, 6)]
+    pts: dict[tuple[int, int], str] = {}
+    for i, (x, y) in enumerate(route):
+        if MAP[y][x] in ("m", "w", "c"):
+            pts[(x, y)] = "G" if i == (f % len(route)) else "g"
+    return paint(replace_at(MAP, pts), pal)
+
+
+SORT_H = [
+    "........",
+    "........",
+    ".OOOOOOO",
+    ".Ohhhhhh",
+    ".OOOOOOO",
+    "..Ommmmm",
+    "...Ommmm",
+    "....Ommm",
+    ".....Omm",
+    ".....OOm",
+    "......Oh",
+    "......Oh",
+    "......Oh",
+    "......OO",
+    "........",
+    "........",
+]
+SORT_BASE = _mirror_h(SORT_H)
+
+
+def _icon_sort(f: int) -> Image.Image:
+    pal = {**SLATE_P, "g": "#FACC15", "G": "#FFF7AE"}
+    pts: dict[tuple[int, int], str] = {}
+    dy = (0, 0, 1, 1, 2, 2, 1, 0)[f % 8]
+    for y, xs in ((6 + dy, (6, 7, 8, 9)), (7 + dy, (7, 8))):
+        for x in xs:
+            if SORT_BASE[y][x] not in (".", "O"):
+                pts[(x, y)] = "G" if y == 7 + dy else "g"
+    # Static lower chevron tip at spout entrance so all 8 frames read as 'sort down'
+    pts[(7, 9)] = "g"
+    pts[(8, 9)] = "g"
+    return paint(replace_at(SORT_BASE, pts), pal)
+
+
 _RENDERERS = {
+    "anchor": _icon_anchor,
+    "skill": _icon_skill,
+    "mana": _icon_mana,
+    "food": _icon_food,
+    "map": _icon_map,
+    "sort": _icon_sort,
     "settings": _icon_settings,
     "compass": _icon_compass,
     "clock": _icon_clock,

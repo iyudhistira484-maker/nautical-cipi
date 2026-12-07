@@ -54,7 +54,7 @@ class TestNauticalGuiV39(unittest.TestCase):
         cls.layouts = build_layouts()
 
     def test_01_canvas_dimensions_and_ascent(self) -> None:
-        self.assertEqual(len(self.layouts), 30)
+        self.assertEqual(len(self.layouts), 36)
         for key, spec in self.layouts.items():
             with self.subTest(layout=key):
                 expected_w = 214 if spec.overhang_reef else 182
@@ -102,10 +102,12 @@ class TestNauticalGuiV39(unittest.TestCase):
 
     def test_05_codepoints_have_zero_collision(self) -> None:
         cps = sorted(generate_gui.CODEPOINTS.values())
-        self.assertEqual(len(cps), 51)
+        expected_cps = len(generate_gui.ANIMATED_LAYOUTS) * 4 + (len(self.layouts) - len(generate_gui.ANIMATED_LAYOUTS))
+        self.assertEqual(len(cps), expected_cps)  # 22*4 + 14 = 102
+        self.assertEqual(len(cps), 102)
         self.assertEqual(len(cps), len(set(cps)))
         self.assertEqual(cps[0], 0xF000)
-        self.assertEqual(cps[-1], 0xF032)
+        self.assertEqual(cps[-1], 0xF065)
         ranks = json.loads((ROOT / "ranks.json").read_text(encoding="utf-8"))
         base_cp = int(ranks["unicode_page"], 16) << 8
         total = len(ranks["ranks"]) + len(ranks.get("extras", []))
@@ -127,7 +129,7 @@ class TestNauticalGuiV39(unittest.TestCase):
         self.assertEqual((_cp(offsets[-9]), _cp(offsets[-3])), (0xF808, 0xF802))  # old bug = -9 + -3 = -12px, NOT -11px
 
     def test_06_animated_item_strips_and_mcmeta_crisp_alpha(self) -> None:
-        self.assertEqual(len(ITEM_SPECS), 33)
+        self.assertEqual(len(ITEM_SPECS), 39)
         for key, spec in ITEM_SPECS.items():
             tex, mcmeta = render_item_texture(key)
             with self.subTest(item=key):
@@ -161,7 +163,7 @@ class TestNauticalGuiV39(unittest.TestCase):
 
     def test_08_generated_craftengine_yaml_and_textures(self) -> None:
         images = yaml.safe_load((CE_GUI / "configuration" / "images.yml").read_text(encoding="utf-8"))["images"]
-        self.assertEqual(len(images), 51)
+        self.assertEqual(len(images), 102)
         for img_id, cfg in images.items():
             with self.subTest(image=img_id):
                 self.assertEqual(cfg["font"], "minecraft:default")
@@ -169,7 +171,7 @@ class TestNauticalGuiV39(unittest.TestCase):
                 self.assertGreaterEqual(cfg["height"], cfg["ascent"])
                 self.assertTrue(cfg["bedrock"]["ui_image"])
                 rel = cfg["file"].split(":", 1)[1]
-                self.assertTrue(rel.startswith("font/gui_v39d/"))
+                self.assertTrue(rel.startswith("font/gui_v39e/"))
                 png = CE_GUI / "resourcepack" / "assets" / "cipi_gui" / "textures" / rel
                 self.assertTrue(png.is_file())
                 import re as _re
@@ -180,7 +182,7 @@ class TestNauticalGuiV39(unittest.TestCase):
                     self.assertEqual(im.size, (spec.width, cfg["height"]))
 
         items_doc = yaml.safe_load((CE_GUI / "configuration" / "items.yml").read_text(encoding="utf-8"))
-        self.assertEqual(len(items_doc["items"]), 33)
+        self.assertEqual(len(items_doc["items"]), 39)
         self.assertIn("tooltip_display", items_doc["templates"]["cipi_gui:gui_icon"]["data"])
         for item_id, cfg in items_doc["items"].items():
             mat = cfg["arguments"]["material"]
@@ -247,9 +249,20 @@ class TestNauticalGuiV39(unittest.TestCase):
             self.assertIn(f"[openmenu] {target}", doc["items"][card]["left_click_commands"])
 
         crate_p = ROOT / "build" / "cipi-gui-pack" / "DeluxeMenus" / "gui_menus" / "cipi_nautical_crate.yml"
+        # v4.0 rail additions on /menu: 48 = SKILLS (/skills), 50 = CRATES (/cipicrate)
+        self.assertEqual(doc["items"]["bar_48"]["left_click_commands"][0], "[player] skills")
+        self.assertEqual(doc["items"]["bar_48"]["item_model"], "cipi_gui:skill")
+        self.assertEqual(doc["items"]["bar_50"]["left_click_commands"][0], "[openmenu] cipicrate")
+        self.assertEqual(doc["items"]["bar_50"]["item_model"], "cipi_gui:crate")
+        self.assertIn((3, 5), self.layouts["menu_main"].bar_wells)
+        self.assertIn((5, 5), self.layouts["menu_main"].bar_wells)
+
         crate = self._assert_dm_menu(crate_p, ["cipicrate"], 27, "\uf004")
         self.assertEqual(crate["items"]["open_button"]["slots"], [18, 19])
-        self.assertIn("[player] crates", crate["items"]["open_button"]["left_click_commands"])
+        expected_warp = ["[close]", "[player] warp crates", "[sound] ENTITY_ENDERMAN_TELEPORT"]
+        self.assertEqual(crate["items"]["open_button"]["left_click_commands"], expected_warp)
+        self.assertEqual(crate["items"]["btn_13"]["left_click_commands"], expected_warp)
+        self.assertNotIn("[player] crates", crate_p.read_text(encoding="utf-8"))
 
     def test_10_apply_cipi_gui_preserves_logic_and_detects_esgui_overflow(self) -> None:
         # Layout heuristics: 3-row crates -> Kraken; dense 6-row main -> generic_6
@@ -408,11 +421,15 @@ class TestNauticalGuiV39(unittest.TestCase):
             ROOT / "dist" / "preview-gui-store.png",
             ROOT / "dist" / "preview-gui-guide.png",
             ROOT / "dist" / "preview-gui-missions.png",
+            ROOT / "dist" / "preview-gui-warps.png",
+            ROOT / "dist" / "preview-gui-auraskills.png",
+            ROOT / "dist" / "preview-hud-captain.png",
             ROOT / "dist" / "preview-gui-animated.gif",
             ROOT / "dist" / "preview-gui-icons.png",
             ROOT / "dist" / "gui-codepoints.md",
             ROOT / "dist" / "CipiSMP-Live-Configs-Patched-v3.9.zip",
             ROOT / "dist" / "CipiSMP-Full-Plugins-Unarchive-v3.9.zip",
+            ROOT / "dist" / "CipiSMP-BetterHud-Addon-v4.0.zip",
             ROOT / "dist" / "live-patch-report.json",
         ]
         before = {p.name: sha256(p) for p in artifacts}
@@ -473,6 +490,28 @@ class TestNauticalGuiV39(unittest.TestCase):
             self.assertEqual(ipx[x + 7, y + 7][3], 255)
         for nx, ny in ((0, 164), (0, 165), (1, 165), (175, 164), (175, 165), (174, 165)):
             self.assertEqual(ipx[nx, ny][3], 0, f"Stray corner pixel at inventory {(nx, ny)}")
+
+        # v4.0 warm vanilla collection: crafting_table + furnace family (exact vanilla slot UVs)
+        from tools.nautical_gui import render_crafting_table, render_furnace_container
+
+        craft = render_crafting_table()
+        self.assertTrue((mc_dir / "textures" / "gui" / "container" / "crafting_table.png").is_file())
+        self.assertEqual(craft.size, (256, 256))
+        self.assertTrue(set(craft.getchannel("A").tobytes()).issubset({0, 255}))
+        cpx2 = craft.load()
+        for r in range(3):
+            for c in range(3):
+                self.assertEqual(cpx2[30 + 18 * c + 7, 17 + 18 * r + 7][3], 255)
+        for x, y in [(124, 35)] + [(8 + 18 * c, 84 + 18 * r) for r in range(3) for c in (0, 4, 8)] + [(8, 142), (152, 142)]:
+            self.assertEqual(cpx2[x + 7, y + 7][3], 255)
+        for furn in ("furnace", "blast_furnace", "smoker"):
+            self.assertTrue((mc_dir / "textures" / "gui" / "container" / f"{furn}.png").is_file(), furn)
+            fim = render_furnace_container(furn)
+            self.assertEqual(fim.size, (256, 256))
+            self.assertTrue(set(fim.getchannel("A").tobytes()).issubset({0, 255}))
+            fpx = fim.load()
+            for x, y in ((56, 17), (56, 53), (116, 35), (80, 142)):
+                self.assertEqual(fpx[x + 7, y + 7][3], 255, (furn, x, y))
 
     def test_14_small_caps_converter_preserves_colors_and_papi(self) -> None:
         self.assertEqual(to_small_caps("&#F472B6&lStore Cipi"), "&#F472B6&lꜱᴛᴏʀᴇ ᴄɪᴘɪ")
@@ -721,6 +760,7 @@ class TestNauticalGuiV39(unittest.TestCase):
             "pearl", "compass", "rtp", "crate", "nether", "spawner", "vote", "discord",
             "coin", "shard", "profile", "shop", "close", "confirm_no", "settings",
             "trophy", "heart", "clock", "skull",
+            "anchor", "skill", "mana", "sort",
         }
         for key, spec in ITEM_SPECS.items():
             if key in ("filler", "wave_filler"):
@@ -778,7 +818,7 @@ class TestNauticalGuiV39(unittest.TestCase):
             self.assertEqual(
                 tops,
                 {
-                    "CraftEngine", "DeluxeMenus", "EconomyShopGUI", "TAB", "LuckPerms",
+                    "CraftEngine", "DeluxeMenus", "EconomyShopGUI", "AuraSkills", "TAB", "LuckPerms",
                     "Essentials", "Geyser-Spigot", "diagnosa-pack.py", "README-DEPLOY.txt",
                     "MULAI-TESTING.txt",
                 },
@@ -793,8 +833,8 @@ class TestNauticalGuiV39(unittest.TestCase):
             # GUI v3.9 pack + Ranks v3.8 pack both directly under CraftEngine/resources/
             items_doc = yaml.safe_load(zf.read("CraftEngine/resources/cipi_gui/configuration/items.yml"))
             images_doc = yaml.safe_load(zf.read("CraftEngine/resources/cipi_gui/configuration/images.yml"))
-            self.assertEqual(len(items_doc["items"]), 33)
-            self.assertEqual(len(images_doc["images"]), 51)
+            self.assertEqual(len(items_doc["items"]), 39)
+            self.assertEqual(len(images_doc["images"]), 102)
             self.assertIn(
                 "CraftEngine/resources/cipi_ranks/resourcepack/assets/minecraft/font/default.json",
                 names,
@@ -934,6 +974,242 @@ class TestNauticalGuiV39(unittest.TestCase):
         self.assertFalse([w for w in report["warnings"] if "EconomyShopGUI" in w], report["warnings"])
         self.assertGreaterEqual(report["item_swaps"].get("esgui_gui_rows_added", 0), 19)
         self.assertGreaterEqual(report["item_swaps"].get("esgui_tx_filler_removed", 0), 30)
+
+    def test_20_cipi_crate_warp_and_excellentcrates_features(self) -> None:
+        """Explicit v4.0 request: /cipicrate WARP & Kraken auto-teleport to warp crates (never /crates)."""
+        import zipfile
+
+        expected = ["[close]", "[player] warp crates", "[sound] ENTITY_ENDERMAN_TELEPORT"]
+        for base in (
+            ROOT / "build" / "cipi-gui-pack" / "DeluxeMenus" / "gui_menus",
+            ROOT / "build" / "cipi-gui-pack" / "Live-Patched" / "DeluxeMenus" / "gui_menus",
+        ):
+            doc = yaml.safe_load((base / "cipi_nautical_crate.yml").read_text(encoding="utf-8"))
+            self.assertEqual(doc["items"]["open_button"]["left_click_commands"], expected)
+            self.assertEqual(doc["items"]["btn_13"]["left_click_commands"], expected)
+            self.assertEqual(doc["items"]["open_button"]["slots"], [18, 19])
+            self.assertEqual(doc["items"]["btn_11"]["left_click_commands"][0], "[openmenu] shopkey")
+            key_lore = " ".join(doc["items"]["btn_11"]["lore"])
+            for crate_id in ("common", "crimson", "gold", "prime", "amethyst"):
+                self.assertIn(f"%excellentcrates_key_balance_{crate_id}%", key_lore)
+            for iid, entry in doc["items"].items():
+                for cmd in item_commands(entry):
+                    self.assertNotRegex(cmd.lower(), r"\[player\]\s*/?crates\b", f"{base.name}:{iid}")
+                    self.assertTrue(ascii_only(cmd), cmd)
+            # Framed wells exist for every visible button in the Kraken layout
+            lay = self.layouts["menu_crate"]
+            for s in (11, 13, 15, 24, 26):
+                self.assertIn((s % 9, s // 9), lay.slot_accents, s)
+        with zipfile.ZipFile(ROOT / "dist" / "CipiSMP-Full-Plugins-Unarchive-v3.9.zip") as zf:
+            zdoc = yaml.safe_load(zf.read("DeluxeMenus/gui_menus/cipi_nautical_crate.yml"))
+            self.assertEqual(zdoc["items"]["open_button"]["left_click_commands"], expected)
+            self.assertEqual(zdoc["items"]["btn_13"]["left_click_commands"], expected)
+            hub = yaml.safe_load(zf.read("DeluxeMenus/gui_menus/cipi_nautical_menu.yml"))
+            self.assertEqual(hub["items"]["bar_48"]["slot"], 48)
+            self.assertEqual(hub["items"]["bar_50"]["slot"], 50)
+
+    def test_21_auraskills_non_destructive_slate_actionbar_and_idempotency(self) -> None:
+        from tools.apply_cipi_gui import AURA_MENU_LAYOUTS
+        from tools.gui_scenes import AURASKILLS_TRACK
+
+        live = ROOT / "live-configs" / "AuraSkills"
+        patched = ROOT / "build" / "cipi-gui-pack" / "Live-Patched" / "AuraSkills"
+        before_hashes = {p.relative_to(live).as_posix(): sha256(p) for p in live.rglob("*.yml")}
+
+        o_cfg = yaml.safe_load((live / "config.yml").read_text(encoding="utf-8"))
+        n_cfg = yaml.safe_load((patched / "config.yml").read_text(encoding="utf-8"))
+        self.assertTrue(o_cfg["commands"]["stats"]["enabled"])
+        self.assertIs(n_cfg["commands"]["stats"]["enabled"], False)  # DM owns /stats
+        self.assertEqual(n_cfg["commands"]["skills"], o_cfg["commands"]["skills"])
+        self.assertEqual(n_cfg["commands"]["mana"], o_cfg["commands"]["mana"])
+        self.assertEqual(n_cfg["mana"], o_cfg["mana"])
+        self.assertEqual(n_cfg["boss_bar"], o_cfg["boss_bar"])
+        self.assertIs(n_cfg["action_bar"]["enabled"], o_cfg["action_bar"]["enabled"])
+        self.assertIs(n_cfg["action_bar"]["placeholder_api"], True)
+        self.assertIs(n_cfg["menus"]["placeholder_api"], True)
+
+        o_msg = yaml.safe_load((live / "messages" / "global.yml").read_text(encoding="utf-8"))
+        n_msg = yaml.safe_load((patched / "messages" / "global.yml").read_text(encoding="utf-8"))
+        idle = n_msg["action_bar"]["idle"]
+        for tok in (
+            "{{action_bar.hp_display}}", "{{action_bar.mana_display}}",
+            "%auraskills_power%", "%vault_eco_balance_formatted%",
+        ):
+            self.assertIn(tok, idle)
+        for tok in ("{hp}", "{max_hp}"):
+            self.assertIn(tok, n_msg["action_bar"]["hp_display"])
+        for tok in ("{mana}", "{max_mana}"):
+            self.assertIn(tok, n_msg["action_bar"]["mana_display"])
+        for k in ("xp", "maxed", "ability", "boss_bar_xp", "boss_bar_maxed"):
+            self.assertEqual(n_msg["action_bar"][k], o_msg["action_bar"][k])
+
+        self.assertEqual(len(AURA_MENU_LAYOUTS), 6)
+        for stem, lay_key in AURA_MENU_LAYOUTS.items():
+            with self.subTest(aura_menu=stem):
+                o = yaml.safe_load((live / "menus" / f"{stem}.yml").read_text(encoding="utf-8"))
+                n = yaml.safe_load((patched / "menus" / f"{stem}.yml").read_text(encoding="utf-8"))
+                self.assertEqual(n["size"], o["size"])
+                self.assertEqual(n["title"], f"%shift_raw_-11%%image_raw_cipi_gui:{lay_key}%")
+                self.assertIs(n["options"]["format_title"], False)
+                self.assertEqual(self.layouts[lay_key].rows, o["size"])
+                if "fill" in o:
+                    self.assertIs(n["fill"]["enabled"], False)
+                # Dynamic content contracts stay byte-identical in value
+                for sec in ("templates", "components", "formats"):
+                    if sec in o:
+                        self.assertEqual(n[sec], o[sec], f"{stem}:{sec} berubah")
+                for ok, ov in o.get("options", {}).items():
+                    self.assertEqual(n["options"][ok], ov, f"{stem}:options.{ok}")
+                for iid, oe in o["items"].items():
+                    ne = n["items"][iid]
+                    self.assertEqual(ne.get("pos"), oe.get("pos"), f"{stem}:{iid} pos")
+                    self.assertEqual(ne.get("display_name"), oe.get("display_name"), f"{stem}:{iid} name")
+                    self.assertEqual(ne.get("lore"), oe.get("lore"), f"{stem}:{iid} lore")
+                    if str(oe.get("material", "")).lower() == "player_head" or "skull_meta" in oe:
+                        self.assertEqual(ne.get("skull_meta"), oe.get("skull_meta"))
+                        self.assertEqual(ne["material"], oe["material"])
+                    im = ne.get("item_model")
+                    if im is not None:
+                        self.assertTrue(im.startswith("cipi_gui:"))
+                        icon = im.split(":", 1)[1]
+                        self.assertIn(icon, ICON_BASE_MATERIALS)
+                        # Original valid non-AIR Slate material is preserved; item_model drives Java art
+                        self.assertEqual(ne["material"], str(oe["material"]).lower())
+                        self.assertNotIn(ne["material"], ("", "air"))
+        # /skills optional hub return at free slot 36 (4,0), no overlap with your_skills(0)/close(44)/stats(8)
+        sk = yaml.safe_load((patched / "menus" / "skills.yml").read_text(encoding="utf-8"))
+        hub = sk["items"]["cipi_hub"]
+        self.assertEqual(hub["pos"], "4,0")
+        self.assertEqual(hub["material"], "spectral_arrow")
+        self.assertEqual(hub["item_model"], "cipi_gui:back")
+        self.assertEqual(hub["on_click"], [{"type": "command", "command": "cipimenu", "executor": "player"}])
+        self.assertIn((0, 4), self.layouts["aura_skills"].bar_wells)
+        # S-track layout key matches AuraSkills 24-node track exactly
+        lp = yaml.safe_load((patched / "menus" / "level_progression.yml").read_text(encoding="utf-8"))
+        self.assertEqual(tuple(lp["options"]["track"]), AURASKILLS_TRACK)
+
+        # Idempotency + opt-out + pristine snapshot untouched
+        after_hashes = {p.relative_to(live).as_posix(): sha256(p) for p in live.rglob("*.yml")}
+        self.assertEqual(before_hashes, after_hashes)
+        with tempfile.TemporaryDirectory() as tmp:
+            second = Path(tmp) / "second"
+            rep2 = patch_plugins(patched.parent, second, install_hub=False, add_rtp_worlds=False)
+            self.assertFalse([c for c in rep2.changed_files if c.startswith("AuraSkills/")], rep2.changed_files)
+            opt = Path(tmp) / "no_aura"
+            patch_plugins(ROOT / "live-configs", opt, auraskills=False)
+            self.assertFalse((opt / "AuraSkills").exists())
+
+    def test_22_vanilla_hud_tier_a_exact_sizes_alpha_and_pack_files(self) -> None:
+        from tools.hud_v4 import VANILLA_HUD_REL, VANILLA_HUD_SIZES, render_vanilla_hud_sprites
+
+        sprites = render_vanilla_hud_sprites()
+        self.assertGreaterEqual(len(sprites), 40)
+        self.assertEqual(set(sprites), set(VANILLA_HUD_SIZES))
+        hud_dir = CE_GUI / "resourcepack" / VANILLA_HUD_REL
+        self.assertEqual(list(hud_dir.rglob("*.mcmeta")), [])  # never clobber vanilla nine-slice metadata
+        for rel, size in VANILLA_HUD_SIZES.items():
+            im = sprites[rel]
+            self.assertEqual(im.size, size, rel)
+            self.assertTrue(set(im.getchannel("A").tobytes()).issubset({0, 255}), rel)
+            disk = hud_dir / rel
+            self.assertTrue(disk.is_file(), rel)
+            with Image.open(disk) as dim:
+                self.assertEqual(dim.size, size, rel)
+        hb = sprites["hotbar.png"].load()
+        for i in range(9):
+            self.assertEqual(hb[3 + 20 * i + 8, 3 + 8][3], 255)
+        sel = sprites["hotbar_selection.png"].load()
+        self.assertEqual(sel[12, 11][3], 0)  # open center never dims held item
+        self.assertEqual(sel[0, 0][3], 255)
+        xp = sprites["experience_bar_progress.png"].load()
+        self.assertEqual(xp[0, 2][3], 0)
+        self.assertEqual(xp[90, 2][3], 255)
+
+    def test_23_betterhud_addon_valid_references_and_kept_separate(self) -> None:
+        import zipfile
+
+        from tools.hud_v4 import betterhud_configs, render_betterhud_assets
+
+        cfgs = betterhud_configs()
+        images = cfgs["images/cipi_hud.yml"]
+        layouts = cfgs["layouts/cipi_hud.yml"]
+        huds = cfgs["huds/cipi_hud.yml"]
+        phs = cfgs["placeholders/cipi_papi.yml"]
+        snippet = cfgs["config-cipi-snippet.yml"]
+        assets = render_betterhud_assets()
+        for lname, ldoc in layouts.items():
+            for ent in ldoc.get("images", {}).values():
+                self.assertIn(ent["name"], images, f"{lname}:{ent['name']}")
+            for ent in ldoc.get("texts", {}).values():
+                self.assertEqual(ent["name"], "text")  # TextManagerImpl built-in default id
+                self.assertIn("pattern", ent)
+            for ent in ldoc.get("heads", {}).values():
+                self.assertEqual(ent["name"], "player")
+        for hname, hdoc in huds.items():
+            for ent in hdoc["layouts"].values():
+                self.assertIn(ent["name"], layouts, f"{hname}:{ent['name']}")
+        vars_declared = {v["variable"] for v in phs.values()}
+        for iname, idoc in images.items():
+            rel = idoc["file"].removeprefix("cipi/")
+            self.assertIn(rel, assets, iname)
+            if idoc["type"] == "listener":
+                lis = idoc["setting"]["listener"]
+                self.assertIn(lis["class"], ("health", "food", "exp", "placeholder"))
+                self.assertGreaterEqual(idoc["split"], 2)
+                if lis["class"] == "placeholder":
+                    for k in ("value", "max"):
+                        prefix, var = lis[k].split(":", 1)
+                        self.assertEqual(prefix, "number")
+                        self.assertIn(var, vars_declared)
+        self.assertIs(snippet["enable-self-host"], False)
+        self.assertIs(snippet["merge-with-external-resources"], True)
+        self.assertIs(snippet["remove-default-hotbar"], False)
+        self.assertEqual(snippet["default-hud"], ["cipi_captain", "cipi_bars"])
+        for v in phs.values():
+            self.assertTrue(ascii_only(v["placeholder"]), v)
+        self.assertIn("%auraskills_mana%", phs["cipi_mana"]["placeholder"])
+        self.assertIn("%auraskills_mana_max%", phs["cipi_mana_max"]["placeholder"])
+
+        bh_zip = ROOT / "dist" / "CipiSMP-BetterHud-Addon-v4.0.zip"
+        with zipfile.ZipFile(bh_zip) as zf:
+            names = set(zf.namelist())
+            self.assertEqual({n.split("/")[0] for n in names}, {"BetterHud"})
+            for rel in list(cfgs) + [f"assets/cipi/{k}" for k in assets] + ["CARA-PAKAI-BETTERHUD.txt"]:
+                self.assertIn(f"BetterHud/{rel}", names, rel)
+            for n in names:
+                if n.endswith(".yml"):
+                    yaml.safe_load(zf.read(n))
+        # Never bundled into Full-Plugins ZIP or main Nautical ZIP (zero unrequested BetterHud override)
+        for main_zip in ("CipiSMP-Full-Plugins-Unarchive-v3.9.zip", "CipiSMP-Nautical-GUI-Pack-v3.9.zip"):
+            with zipfile.ZipFile(ROOT / "dist" / main_zip) as zf:
+                self.assertFalse([n for n in zf.namelist() if n.startswith("BetterHud/")], main_zip)
+
+    def test_24_merchant_animation_and_hard_well_mask(self) -> None:
+        from dataclasses import replace
+
+        for key, spec in self.layouts.items():
+            if spec.theme == "merchant":
+                self.assertIn(key, generate_gui.ANIMATED_LAYOUTS, key)
+                frames = [render_gui_frame(spec, f) for f in range(4)]
+                self.assertEqual(len({im.tobytes() for im in frames}), 4, key)
+            if not spec.decor:
+                continue
+            plain = replace(spec, decor="")
+            occ = set(spec.slot_accents) | set(spec.bar_wells)
+            self.assertTrue(occ, f"{key} decor tanpa occupied wells")
+            for f in range(4):
+                with_decor = render_gui_frame(spec, f)
+                without = render_gui_frame(plain, f)
+                wpx, ppx = with_decor.load(), without.load()
+                for c, r in occ:
+                    cx, cy = 11 + 18 * c, 23 + 18 * r
+                    box = (cx, cy, cx + 18, cy + 18)
+                    self.assertEqual(
+                        with_decor.crop(box).tobytes(), without.crop(box).tobytes(),
+                        f"{key} f{f}: dekor menimpa well {(c, r)}",
+                    )
+                    # Ensure loop actually inspects pixels (guard against empty crop regression)
+                    self.assertEqual(ppx[cx + 8, cy + 8][3], 255)
 
 
 if __name__ == "__main__":

@@ -10,6 +10,29 @@ from PIL import Image, ImageDraw
 from .font_5x5 import FONT_5X5
 from .gui_palette import (
     AQUA_OUTLINE,
+    BRASS_DEEP,
+    BRASS_HI,
+    BRASS_LO,
+    BRASS_MID,
+    CHART_FILL,
+    CHART_GRID,
+    CHART_WELL,
+    CHART_WELL_HI,
+    CHART_WELL_LO,
+    CRIMSON_HI,
+    CRIMSON_LO,
+    CRIMSON_MID,
+    ROPE_HI,
+    ROPE_LO,
+    ROPE_MID,
+    TEAL_HI,
+    TEAL_LO,
+    TEAL_MID,
+    WALNUT_DARK,
+    WALNUT_DEEP,
+    WALNUT_HI,
+    WALNUT_MID,
+    WALNUT_OUTLINE,
     BUBBLE_HI,
     BUBBLE_MID,
     CORAL_HI,
@@ -758,3 +781,497 @@ def draw_reef_overhang(rows: int, frame: int = 0) -> Image.Image:
         if yy < base - 10:
             draw_bubble(d, bx, yy, big=big)
     return img
+
+
+# ---------------------------------------------------------------------------
+# v4.0 Merchant Harbor primitives & bespoke panel decor (original Nautical-Medieval)
+# ---------------------------------------------------------------------------
+
+
+def draw_brass_stud(d: ImageDraw.ImageDraw, x: int, y: int, lit: bool = False) -> None:
+    d.point((x, y), fill=BRASS_LO)
+    d.point((x + 1, y), fill=BRASS_HI if lit else BRASS_MID)
+    d.point((x, y + 1), fill=BRASS_MID)
+    d.point((x + 1, y + 1), fill=WHITE if lit else BRASS_LO)
+
+
+def draw_chart_cell(d: ImageDraw.ImageDraw, cx: int, cy: int, stud: bool = True) -> None:
+    """18x18 warm nautical chart tile; brass grid pin sits on outer corner (outside 16x16 item rect)."""
+    d.rectangle((cx, cy, cx + 17, cy + 17), fill=CHART_FILL)
+    d.line((cx, cy, cx + 17, cy), fill=CHART_GRID)
+    d.line((cx, cy, cx, cy + 17), fill=CHART_GRID)
+    d.line((cx + 1, cy + 17, cx + 17, cy + 17), fill=CHART_WELL_HI)
+    d.line((cx + 17, cy + 1, cx + 17, cy + 17), fill=CHART_WELL_HI)
+    if stud:
+        d.point((cx, cy), fill=BRASS_LO)
+
+
+def draw_merchant_well(d: ImageDraw.ImageDraw, cx: int, cy: int, accent: str = "gold") -> None:
+    """Carved walnut + accent brass/gem rim + recessed warm 16x16 interior (opaque, high contrast)."""
+    hi, mid, deep = RAMP.get(accent, RAMP["gold"])
+    d.rectangle((cx, cy, cx + 17, cy + 17), fill=deep)
+    d.line((cx, cy, cx + 17, cy), fill=mid)
+    d.line((cx, cy, cx, cy + 17), fill=mid)
+    d.point((cx, cy), fill=hi)
+    d.point((cx + 17, cy + 17), fill=WALNUT_OUTLINE)
+    # 16x16 interior (cx+1..cx+16, cy+1..cy+16): flat warm leather-parchment with 1px bevel
+    d.rectangle((cx + 1, cy + 1, cx + 16, cy + 16), fill=CHART_WELL)
+    d.line((cx + 1, cy + 1, cx + 15, cy + 1), fill=CHART_WELL_LO)
+    d.line((cx + 1, cy + 1, cx + 1, cy + 15), fill=CHART_WELL_LO)
+    d.line((cx + 2, cy + 16, cx + 16, cy + 16), fill=CHART_WELL_HI)
+    d.line((cx + 16, cy + 2, cx + 16, cy + 16), fill=CHART_WELL_HI)
+
+
+def draw_rope_v(d: ImageDraw.ImageDraw, x: int, y0: int, y1: int) -> None:
+    for y in range(y0, y1 + 1):
+        ph = (y - y0) % 4
+        d.point((x, y), fill=ROPE_HI if ph in (0, 1) else (ROPE_MID if ph == 2 else ROPE_LO))
+
+
+def draw_pennant(
+    img: Image.Image,
+    x0: int,
+    y0: int,
+    w: int,
+    h: int,
+    colors: tuple[RGBA, RGBA, RGBA],
+    frame: int = 0,
+    mirror: bool = False,
+) -> None:
+    """Hanging swallowtail ribbon (strictly in header band y<=22, above every item interior)."""
+    hi, mid, lo = colors
+    d = ImageDraw.Draw(img)
+    flutter = (0, 1, 0, -1)[frame % 4]
+    tip_shift = -flutter if mirror else flutter
+    pts = [(x0, y0), (x0 + w - 1, y0), (x0 + w - 1, y0 + h - 3), (x0 + w - 3 + tip_shift, y0 + h - 1),
+           (x0 + w // 2, y0 + h - 4), (x0 + 2 + tip_shift, y0 + h - 1), (x0, y0 + h - 3)]
+    d.polygon(pts, fill=WALNUT_OUTLINE)
+    inner = [(x0 + 1, y0 + 1), (x0 + w - 2, y0 + 1), (x0 + w - 2, y0 + h - 4),
+             (x0 + w - 3 + tip_shift, y0 + h - 2), (x0 + w // 2, y0 + h - 5),
+             (x0 + 2 + tip_shift, y0 + h - 2), (x0 + 1, y0 + h - 4)]
+    d.polygon(inner, fill=mid)
+    d.line((x0 + 1, y0 + 1, x0 + w - 2, y0 + 1), fill=BRASS_HI)
+    d.line((x0 + 1, y0 + 2, x0 + 1, y0 + h - 4), fill=hi)
+    d.line((x0 + w - 2, y0 + 2, x0 + w - 2, y0 + h - 4), fill=lo)
+    # Tiny brass diamond emblem in ribbon center
+    cx, cy = x0 + w // 2, y0 + 4
+    for dx, dy in ((0, -1), (-1, 0), (0, 0), (1, 0), (0, 1)):
+        d.point((cx + dx, cy + dy), fill=BRASS_HI if (dx, dy) == (0, -1) else BRASS_MID)
+
+
+def draw_anchor_crest(img: Image.Image, cx: int, y0: int, frame: int = 0) -> None:
+    """Original CipiSMP brass anchor-in-compass crest (NOT the reference crown). y0>=1 keeps row 0 clear."""
+    d = ImageDraw.Draw(img)
+    rows = [
+        "...OOO...",
+        "..OhmhO..",
+        "OOOOhmOOO",
+        "OhhOOOmmO",
+        "OhOmmmOmO",
+        ".OOmmmOO.",
+        "...OOO...",
+    ]
+    pal = {"O": WALNUT_OUTLINE, "h": BRASS_HI, "m": BRASS_MID, "l": BRASS_LO}
+    glints = [(3, 1), (4, 1), (2, 3), (5, 5)]
+    gx, gy = glints[frame % 4]
+    for ry, row in enumerate(rows):
+        for rx, ch in enumerate(row):
+            if ch == ".":
+                continue
+            col = WHITE if (rx, ry) == (gx, gy) else pal[ch]
+            x, y = cx - 4 + rx, y0 + ry
+            if 1 <= y < img.height and 0 <= x < img.width:
+                d.point((x, y), fill=col)
+
+
+def _mini_swords(d: ImageDraw.ImageDraw, cx: int, cy: int, f: int) -> None:
+    for sgn in (-1, 1):
+        for k in range(-5, 4):
+            x, y = cx + sgn * k, cy + k
+            d.point((x, y), fill=INK)
+            d.point((x + sgn, y - 1), fill=ICE if (k + f) % 4 else WHITE)
+        d.line((cx + sgn * 2 - 2, cy + 4, cx + sgn * 2 + 2, cy), fill=BRASS_MID)
+        d.point((cx + sgn * 4, cy + 6), fill=WALNUT_MID)
+        d.point((cx + sgn * 5, cy + 7), fill=BRASS_LO)
+
+
+def _mini_wheat(d: ImageDraw.ImageDraw, cx: int, cy: int, f: int) -> None:
+    d.line((cx, cy - 6, cx, cy + 6), fill=ROPE_LO)
+    for i in range(4):
+        yy = cy + 3 - i * 3
+        col = BRASS_HI if (i + f) % 3 == 0 else BRASS_MID
+        d.point((cx - 1, yy), fill=col); d.point((cx - 2, yy - 1), fill=col)
+        d.point((cx + 1, yy), fill=col); d.point((cx + 2, yy - 1), fill=col)
+    d.point((cx, cy - 7), fill=BRASS_HI)
+    d.line((cx - 2, cy + 4, cx + 2, cy + 4), fill=CRIMSON_MID)
+
+
+def _mini_rune_star(d: ImageDraw.ImageDraw, cx: int, cy: int, f: int) -> None:
+    col = WHITE if f % 2 == 0 else LILAC
+    d.line((cx, cy - 5, cx, cy + 5), fill=LILAC_MID)
+    d.line((cx - 5, cy, cx + 5, cy), fill=LILAC_MID)
+    for k in (-2, -1, 1, 2):
+        d.point((cx + k, cy + k), fill=SKY)
+        d.point((cx - k, cy + k), fill=SKY)
+    d.rectangle((cx - 1, cy - 1, cx + 1, cy + 1), fill=col)
+
+
+def _postcard(layer: Image.Image, box: tuple[int, int, int, int], kind: str, frame: int) -> None:
+    x0, y0, x1, y1 = box
+    d = ImageDraw.Draw(layer)
+    d.rectangle((x0, y0, x1, y1), fill=WALNUT_OUTLINE)
+    d.rectangle((x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill=BRASS_MID)
+    ix0, iy0, ix1, iy1 = x0 + 2, y0 + 2, x1 - 2, y1 - 2
+    w, h = ix1 - ix0 + 1, iy1 - iy0 + 1
+    cx = (ix0 + ix1) // 2
+    if kind == "crates":
+        SCENES["keys"](d, ix0, iy0, w, h, frame)
+    elif kind == "arena":
+        d.rectangle((ix0, iy0, ix1, iy1), fill=rgba("#450A0A"))
+        d.rectangle((ix0, iy1 - 4, ix1, iy1), fill=rgba("#7F1D1D"))
+        for px0 in (ix0 + 3, ix1 - 5):
+            d.line((px0, iy0, px0, iy1 - 5), fill=BRASS_LO)
+            d.polygon([(px0 + 1, iy0 + 1), (px0 + 7, iy0 + 1), (px0 + 5, iy0 + 6), (px0 + 1, iy0 + 6)], fill=CRIMSON_MID)
+            d.line((px0 + 1, iy0 + 1, px0 + 6, iy0 + 1), fill=BRASS_HI)
+        _mini_swords(d, cx, iy0 + h // 2 - 2, frame)
+    elif kind == "afk":
+        d.rectangle((ix0, iy0, ix1, iy1), fill=rgba("#1E1B4B"))
+        for sx, sy in ((ix0 + 4, iy0 + 3), (ix1 - 4, iy0 + 5), (cx + 2, iy0 + 2)):
+            if (sx + sy + frame) % 3:
+                d.point((sx, sy), fill=ICE)
+        mx, my = ix0 + 8, iy0 + 6
+        d.rectangle((mx - 2, my - 3, mx + 1, my + 2), fill=BRASS_HI)
+        d.line((mx + 1, my - 2, mx + 2, my + 1), fill=rgba("#1E1B4B"))
+        # Harbor water + glowing lantern post
+        d.rectangle((ix0, iy1 - 4, ix1, iy1), fill=rgba("#0C4A6E"))
+        for wx in range(ix0 + 1 + (frame % 2) * 3, ix1 - 1, 6):
+            d.point((wx, iy1 - 2), fill=SKY)
+        lx = ix1 - 7
+        d.line((lx, iy1 - 4, lx, iy0 + 4), fill=WALNUT_DARK)
+        d.rectangle((lx - 2, iy0 + 4, lx + 2, iy0 + 8), fill=WALNUT_OUTLINE)
+        d.rectangle((lx - 1, iy0 + 5, lx + 1, iy0 + 7), fill=BRASS_HI if frame % 2 == 0 else GOLD)
+    elif kind == "top":
+        d.rectangle((ix0, iy0, ix1, iy1), fill=rgba("#BAE6FD"))
+        d.rectangle((ix0, iy0, ix1, iy0 + h // 2), fill=rgba("#7DD3FC"))
+        d.rectangle((ix0, iy1 - 3, ix1, iy1), fill=rgba("#0369A1"))
+        # Striped lighthouse + animated beacon
+        lx = cx - 2
+        for ry in range(iy0 + 6, iy1 - 2):
+            col = WHITE if (ry - iy0) // 3 % 2 == 0 else CRIMSON_MID
+            d.rectangle((lx - 2, ry, lx + 2, ry), fill=col)
+        d.rectangle((lx - 3, iy0 + 3, lx + 3, iy0 + 5), fill=WALNUT_OUTLINE)
+        d.rectangle((lx - 2, iy0 + 4, lx + 2, iy0 + 4), fill=BRASS_HI)
+        beam_dir = 1 if frame in (0, 1) else -1
+        bx_end = ix1 if beam_dir > 0 else ix0
+        d.line((lx + beam_dir * 4, iy0 + 4, bx_end, iy0 + 2), fill=BRASS_HI)
+        d.line((lx + beam_dir * 4, iy0 + 5, bx_end, iy0 + 6), fill=GOLD)
+        d.point((ix1 - 3 if beam_dir > 0 else ix0 + 3, iy0 + 3), fill=WHITE)
+
+
+def _dock_plaque(layer: Image.Image, cx: int, y0: int, text: str, rim: str = "gold") -> None:
+    d = ImageDraw.Draw(layer)
+    tw = text_5x5_width(text)
+    hi, mid, lo = RAMP[rim]
+    x0, x1 = cx - tw // 2 - 4, cx + (tw - tw // 2) + 3
+    d.rectangle((x0, y0, x1, y0 + 9), fill=WALNUT_OUTLINE)
+    d.rectangle((x0 + 1, y0 + 1, x1 - 1, y0 + 8), fill=WALNUT_MID)
+    d.line((x0 + 1, y0 + 1, x1 - 1, y0 + 1), fill=mid)
+    d.line((x0 + 1, y0 + 8, x1 - 1, y0 + 8), fill=lo)
+    draw_text_5x5(layer, cx, y0 + 2, text, fill=WHITE, shadow=WALNUT_OUTLINE, center=True)
+
+
+AURASKILLS_TRACK = (
+    9, 18, 27, 36, 37, 38, 29, 20, 11, 12, 13, 22, 31, 40, 41, 42, 33, 24, 15, 16, 17, 26, 35, 44,
+)
+
+
+def _draw_track_connectors(layer: Image.Image, frame: int) -> None:
+    """Brass dashed rope + direction chevrons in the 2px gutters between consecutive S-track slots."""
+    d = ImageDraw.Draw(layer)
+    for i in range(len(AURASKILLS_TRACK) - 1):
+        a, b = AURASKILLS_TRACK[i], AURASKILLS_TRACK[i + 1]
+        ca, ra = a % 9, a // 9
+        cb, rb = b % 9, b // 9
+        if ra == rb:
+            gx = 28 + 18 * min(ca, cb)  # 2px gutter gx..gx+1 between item interiors
+            cy = 23 + 18 * ra
+            lit = (i + frame) % 3 == 0
+            col = BRASS_HI if lit else BRASS_MID
+            d.line((gx, cy + 6, gx + 1, cy + 6), fill=BRASS_DEEP)
+            d.line((gx, cy + 9, gx + 1, cy + 9), fill=col)
+            d.line((gx, cy + 12, gx + 1, cy + 12), fill=BRASS_DEEP)
+            if cb > ca:
+                d.point((gx + 1, cy + 8), fill=col); d.point((gx + 1, cy + 10), fill=col)
+            else:
+                d.point((gx, cy + 8), fill=col); d.point((gx, cy + 10), fill=col)
+        elif ca == cb:
+            gy = 40 + 18 * min(ra, rb)  # 2px horizontal gutter gy..gy+1
+            cx = 11 + 18 * ca
+            col = BRASS_HI if (i + frame) % 3 == 0 else BRASS_MID
+            d.line((cx + 6, gy, cx + 6, gy + 1), fill=BRASS_DEEP)
+            d.line((cx + 9, gy, cx + 9, gy + 1), fill=col)
+            d.line((cx + 12, gy, cx + 12, gy + 1), fill=BRASS_DEEP)
+            if rb > ra:
+                d.point((cx + 8, gy + 1), fill=col); d.point((cx + 10, gy + 1), fill=col)
+            else:
+                d.point((cx + 8, gy), fill=col); d.point((cx + 10, gy), fill=col)
+
+
+def draw_panel_decor(
+    img: Image.Image,
+    decor: str,
+    rows: int,
+    frame: int,
+    occupied: set[tuple[int, int]],
+) -> None:
+    """Paint scene art ONLY outside occupied framed wells (hard mask guarantees zero button overlap)."""
+    if not decor:
+        return
+    W, H = img.size
+    bot = 18 * rows + 22
+    layer = Image.new("RGBA", (W, H), TRANSPARENT)
+    d = ImageDraw.Draw(layer)
+    # Opaque full-body base guarantees EVERY 16x16 slot interior (even unframed ones) stays alpha=255.
+    d.rectangle((10, 14, W - 11, bot - 1), fill=WALNUT_DARK)
+
+    if decor == "warps":
+        d.rectangle((11, 15, W - 12, bot - 2), fill=CHART_FILL)
+        # 4 destination postcards flanking center header (4,0) at x=83..100
+        for box, kind in (
+            ((12, 16, 46, 40), "crates"),
+            ((48, 16, 82, 40), "arena"),
+            ((102, 16, 136, 40), "afk"),
+            ((138, 16, 170, 40), "top"),
+        ):
+            _postcard(layer, box, kind, frame)
+        # Row-2 dock strip + exact slot destination plaques (clear of back well col 4: x=83..100)
+        for x0, x1 in ((12, 81), (101, 170)):
+            d.rectangle((x0, 60, x1, 73), fill=WALNUT_MID)
+            d.line((x0, 60, x1, 60), fill=WALNUT_HI)
+            d.line((x0, 73, x1, 73), fill=WALNUT_DEEP)
+        _dock_plaque(layer, 33, 61, "CRATES", "gold")
+        _dock_plaque(layer, 68, 61, "PVP", "rose")
+        _dock_plaque(layer, 115, 61, "AFK", "sky")
+        _dock_plaque(layer, 148, 61, "TOP", "lilac")
+        # Animated water ticks along bottom chart lip
+        for wx in range(14 + (frame % 2) * 4, W - 16, 9):
+            d.point((wx, bot - 3), fill=SKY)
+
+    elif decor == "rtp":
+        d.rectangle((10, 14, W - 11, bot - 1), fill=WALNUT_DEEP)
+        # Nether zone (cols 0..3), Overworld shoulders, End zone (cols 5..8)
+        d.rectangle((11, 15, 81, bot - 2), fill=rgba("#450A0A"))
+        d.rectangle((101, 15, W - 12, bot - 2), fill=rgba("#0B0716"))
+        d.rectangle((82, 15, 100, bot - 2), fill=rgba("#14532D"))
+        # Overworld forest + waterfall shoulders beside header (4,0) at x=83..100
+        for sx0 in (65, 101):
+            d.rectangle((sx0, 15, sx0 + 17, 40), fill=rgba("#38BDF8"))
+            d.rectangle((sx0, 34, sx0 + 17, 40), fill=rgba("#16A34A"))
+            tx = sx0 + (5 if sx0 < 90 else 11)
+            d.rectangle((tx - 3, 21, tx + 3, 31), fill=rgba("#166534"))
+            d.rectangle((tx - 2, 20, tx + 2, 27), fill=rgba("#4ADE80"))
+            d.line((tx, 31, tx, 40), fill=WOOD_MID)
+            wx = sx0 + (13 if sx0 < 90 else 3)
+            d.line((wx, 28, wx, 40), fill=ICE)
+            d.point((wx, 29 + (frame * 2) % 10), fill=WHITE)
+        # Basalt spikes & animated lava pool (left margin col 0)
+        for bx, bh in ((14, 10), (20, 15), (25, 8)):
+            d.rectangle((bx, bot - 8 - bh, bx + 3, bot - 8), fill=rgba("#1C1917"))
+            d.line((bx, bot - 8 - bh, bx, bot - 9), fill=rgba("#57534E"))
+        d.rectangle((11, bot - 7, 81, bot - 2), fill=rgba("#EA580C"))
+        d.line((11, bot - 7, 81, bot - 7), fill=BRASS_HI)
+        lx = 13 + (frame * 7) % 60
+        d.line((lx, bot - 5, lx + 4, bot - 5), fill=GOLD_HI)
+        # Obsidian pillar & void stars (right margin col 8)
+        d.rectangle((157, 22, 168, bot - 2), fill=rgba("#09090B"))
+        d.line((157, 22, 157, bot - 2), fill=rgba("#3F3F46"))
+        cy_c = 18 + (frame % 2)
+        d.rectangle((161, cy_c, 164, cy_c + 2), fill=LILAC)
+        d.point((162, cy_c + 1), fill=PINK)
+        for sx, sy in ((106, 27), (151, 33), (106, 50), (151, 66), (142, 21)):
+            if (sx + frame) % 2:
+                d.point((sx, sy), fill=LILAC_MID)
+        # Portal arch trims in the 2px gutters around the 3 realm buttons (cols 2, 4, 6)
+        for col, rim in ((2, CRIMSON_MID), (4, TEAL_HI), (6, LILAC)):
+            gx_l, gx_r = 28 + 18 * (col - 1), 28 + 18 * col
+            d.line((gx_l, 42, gx_l + 1, 56), fill=rim)
+            d.line((gx_r, 42, gx_r + 1, 56), fill=rim)
+        # Realm plaques flanking center back button (4,2) at x=83..100
+        _dock_plaque(layer, 55, 61, "NETHER", "rose")
+        _dock_plaque(layer, 128, 61, "THE END", "lilac")
+
+    elif decor == "skills":
+        # 3 skill-family bands (Combat crimson, Gathering teal, Mystic lilac) + side emblems
+        bands = (
+            (1, CRIMSON_LO, CRIMSON_MID, _mini_swords),
+            (2, TEAL_LO, TEAL_MID, _mini_wheat),
+            (3, rgba("#3B0764"), rgba("#6D28D9"), _mini_rune_star),
+        )
+        for r, bg, rail, painter in bands:
+            cy = 23 + 18 * r
+            d.rectangle((11, cy, W - 12, cy + 17), fill=bg)
+            d.line((11, cy, W - 12, cy), fill=rail)
+            d.line((11, cy + 17, W - 12, cy + 17), fill=WALNUT_OUTLINE)
+            # Single left-margin emblem; right bay is reserved cleanly for the family name tag.
+            if painter is _mini_swords:
+                painter(d, 20, cy + 6, frame)
+            else:
+                painter(d, 20, cy + 8, frame)
+        # Row 0 center frieze (between your_skills col 0 & stats col 8) + right-end family tags
+        d.rectangle((29, 23, 154, 40), fill=WALNUT_DEEP)
+        d.line((29, 23, 154, 23), fill=WALNUT_HI)
+        draw_text_5x5(layer, W // 2, 29, "15 SKILL PELAUT", fill=BRASS_HI, shadow=WALNUT_OUTLINE, center=True)
+        draw_text_5x5(layer, 146, 23 + 18 * 1 + 6, "TEMPUR", fill=ICE, shadow=CRIMSON_LO, center=True)
+        draw_text_5x5(layer, 155, 23 + 18 * 2 + 6, "PANEN", fill=ICE, shadow=TEAL_LO, center=True)
+        draw_text_5x5(layer, 155, 23 + 18 * 3 + 6, "MISTIK", fill=ICE, shadow=rgba("#3B0764"), center=True)
+        # Bottom frieze (row 4): carved walnut + brass wave; keep clear of wells (0,4) x<=28 & (8,4) x>=155
+        cy4 = 23 + 18 * 4
+        d.rectangle((11, cy4, W - 12, cy4 + 17), fill=WALNUT_MID)
+        d.line((11, cy4, W - 12, cy4), fill=WALNUT_HI)
+        _dock_plaque(layer, 61, cy4 + 4, "POWER", "gold")
+        _dock_plaque(layer, 121, cy4 + 4, "NAIK LEVEL", "mint")
+        for wx in range(31 + (frame % 2) * 3, 153, 8):
+            d.point((wx, cy4 + 16), fill=BRASS_MID)
+
+    elif decor == "stats_aura":
+        d.rectangle((11, 15, W - 12, bot - 2), fill=CHART_FILL)
+        # Row 0 header frieze & triad names; row 3 right side caption (clear of back well col 0)
+        d.rectangle((29, 24, W - 30, 39), fill=WALNUT_DARK)
+        d.line((29, 24, W - 30, 24), fill=WALNUT_HI)
+        draw_text_5x5(layer, W // 2, 28, "ATRIBUT PELAUT", fill=BRASS_HI, shadow=WALNUT_OUTLINE, center=True)
+        cy3 = 23 + 18 * 3
+        d.rectangle((29, cy3, W - 12, cy3 + 17), fill=WALNUT_MID)
+        d.line((29, cy3, W - 12, cy3), fill=WALNUT_HI)
+        draw_text_5x5(layer, 100, cy3 + 6, "FISIK - JIWA - TEMPUR", fill=BRASS_HI, shadow=WALNUT_OUTLINE, center=True)
+        # Triad brackets in gutters around left/right upper stats & lower middle stats
+        for r, c0, c1, col in ((1, 1, 3, CRIMSON_MID), (1, 5, 7, TEAL_MID), (2, 3, 5, BRASS_MID)):
+            y_top = 23 + 18 * r
+            y_bot = 40 + 18 * r
+            x_l, x_r = 11 + 18 * c0, 28 + 18 * c1
+            d.line((x_l, y_top, x_r, y_top), fill=col)
+            d.line((x_l, y_bot, x_r, y_bot), fill=col)
+            for gx in range(x_l + 3, x_r - 2, 6):
+                if (gx + frame) % 2:
+                    d.point((gx, (y_top + y_bot) // 2 + 9), fill=BRASS_LO)
+
+    elif decor == "progression":
+        track_set = set(AURASKILLS_TRACK)
+        d.rectangle((10, 14, W - 11, bot - 1), fill=WALNUT_DEEP)
+        for r in range(1, 5):
+            for c in range(9):
+                cx, cy = 11 + 18 * c, 23 + 18 * r
+                if r * 9 + c in track_set:
+                    # Light chart tile keeps lime/yellow/red level panes crisp & readable
+                    draw_chart_cell(d, cx, cy, stud=True)
+                    d.point((cx + 17, cy + 17), fill=BRASS_MID if (c + r + frame) % 4 == 0 else CHART_GRID)
+                else:
+                    # Recessed dark-walnut alcove makes the S-snake path pop visually
+                    d.rectangle((cx, cy, cx + 17, cy + 17), fill=WALNUT_DEEP)
+                    d.line((cx + 1, cy + 1, cx + 16, cy + 1), fill=WALNUT_OUTLINE)
+                    d.line((cx + 1, cy + 16, cx + 16, cy + 16), fill=WALNUT_DARK)
+        _draw_track_connectors(layer, frame)
+        # Row 0 right bay (cols 5..8) & bottom rail center bay (cols 2..6) captions
+        draw_text_5x5(layer, 145, 29, "24 / HAL", fill=BRASS_HI, shadow=WALNUT_OUTLINE, center=True)
+        draw_text_5x5(layer, 91, 23 + 18 * 5 + 6, "IKUTI TALI EMAS", fill=BRASS_HI, shadow=WALNUT_OUTLINE, center=True)
+
+    elif decor == "abilities":
+        d.rectangle((11, 15, W - 12, bot - 2), fill=rgba("#1E1B4B"))
+        draw_text_5x5(layer, W // 2, 29, "PASIF & MANA AKTIF", fill=LILAC, shadow=WALNUT_OUTLINE, center=True)
+        draw_text_5x5(layer, 105, 23 + 18 * 3 + 6, "NAIK LEVEL UNTUK BUKA", fill=ICE, shadow=rgba("#1E1B4B"), center=True)
+        # Arcane channel down center gutter from passive abilities (row 1) to mana ability (4,2)
+        for c in range(2, 7):
+            gy = 40 + 18 * 1
+            cx = 11 + 18 * c
+            d.point((cx + 9, gy), fill=SKY if (c + frame) % 2 else LILAC)
+            d.point((cx + 9, gy + 1), fill=LILAC_MID)
+        for r in (1, 2):
+            cy = 23 + 18 * r
+            _mini_rune_star(d, 38, cy + 9, (frame + r) % 4)
+            _mini_rune_star(d, W - 39, cy + 9, (frame + r + 2) % 4)
+
+    elif decor == "sources":
+        d.rectangle((11, 15, W - 12, bot - 1), fill=CHART_FILL)
+        # Left margin col 0 rows 1..4: carved walnut rope rail (source grid starts at col 1)
+        d.rectangle((11, 41, 28, 22 + 18 * 5), fill=WALNUT_DARK)
+        d.line((28, 41, 28, 22 + 18 * 5), fill=WALNUT_HI)
+        draw_rope_v(d, 19, 43, 20 + 18 * 5)
+        # Row 0: illustrated rolled sea-chart banner (no items in row 0 of sources.yml)
+        d.rectangle((11, 15, W - 12, 40), fill=WALNUT_DEEP)
+        d.rectangle((13, 22, W - 14, 39), fill=rgba("#0C4A6E"))
+        d.line((13, 22, W - 14, 22), fill=SKY)
+        for wx in range(15 + (frame % 2) * 4, W - 16, 10):
+            d.line((wx, 36, wx + 4, 36), fill=SKY)
+        draw_text_5x5(layer, W // 2, 27, "DAFTAR SUMBER XP", fill=BRASS_HI, shadow=WALNUT_OUTLINE, center=True)
+        for r in range(1, 5):
+            for c in range(1, 9):
+                draw_chart_cell(d, 11 + 18 * c, 23 + 18 * r, stud=(c == 1))
+
+    elif decor == "stat_info":
+        d.rectangle((11, 15, W - 12, bot - 1), fill=CHART_FILL)
+        # Border (row 0, col 0, row 5) becomes warm carved walnut instead of black glass
+        d.rectangle((11, 15, 28 + 18 * 6, 40), fill=WALNUT_DARK)
+        d.line((11, 40, 28 + 18 * 6, 40), fill=WALNUT_HI)
+        draw_text_5x5(layer, 82, 27, "MODIFIER & TRAIT", fill=BRASS_HI, shadow=WALNUT_OUTLINE, center=True)
+        d.rectangle((11, 41, 28, bot - 1), fill=WALNUT_DARK)
+        d.line((28, 41, 28, bot - 1), fill=WALNUT_HI)
+        draw_rope_v(d, 19, 43, bot - 4)
+        d.rectangle((29, 23 + 18 * 5, 28 + 18 * 6, bot - 1), fill=WALNUT_MID)
+        d.line((29, 23 + 18 * 5, 28 + 18 * 6, 23 + 18 * 5), fill=WALNUT_HI)
+        for r in range(1, 5):
+            for c in range(1, 7):
+                draw_chart_cell(d, 11 + 18 * c, 23 + 18 * r, stud=(c == 1))
+        # Column 7 carved walnut divider with brass rivets + trait chain gutter at x=154..155
+        d.rectangle((11 + 18 * 7, 15, 28 + 18 * 7, bot - 2), fill=WALNUT_MID)
+        d.line((11 + 18 * 7, 15, 11 + 18 * 7, bot - 2), fill=WALNUT_HI)
+        d.line((28 + 18 * 7, 15, 28 + 18 * 7, bot - 2), fill=WALNUT_DEEP)
+        for ry in range(20, bot - 4, 12):
+            draw_brass_stud(d, 145, ry, lit=((ry // 12 + frame) % 4 == 0))
+        for r in range(5):
+            gy = 40 + 18 * r
+            d.line((154, gy, 155, gy + 1), fill=BRASS_MID if (r + frame) % 2 else BRASS_HI)
+
+    elif decor == "confirm":
+        d.rectangle((11, 15, W - 12, bot - 1), fill=CHART_FILL)
+        # Left crimson '-' zone & right teal '+' zone around center item pedestal (col 4)
+        d.rectangle((11, 41, 63, 58), fill=rgba("#FBE4E6"))
+        d.rectangle((119, 41, W - 12, 58), fill=rgba("#DDF6EE"))
+        for c in (1, 2, 3):
+            d.point((11 + 18 * c - 1, 49), fill=CRIMSON_MID)
+        for c in (5, 6, 7):
+            d.point((28 + 18 * c + 1, 49), fill=TEAL_MID)
+        # Center balance beam below selected item (4,1) at row 2 col 0..2 & col 6..8 clear of nav (3..5,2)
+        d.line((13, 68, 62, 68), fill=BRASS_LO)
+        d.line((120, 68, W - 14, 68), fill=BRASS_LO)
+        draw_text_5x5(layer, 37, 62, "KURANG", fill=CRIMSON_LO, shadow=None, center=True)
+        draw_text_5x5(layer, 145, 62, "TAMBAH", fill=TEAL_LO, shadow=None, center=True)
+        # Top row harbor balance motif flanking center stacks/sell-all well (4,0)
+        d.line((43, 29, 73, 29), fill=BRASS_LO)
+        d.line((43, 28, 73, 28), fill=BRASS_MID)
+        for px0 in (46, 67):
+            d.line((px0, 29, px0 - 3, 35), fill=BRASS_LO)
+            d.line((px0, 29, px0 + 3, 35), fill=BRASS_LO)
+            d.line((px0 - 4, 36, px0 + 4, 36), fill=BRASS_MID)
+        d.line((109, 29, 139, 29), fill=BRASS_LO)
+        d.line((109, 28, 139, 28), fill=BRASS_MID)
+        for px0 in (112, 133):
+            d.line((px0, 29, px0 - 3, 35), fill=BRASS_LO)
+            d.line((px0, 29, px0 + 3, 35), fill=BRASS_LO)
+            d.line((px0 - 4, 36, px0 + 4, 36), fill=BRASS_MID)
+
+    elif decor == "shop_home":
+        d.rectangle((11, 15, W - 12, bot - 1), fill=CHART_FILL)
+        # Row 0 harbor bunting between pilasters; center plaque stays clear of header wells if any
+        for i, px0 in enumerate(range(16, W - 20, 14)):
+            col = CRIMSON_MID if i % 2 == 0 else TEAL_MID
+            d.polygon([(px0, 15), (px0 + 6, 15), (px0 + 3 + (frame % 2), 20)], fill=col)
+        d.line((13, 15, W - 14, 15), fill=BRASS_LO)
+
+    # Hard protection mask: NEVER paint over any occupied framed well or its 16x16 item interior.
+    if occupied:
+        mask = Image.new("L", (W, H), 0)
+        md = ImageDraw.Draw(mask)
+        for c, r in occupied:
+            cx, cy = 11 + 18 * c, 23 + 18 * r
+            md.rectangle((cx, cy, cx + 17, cy + 17), fill=255)
+        layer.paste(TRANSPARENT, (0, 0), mask)
+    img.alpha_composite(layer)

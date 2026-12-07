@@ -34,7 +34,19 @@ from .font_5x5 import FONT_5X5
 from .gui_palette import *  # noqa: F401,F403 — flat studio palette & primitives
 from .gui_palette import RGBA, TRANSPARENT, chamfer_rect, outline_points, rgba
 from .gui_icons import render_icon
-from .gui_scenes import draw_kraken_decor, draw_reef_overhang, draw_scene_card, draw_text_5x5, text_5x5_width
+from .gui_scenes import (
+    draw_brass_stud,
+    draw_chart_cell,
+    draw_kraken_decor,
+    draw_merchant_well,
+    draw_panel_decor,
+    draw_pennant,
+    draw_reef_overhang,
+    draw_rope_v,
+    draw_scene_card,
+    draw_text_5x5,
+    text_5x5_width,
+)
 
 PANEL_W = 182  # chest panel width in PNG coords; slot wells end at x=173
 
@@ -169,7 +181,7 @@ class GuiSpec:
     key: str
     rows: int
     title: str
-    theme: str = "scroll"  # scroll | kraken
+    theme: str = "scroll"  # scroll | kraken | missions | merchant
     accent: str = "wood"
     plaque_accent: str = "wood"
     finial: str = "ball"
@@ -179,6 +191,7 @@ class GuiSpec:
     flat_slots: frozenset[tuple[int, int]] = frozenset()
     scenes: tuple[SceneCard, ...] = ()
     overhang_reef: bool = False
+    decor: str = ""  # v4.0 bespoke merchant/panel decor (masked away from occupied wells)
 
     @property
     def width(self) -> int:
@@ -447,7 +460,7 @@ def _render_kraken(spec: GuiSpec, img: Image.Image, frame: int) -> None:
         d.rectangle((bx0 + 1, by0 + 1, bx1 - 1, by1 - 1), fill=LILAC_DEEP)
         d.line((bx0 + 1, by0 + 1, bx1 - 1, by0 + 1), fill=LILAC)
         d.line((bx0 + 1, by1 - 1, bx1 - 1, by1 - 1), fill=rgba("#4C1D95"))
-        draw_text_5x5(img, (bx0 + bx1) // 2, by0 + 3, "OPEN", fill=WHITE, shadow=KRAKEN_OUTLINE, center=True)
+        draw_text_5x5(img, (bx0 + bx1) // 2, by0 + 3, "WARP", fill=WHITE, shadow=KRAKEN_OUTLINE, center=True)
 
     # Bottom wooden lip joining shelf
     d.line((4, bot - 1, W - 5, bot - 1), fill=WOOD_HI)
@@ -530,12 +543,124 @@ def _render_missions(spec: GuiSpec, img: Image.Image, frame: int) -> None:
     draw_wood_sign(img, cx, 10, spec.title)
 
 
+def draw_walnut_post(img: Image.Image, x0: int, x1: int, y0: int, y1: int, seam_step: int = 18) -> None:
+    """Carved mahogany pilaster with walnut outline, warm top-left highlight & plank seams."""
+    d = ImageDraw.Draw(img)
+    d.rectangle((x0, y0, x1, y1), fill=WALNUT_OUTLINE)
+    if x1 - x0 < 3:
+        return
+    d.rectangle((x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill=WALNUT_MID)
+    d.line((x0 + 1, y0 + 1, x0 + 1, y1 - 1), fill=WALNUT_HI)
+    d.line((x1 - 1, y0 + 1, x1 - 1, y1 - 1), fill=WALNUT_DARK)
+    d.line((x1 - 2, y0 + 1, x1 - 2, y1 - 1), fill=WALNUT_DARK)
+    for sy in range(y0 + seam_step - 1, y1 - 1, seam_step):
+        d.line((x0 + 1, sy, x1 - 1, sy), fill=WALNUT_DEEP)
+        d.point((x0 + 1, sy + 1), fill=WALNUT_HI)
+
+
+def draw_merchant_sign(img: Image.Image, cx: int, y0: int, title: str, frame: int = 0) -> None:
+    """Arched walnut + brass harbor plaque (row 0 untouched; crest is brass studs, NOT a crown)."""
+    d = ImageDraw.Draw(img)
+    tw = text_pixel_width(title)
+    pw = max(66, tw + 18)
+    x0, x1 = cx - pw // 2, cx - pw // 2 + pw
+    y1 = y0 + 13
+    d.rectangle((x0 + 2, y0, x1 - 2, y1), fill=WALNUT_OUTLINE)
+    d.rectangle((x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill=WALNUT_OUTLINE)
+    d.rectangle((x0 + 2, y0 + 1, x1 - 2, y1 - 1), fill=WALNUT_DARK)
+    d.rectangle((x0 + 3, y0 + 2, x1 - 3, y1 - 2), fill=WALNUT_MID)
+    d.line((x0 + 3, y0 + 1, x1 - 3, y0 + 1), fill=BRASS_MID)
+    d.line((x0 + 3, y1 - 1, x1 - 3, y1 - 1), fill=BRASS_LO)
+    for nx in (x0 + 3, x1 - 5):
+        draw_brass_stud(d, nx, y0 + 5, lit=((nx + frame) % 4 == 0))
+    draw_pixel_text(img, cx, y0 + 4, title, top=WHITE, bottom=None, outline=None, shadow=WALNUT_OUTLINE)
+
+
+def _render_merchant(spec: GuiSpec, img: Image.Image, frame: int) -> None:
+    """v4.0 'Merchant Harbor': mahogany arch + brass studs + swallowtail pennants +
+    warm nautical-chart tiles + carved walnut/brass button wells + dock rail."""
+    d = ImageDraw.Draw(img)
+    W = PANEL_W
+    bot = shelf_png_y(spec.rows)
+    r_last = spec.rows - 1
+    bar_y = 23 + 18 * r_last - 1 if spec.bottom_bar else bot + 1
+
+    # Opaque walnut surround + warm chart body (blocks vanilla generic_54 cream & gray title)
+    d.rectangle((8, 11, W - 9, bot), fill=WALNUT_DARK)
+    d.rectangle((10, 14, W - 11, bot - 1), fill=CHART_FILL)
+    d.line((10, 14, W - 11, 14), fill=CHART_WELL_LO)
+
+    # Dock rail along bottom action row (unoccupied cells = carved dark walnut recess)
+    if spec.bottom_bar:
+        d.rectangle((10, bar_y, W - 11, bot - 2), fill=WALNUT_OUTLINE)
+        d.rectangle((11, bar_y + 1, W - 12, bot - 3), fill=WALNUT_MID)
+        d.line((11, bar_y + 1, W - 12, bar_y + 1), fill=BRASS_MID)
+        d.line((11, bar_y + 2, W - 12, bar_y + 2), fill=WALNUT_HI)
+        d.line((11, bot - 3, W - 12, bot - 3), fill=WALNUT_DEEP)
+        for sx in range(20, W - 16, 18):
+            d.line((sx, bar_y + 3, sx, bot - 4), fill=WALNUT_DARK)
+
+    for r in range(spec.rows):
+        for c in range(9):
+            cx, cy = slot_cell_origin(c, r)
+            acc = spec.slot_accents.get((c, r))
+            if acc is None and r == r_last:
+                acc = spec.bar_wells.get((c, r))
+            if acc:
+                draw_merchant_well(d, cx, cy, acc)
+            elif spec.bottom_bar and r == r_last:
+                d.rectangle((cx, cy, cx + 17, cy + 17), fill=WALNUT_MID)
+                d.rectangle((cx + 1, cy + 1, cx + 16, cy + 16), fill=WALNUT_DEEP)
+                d.line((cx + 1, cy + 1, cx + 16, cy + 1), fill=WALNUT_OUTLINE)
+                d.line((cx + 1, cy + 16, cx + 16, cy + 16), fill=WALNUT_DARK)
+            else:
+                draw_chart_cell(d, cx, cy, stud=((c + r) % 3 == 0))
+
+    for sc in spec.scenes:
+        draw_scene_card(img, sc.box, sc.scene, sc.label, sc.label_pos, sc.rim, frame, sc.raised)
+
+    # Bespoke v4.0 scene art (warps / rtp / AuraSkills / confirm), strictly masked off wells
+    if spec.decor:
+        draw_panel_decor(
+            img, spec.decor, spec.rows, frame,
+            occupied=set(spec.slot_accents) | set(spec.bar_wells),
+        )
+
+    # Mahogany side pilasters (start y=7 so container corners x=0..2 & 174..175, y=2..15 stay opaque)
+    draw_walnut_post(img, 3, 9, 7, bot)
+    draw_walnut_post(img, W - 10, W - 4, 7, bot)
+    draw_rope_v(d, 9, 15, bot - 3)
+    draw_rope_v(d, W - 10, 15, bot - 3)
+    for sy in (12, bot - 6):
+        draw_brass_stud(d, 5, sy, lit=((sy // 6 + frame) % 4 == 0))
+        draw_brass_stud(d, W - 8, sy, lit=((sy // 6 + frame + 2) % 4 == 0))
+    d.line((3, bot, W - 4, bot), fill=WALNUT_OUTLINE)
+    d.line((4, bot - 1, W - 5, bot - 1), fill=WALNUT_HI)
+
+    # Arched harbor lintel + brass finials + animated crimson & teal swallowtail pennants
+    d.rectangle((6, 5, W - 7, 12), fill=WALNUT_OUTLINE)
+    d.line((7, 6, W - 8, 6), fill=WALNUT_HI)
+    d.rectangle((7, 7, W - 8, 10), fill=WALNUT_MID)
+    d.line((7, 11, W - 8, 11), fill=BRASS_LO)
+    d.line((7, 12, W - 8, 12), fill=WALNUT_OUTLINE)
+    draw_gold_ball(img, 2, 4, frame)
+    draw_gold_ball(img, W - 11, 4, (frame + 2) % 4)
+    draw_pennant(img, 14, 9, 9, 12, (CRIMSON_HI, CRIMSON_MID, CRIMSON_LO), frame=frame)
+    # +1 phase on right pennant yields 4 unique (left, right) tip pairs: (0,1),(1,0),(0,-1),(-1,0)
+    draw_pennant(img, W - 23, 9, 9, 12, (TEAL_HI, TEAL_MID, TEAL_LO), frame=(frame + 1) % 4, mirror=True)
+    for rx in (27, W - 30):
+        draw_brass_stud(d, rx, 7, lit=((rx + frame) % 3 == 0))
+    draw_merchant_sign(img, W // 2, 1, spec.title, frame)
+
+
 def render_gui_frame(spec: GuiSpec, frame: int = 0) -> Image.Image:
     img = Image.new("RGBA", (spec.width, spec.height), TRANSPARENT)
     if spec.theme == "kraken":
         _render_kraken(spec, img, frame)
     elif spec.theme == "missions":
         _render_missions(spec, img, frame)
+    elif spec.theme == "merchant":
+        _render_merchant(spec, img, frame)
     else:
         _render_scroll(spec, img, frame)
     if spec.overhang_reef:
@@ -578,7 +703,10 @@ def build_layouts() -> dict[str, GuiSpec]:
             SceneCard((63, 47, 118, 81), "store", "STORE", "top", "rose", raised=True),
         ),
         slot_accents={(4, 0): "gold", (4, 4): "sky"},  # GUIDE above STORE, SETTINGS below STORE
-        bar_wells={(0, 5): "gold", (2, 5): "gold", (4, 5): "lilac", (6, 5): "sky", (8, 5): "rose"},
+        bar_wells={
+            (0, 5): "gold", (2, 5): "gold", (3, 5): "lilac", (4, 5): "lilac",
+            (5, 5): "gold", (6, 5): "sky", (8, 5): "rose",
+        },
         overhang_reef=True,
     )
 
@@ -616,8 +744,9 @@ def build_layouts() -> dict[str, GuiSpec]:
     layouts["shop_sections"] = GuiSpec(
         key="shop_sections",
         rows=4,
-        title="KATEGORI SHOP",
-        theme="scroll",
+        title="MERCHANT HARBOR",
+        theme="merchant",
+        decor="shop_home",
         bottom_bar=True,
         # Live main-menu: 7 sections at 1-indexed slots 11..17 -> row 1 cols 1..7;
         # main-menu-nav-bar keys 1,3,5,7,9 -> bottom row cols 0,2,4,6,8.
@@ -627,8 +756,9 @@ def build_layouts() -> dict[str, GuiSpec]:
     layouts["shop_sections_3"] = GuiSpec(
         key="shop_sections_3",
         rows=3,
-        title="KATEGORI SHOP",
-        theme="scroll",
+        title="MERCHANT HARBOR",
+        theme="merchant",
+        decor="shop_home",
         bottom_bar=True,
         slot_accents={(c, 1): ("gold" if c == 4 else "sky") for c in range(1, 8)},
         bar_wells={(0, 2): "gold", (2, 2): "slate", (4, 2): "rose", (6, 2): "gold", (8, 2): "rose"},
@@ -639,8 +769,8 @@ def build_layouts() -> dict[str, GuiSpec]:
     layouts["shop_category_3"] = GuiSpec(
         key="shop_category_3",
         rows=3,
-        title="SERVER SHOP",
-        theme="scroll",
+        title="MERCHANT HARBOR",
+        theme="merchant",
         bottom_bar=True,
         slot_accents={(c, 1): ("gold" if c == 4 else "mint") for c in range(1, 8)},
         bar_wells={(0, 2): "gold", (2, 2): "sky", (4, 2): "gold", (6, 2): "sky", (8, 2): "pink"},
@@ -649,19 +779,19 @@ def build_layouts() -> dict[str, GuiSpec]:
     layouts["shop_category_4"] = GuiSpec(
         key="shop_category_4",
         rows=4,
-        title="SERVER SHOP",
-        theme="scroll",
+        title="MERCHANT HARBOR",
+        theme="merchant",
         bottom_bar=True,
         slot_accents={(c, 1): ("gold" if c == 4 else "mint") for c in range(1, 8)},
         bar_wells={(0, 3): "gold", (2, 3): "sky", (4, 3): "gold", (6, 3): "sky", (8, 3): "pink"},
     )
 
-    # 5b. EconomyShopGUI dense product page (6 rows: 45 cream product tiles + wooden nav bar)
+    # 5b. EconomyShopGUI dense product page (6 rows: 45 warm chart tiles + mahogany nav rail)
     layouts["shop_section"] = GuiSpec(
         key="shop_section",
         rows=6,
-        title="SERVER SHOP",
-        theme="scroll",
+        title="MERCHANT HARBOR",
+        theme="merchant",
         bottom_bar=True,
         # Matches live EconomyShopGUI shops-nav-bar (1-indexed slots 1..9 -> cols 0..8):
         # col0 saldo, col2 prev, col4 back, col6 next, col8 shop info
@@ -672,8 +802,8 @@ def build_layouts() -> dict[str, GuiSpec]:
     layouts["sellgui"] = GuiSpec(
         key="sellgui",
         rows=6,
-        title="JUAL CEPAT",
-        theme="scroll",
+        title="JUAL DI DERMAGA",
+        theme="merchant",
         bottom_bar=True,
         bar_wells={(4, 5): "rose"},
     )
@@ -688,8 +818,9 @@ def build_layouts() -> dict[str, GuiSpec]:
     layouts["confirm"] = GuiSpec(
         key="confirm",
         rows=3,
-        title="KONFIRMASI",
-        theme="scroll",
+        title="TIMBANGAN NIAGA",
+        theme="merchant",
+        decor="confirm",
         bottom_bar=True,
         slot_accents={
             (4, 0): "gold",
@@ -700,14 +831,17 @@ def build_layouts() -> dict[str, GuiSpec]:
         bar_wells={(3, 2): "rose", (4, 2): "sky", (5, 2): "mint"},
     )
 
-    # 7. Kraken Crate (3 rows / size 27) — dark panel + animated bubbles
+    # 7. Kraken Crate (3 rows / size 27) — dark panel + animated bubbles; WARP -> warp crates
     layouts["menu_crate"] = GuiSpec(
         key="menu_crate",
         rows=3,
         title="CIPI CRATES",
         theme="kraken",
         bottom_bar=True,
-        slot_accents={(4, 1): "gold", (2, 1): "lilac", (6, 1): "lilac"},
+        slot_accents={
+            (4, 1): "gold", (2, 1): "lilac", (6, 1): "lilac",
+            (6, 2): "sky", (8, 2): "rose",
+        },
     )
 
     # 8. Island Missions vertical scroll (Jinno right panel: 4 & 6 rows)
@@ -731,12 +865,12 @@ def build_layouts() -> dict[str, GuiSpec]:
 
     # 9. Live CipiSMP DeluxeMenus panels — slot wells match the exact live YAML slots 1:1
     layouts["menu_rtp"] = GuiSpec(
-        key="menu_rtp", rows=3, title="TELEPORT ACAK", bottom_bar=True,
+        key="menu_rtp", rows=3, title="GERBANG DIMENSI", theme="merchant", decor="rtp", bottom_bar=True,
         slot_accents={(4, 0): "gold", (2, 1): "rose", (4, 1): "mint", (6, 1): "lilac"},
         bar_wells={(4, 2): "sky"},
     )
     layouts["menu_warps"] = GuiSpec(
-        key="menu_warps", rows=3, title="WARPS SERVER", bottom_bar=True,
+        key="menu_warps", rows=3, title="PETA PELABUHAN", theme="merchant", decor="warps", bottom_bar=True,
         slot_accents={(4, 0): "gold", (1, 1): "gold", (3, 1): "rose", (5, 1): "sky", (7, 1): "lilac"},
         bar_wells={(4, 2): "rose"},
     )
@@ -779,7 +913,7 @@ def build_layouts() -> dict[str, GuiSpec]:
         bar_wells={(4, 3): "rose"},
     )
     layouts["menu_shopkey"] = GuiSpec(
-        key="menu_shopkey", rows=5, title="KEY SHOP", bottom_bar=True,
+        key="menu_shopkey", rows=5, title="KEY HARBOR", theme="merchant", bottom_bar=True,
         slot_accents={
             (4, 0): "lilac",
             **{c_1: "sky" for c_1 in ((c, 1) for c in range(2, 7))},
@@ -789,7 +923,7 @@ def build_layouts() -> dict[str, GuiSpec]:
         bar_wells={(4, 4): "rose"},
     )
     layouts["menu_shopneth"] = GuiSpec(
-        key="menu_shopneth", rows=6, title="NETHERITE SHOP", bottom_bar=True,
+        key="menu_shopneth", rows=6, title="NETHERITE FORGE", theme="merchant", bottom_bar=True,
         slot_accents={
             (4, 0): "gold",
             (2, 1): "lilac", (3, 1): "lilac", (4, 1): "pink", (5, 1): "lilac", (6, 1): "lilac",
@@ -799,7 +933,7 @@ def build_layouts() -> dict[str, GuiSpec]:
         bar_wells={(4, 5): "rose"},
     )
     layouts["menu_shopspawner"] = GuiSpec(
-        key="menu_shopspawner", rows=6, title="SPAWNER SHOP", bottom_bar=True,
+        key="menu_shopspawner", rows=6, title="SPAWNER DOCK", theme="merchant", bottom_bar=True,
         slot_accents={
             (4, 0): "gold",
             (0, 1): "slate", (0, 2): "slate", (0, 3): "slate",
@@ -809,6 +943,92 @@ def build_layouts() -> dict[str, GuiSpec]:
             (4, 4): "pink",
         },
         bar_wells={(4, 5): "rose"},
+    )
+
+    # 9b. AuraSkills (Slate) — exact default slot maps + native item_model on nav buttons.
+    # /skills (45): your_skills 0, stats 8; combat 11..14, gathering 20..24, mystic 28..33; close 44;
+    # optional hub-back added by patcher at slot 36 (4,0) -> 'cipimenu'.
+    layouts["aura_skills"] = GuiSpec(
+        key="aura_skills",
+        rows=5,
+        title="AURA SKILLS",
+        theme="merchant",
+        decor="skills",
+        bottom_bar=True,
+        flat_slots=_flat(0, 1, 8, 3),
+        slot_accents={
+            (0, 0): "sky", (8, 0): "lilac",
+            **{(c, 1): "rose" for c in range(2, 6)},
+            **{(c, 2): "mint" for c in range(2, 7)},
+            **{(c, 3): "lilac" for c in range(1, 7)},
+        },
+        bar_wells={(0, 4): "gold", (8, 4): "rose"},
+    )
+    # AuraSkills /stats internal menu (36): skull 13, back 27; upper_left 12,11,10; upper_right 14,15,16; lower 21,22,23
+    layouts["aura_stats"] = GuiSpec(
+        key="aura_stats",
+        rows=4,
+        title="STAT AURA",
+        theme="merchant",
+        decor="stats_aura",
+        bottom_bar=True,
+        flat_slots=_flat(0, 1, 8, 2),
+        slot_accents={
+            (4, 1): "gold",
+            (3, 1): "rose", (2, 1): "rose", (1, 1): "gold",
+            (5, 1): "mint", (6, 1): "sky", (7, 1): "lilac",
+            (3, 2): "mint", (4, 2): "sky", (5, 2): "slate",
+        },
+        bar_wells={(0, 3): "rose"},
+    )
+    # AuraSkills level_progression (54): top rail 0..4, 24-node S-track, bottom rail 45,46,52,53
+    layouts["aura_progression"] = GuiSpec(
+        key="aura_progression",
+        rows=6,
+        title="PETA LEVEL AURA",
+        theme="merchant",
+        decor="progression",
+        bottom_bar=True,
+        flat_slots=_flat(0, 1, 8, 4),
+        slot_accents={
+            (0, 0): "sky", (1, 0): "gold", (2, 0): "mint", (3, 0): "rose", (4, 0): "gold",
+        },
+        bar_wells={(0, 5): "rose", (1, 5): "rose", (7, 5): "sky", (8, 5): "sky"},
+    )
+    # AuraSkills abilities (36): back 27, passives 11..15 (2..6,1), mana ability 22 (4,2)
+    layouts["aura_abilities"] = GuiSpec(
+        key="aura_abilities",
+        rows=4,
+        title="KEMAMPUAN AURA",
+        theme="merchant",
+        decor="abilities",
+        bottom_bar=True,
+        flat_slots=_flat(0, 1, 8, 2),
+        slot_accents={**{(c, 1): "sky" for c in range(2, 7)}, (4, 2): "lilac"},
+        bar_wells={(0, 3): "rose"},
+    )
+    # AuraSkills sources (54): grid (1..8, 1..4) capped 28/page; back 45, prev 48, sorter 49, next 50
+    layouts["aura_sources"] = GuiSpec(
+        key="aura_sources",
+        rows=6,
+        title="SUMBER XP AURA",
+        theme="merchant",
+        decor="sources",
+        bottom_bar=True,
+        flat_slots=_flat(0, 0, 8, 4),
+        bar_wells={(0, 5): "rose", (3, 5): "sky", (4, 5): "gold", (5, 5): "sky"},
+    )
+    # AuraSkills stat_info (54): stat (8,0), traits (8,1..5), modifiers (1..6, 1..4), back (0,5), divider col 7
+    layouts["aura_stat_info"] = GuiSpec(
+        key="aura_stat_info",
+        rows=6,
+        title="RINCIAN STAT",
+        theme="merchant",
+        decor="stat_info",
+        bottom_bar=True,
+        flat_slots=_flat(0, 0, 7, 5),
+        slot_accents={(8, 0): "gold", **{(8, r): ("sky" if r % 2 else "lilac") for r in range(1, 6)}},
+        bar_wells={(0, 5): "rose"},
     )
 
     # 10. Generic parchment grids 1..6 rows (uniform Island Missions tiles, zero slot assumptions)
@@ -952,6 +1172,99 @@ def render_survival_inventory() -> Image.Image:
     return img
 
 
+def _draw_standard_lower_inventory(img: Image.Image) -> None:
+    """Shared 176x166 lower half (shelf y=77, inv items y=84+18r, hotbar items y=142)."""
+    d = ImageDraw.Draw(img)
+    W, H = 176, 166
+    draw_wood_shelf(d, 0, W - 1, 77, height=5)
+    d.rectangle((0, 82, W - 1, 138), fill=WOOD_MID)
+    draw_wood_post(img, 0, 5, 82, 139)
+    draw_wood_post(img, W - 6, W - 1, 82, 139)
+    d.rectangle((6, 82, W - 7, 139), fill=AQUA_OUTLINE)
+    for r in range(3):
+        for c in range(9):
+            draw_aqua_cell(d, 7 + 18 * c, 83 + 18 * r, hotbar=False, variant=c + r * 2)
+    chamfer_rect(d, 0, 139, W - 1, H - 1, 2, AQUA_OUTLINE)
+    chamfer_rect(d, 1, 140, W - 2, H - 2, 1, AQUA_TRAY)
+    d.line((3, 140, W - 4, 140), fill=AQUA_HI)
+    d.line((3, H - 2, W - 4, H - 2), fill=AQUA_HI)
+    for c in range(9):
+        draw_aqua_cell(d, 7 + 18 * c, 141, hotbar=True, variant=c + 1)
+    for nx, ny in ((0, H - 2), (0, H - 1), (1, H - 1), (W - 1, H - 2), (W - 1, H - 1), (W - 2, H - 1)):
+        img.putpixel((nx, ny), TRANSPARENT)
+
+
+def _draw_standard_upper_panel(img: Image.Image) -> ImageDraw.ImageDraw:
+    d = ImageDraw.Draw(img)
+    W = 176
+    d.rectangle((0, 0, W - 1, 76), fill=PARCH_MID)
+    d.rectangle((0, 0, W - 1, 4), fill=ROLL_OUTLINE)
+    d.line((1, 1, W - 2, 1), fill=ROLL_HI)
+    d.line((1, 2, W - 2, 2), fill=ROLL_MID)
+    d.line((1, 3, W - 2, 3), fill=ROLL_LO)
+    draw_wood_post(img, 0, 5, 0, 76)
+    draw_wood_post(img, W - 6, W - 1, 0, 76)
+    d.rectangle((6, 5, W - 7, 15), fill=WALNUT_DARK)
+    d.line((7, 15, W - 8, 15), fill=BRASS_LO)
+    return d
+
+
+def render_crafting_table() -> Image.Image:
+    """256x256 warm nautical reskin for container/crafting_table.png (exact vanilla slot UVs)."""
+    img = Image.new("RGBA", (256, 256), TRANSPARENT)
+    d = _draw_standard_upper_panel(img)
+    # 3x3 crafting grid: item rect (30+18c, 17+18r) -> cell (29+18c, 16+18r)
+    for r in range(3):
+        for c in range(3):
+            draw_parchment_cell(d, 29 + 18 * c, 16 + 18 * r)
+    # Output well: item rect (124, 35) -> cell (123, 34) with outer walnut/brass bracket
+    d.rectangle((120, 31, 144, 55), fill=WALNUT_OUTLINE)
+    d.rectangle((121, 32, 143, 54), fill=WALNUT_MID)
+    draw_merchant_well(d, 123, 34, "gold")
+    # Brass crafting arrow x=90..112, y=35
+    d.line((91, 35, 106, 35), fill=WALNUT_OUTLINE)
+    d.line((91, 34, 105, 34), fill=BRASS_MID)
+    d.line((91, 36, 105, 36), fill=BRASS_LO)
+    for k in range(5):
+        d.point((106 + k, 31 + k), fill=WALNUT_OUTLINE)
+        d.point((106 + k, 39 - k), fill=WALNUT_OUTLINE)
+        if k < 4:
+            d.point((106 + k, 32 + k), fill=BRASS_MID)
+            d.point((106 + k, 38 - k), fill=BRASS_MID)
+    # Left margin miniature knotwork compass
+    draw_rope_v(d, 16, 20, 66)
+    draw_brass_stud(d, 14, 18, lit=True)
+    draw_brass_stud(d, 14, 65, lit=False)
+    _draw_standard_lower_inventory(img)
+    return img
+
+
+def render_furnace_container(kind: str = "furnace") -> Image.Image:
+    """256x256 warm reskin for furnace / blast_furnace / smoker (identical vanilla slot UVs:
+    input item (56,17), fuel item (56,53), output item (116,35))."""
+    img = Image.new("RGBA", (256, 256), TRANSPARENT)
+    d = _draw_standard_upper_panel(img)
+    acc = {"furnace": "gold", "blast_furnace": "rose", "smoker": "mint"}.get(kind, "gold")
+    draw_framed_well(d, 55, 16, "sky")    # input (56,17)
+    draw_framed_well(d, 55, 52, acc)      # fuel (56,53)
+    d.rectangle((113, 32, 137, 56), fill=WALNUT_OUTLINE)
+    d.rectangle((114, 33, 136, 55), fill=WALNUT_MID)
+    draw_merchant_well(d, 115, 34, acc)   # output (116,35)
+    # Flame gauge recess under input (vanilla flame icon ~ x=56..70, y=36..50)
+    d.rectangle((55, 36, 71, 50), fill=WALNUT_DEEP)
+    for fx in range(57, 70, 3):
+        fh = 5 + (fx % 5)
+        d.line((fx, 49, fx, 49 - fh), fill=BRASS_MID if fx % 2 else CRIMSON_MID)
+    # Progress arrow recess (x=79..105, y=34..42)
+    d.rectangle((78, 33, 107, 42), fill=WALNUT_DEEP)
+    d.line((80, 37, 101, 37), fill=BRASS_LO)
+    d.line((80, 36, 99, 36), fill=BRASS_MID)
+    d.point((102, 35), fill=BRASS_MID); d.point((103, 36), fill=BRASS_HI)
+    d.point((103, 38), fill=BRASS_MID); d.point((102, 39), fill=BRASS_LO)
+    _draw_standard_lower_inventory(img)
+    return img
+
+
 # ---------------------------------------------------------------------------
 # Animated 16x16 GUI item icons (flat ramps + 1px hard outline, alpha 0/255)
 # ---------------------------------------------------------------------------
@@ -1001,6 +1314,12 @@ ITEM_SPECS: dict[str, ItemSpec] = {
     "skull": ItemSpec("skull", "skeleton_skull", "&#475569&lᴋᴇᴍᴀᴛɪᴀɴ", ("&#64748BJumlah kematian kamu",)),
     "end_eye": ItemSpec("end_eye", "ender_eye", "&#7C3AED&lᴛʜᴇ ᴇɴᴅ", ("&#64748BDimensi The End & crystal",)),
     "chat": ItemSpec("chat", "writable_book", "&#0284C7&lᴄʜᴀᴛ & ᴘᴇꜱᴀɴ", ("&#64748BAturan chat & pesan pribadi",)),
+    "anchor": ItemSpec("anchor", "lodestone", "&#D97706&lᴘᴇʟᴀʙᴜʜᴀɴ ᴄɪᴘɪ", ("&#64748BJangkar kuningan pelaut Nusantara",)),
+    "skill": ItemSpec("skill", "experience_bottle", "&#C084FC&lᴀᴜʀᴀ ꜱᴋɪʟʟꜱ", ("&#64748BPower: &#FDE047%auraskills_power%", "", "&#D97706Klik untuk buka /skills!")),
+    "mana": ItemSpec("mana", "light_blue_dye", "&#38BDF8&lᴍᴀɴᴀ ᴀᴜʀᴀ", ("&#64748BMana: &#67E8F9%auraskills_mana_int%/%auraskills_mana_max_int%",)),
+    "food": ItemSpec("food", "cooked_cod", "&#D97706&lʀᴀꜱɪᴜɴ ᴘᴇʟᴀᴜᴛ", ("&#64748BEnergi & kekenyangan pelayaran",)),
+    "map": ItemSpec("map", "filled_map", "&#0F766E&lᴘᴇᴛᴀ & ꜱᴜᴍʙᴇʀ xᴘ", ("&#64748BDaftar sumber XP & rute level",)),
+    "sort": ItemSpec("sort", "hopper", "&#0284C7&lᴜʀᴜᴛᴋᴀɴ", ("&#64748BUbah urutan tampilan daftar",)),
 }
 
 

@@ -1,7 +1,38 @@
 ================================================================
- CIPI SMP NAUTICAL GUI v3.9 — JINNO / GINKO STUDIO PIXEL-ART SPEC
+ CIPI SMP NAUTICAL GUI v4.0 — MERCHANT HARBOR / AURASKILLS / HUD
 ================================================================
-DESAIN BARU (FLAT PIXEL ART, TANPA GRADASI / NEON BERANTAKAN):
+BARU DI v4.0 (ORISINAL CIPI SMP — BUKAN KLON REFERENSI):
+ 0. /cipicrate: tombol WARP (slot 18-19) & ikon Kraken (slot 13) sekarang menjalankan
+    [close] -> [player] warp crates -> [sound] ENTITY_ENDERMAN_TELEPORT (bukan /crates).
+    Slot 11 menampilkan jumlah 5 kunci ExcellentCrates & membuka /shopkey; slot 24 kembali ke /menu.
+    Rel /menu bertambah: slot 48 = AURA SKILLS (/skills) & slot 50 = CIPI CRATES (/cipicrate).
+ 0b. MERCHANT HARBOR (EcoShop /shop utama, kategori, beli/jual/stacks, /sellgui & toko DM):
+    lengkung mahoni + paku kuningan + pennant swallowtail crimson & teal beranimasi 4 fase +
+    ubin peta laut krem + sumur pahat berbingkai kuningan/warna + rel dermaga + timbangan niaga.
+    Harga, slot, stack-size, material produk & gui-rows live TIDAK diubah.
+ 0c. /warps & /rtp: 4 kartu pos destinasi (crates, arena PvP, AFK malam, leaderboard mercusuar)
+    di atas slot 10/12/14/16; /rtp punya 3 zona gerbang (Nether basalt+lava, Overworld air terjun,
+    The End obsidian+void) di sekitar slot 11/13/15. Semua dekorasi dilindungi mask sumur slot.
+ 0d. AuraSkills (6 menu Slate + config.yml + messages/global.yml):
+    - commands.stats.enabled: false -> /stats tetap milik DeluxeMenus (tabrakan command hilang);
+      stat Aura tetap dibuka dari /skills -> tombol stats kanan-atas.
+    - Title memakai PAPI CE + options.format_title: false; fill kaca hitam dimatikan agar panel
+      tampak rapi; item_model native hanya dipasang di tombol nav non-head.
+    - Semua {key}, {internal}, material skill/stat/potion/head, groups, track 24 level & lore
+      MiniMessage dipertahankan utuh. Slot kosong 36 (4,0) di /skills diberi tombol kembali ke /menu.
+    - Actionbar: [ HP x/y | MP m/n | PWR %auraskills_power% | $%vault_eco_balance_formatted% ].
+ 0e. HUD RPG DUA TINGKAT:
+    - TIER A (langsung aktif tanpa plugin baru): 43 sprite vanilla di gui/sprites/hud/ ukuran PERSIS
+      (hotbar 182x22, selection 24x23, offhand 29x24, XP 182x5, heart/food/armor/air 9x9, alpha 0/255)
+      + actionbar AuraSkills + TAB CipiSMP. Aman untuk Java & Bedrock.
+    - TIER B (OPSIONAL, ZIP terpisah CipiSMP-BetterHud-Addon-v4.0.zip): Captain Card kiri-atas
+      (head, rank, nama, saldo, level, dunia & XYZ) + piringan Harbor Watch di atas hotbar
+      (HP merah, Mana AuraSkills cyan via PAPI task + listener placeholder, Food amber, XP mint).
+      BetterHud merge otomatis ke CraftEngine (enable-self-host: false). Baca CARA-PAKAI-BETTERHUD.txt.
+ 0f. Reskin container vanilla diperluas: crafting_table.png + furnace/blast_furnace/smoker.png
+    memakai rak kayu & grid air cyan yang sama dengan generic_54.png & inventory.png.
+
+DESAIN DASAR (FLAT PIXEL ART, TANPA GRADASI / NEON BERANTAKAN):
  1. Panel Scroll Kayu + Parchment (gaya Server Selector & Island Missions):
     - Papan nama kayu cokelat dengan FULL SMALL FONT 5x5 putih + drop-shadow 1px.
     - Semua teks PNG (plaque judul, label kartu, tombol OPEN) memakai font 5x5 seragam.
@@ -20,9 +51,9 @@ DESAIN BARU (FLAT PIXEL ART, TANPA GRADASI / NEON BERANTAKAN):
     - Rak kayu pemisah + grid inventory 9x3 kaca air cyan + tray hotbar cyan.
     - CraftEngine BedrockGuiGenerator otomatis memakai generic_54.png ini untuk
       membuat container_1..6.png di Bedrock/HP!
- 4. 30 layout (51 glyph U+F000..U+F032) + 33 ikon CraftEngine (64x64 HD 4x):
-    - 30 ikon ANIMASI .png.mcmeta 8 frame (0.8 detik loop, interpolate: false).
-    - Semua 33 ikon DIGAMBAR ULANG sebagai pixel-grid 16x16 eksplisit (tools/gui_icons.py):
+ 4. 36 layout (102 glyph U+F000..U+F065) + 39 ikon CraftEngine (64x64 HD 4x):
+    - 36 ikon ANIMASI .png.mcmeta 8 frame (0.8 detik loop, interpolate: false).
+    - Semua 39 ikon DIGAMBAR sebagai pixel-grid 16x16 eksplisit (tools/gui_icons.py):
       outline tinta 1px sudah tertanam di grid (tanpa auto-outline/dilasi prosedural),
       siluet simetris (gear settings 8 gigi, kompas, jam, bintang vote, hati, piala,
       permata, shard, tengkorak), 0 piksel terlepas, ramp datar 3-4 nada (alpha 0/255).
@@ -33,7 +64,7 @@ DESAIN BARU (FLAT PIXEL ART, TANPA GRADASI / NEON BERANTAKAN):
       dan tetap 1 glyph (aman untuk Bedrock ui_image CraftEngine).
     - Island Missions scroll vertikal ('missions' 4 baris & 'missions_6' 6 baris):
       rol berdiri kiri-kanan, finial emas di puncak tiang, plaque kayu di tiang kanan.
-    - Kraken Crate: tentakel lantai di bibir bawah + tombol ungu OPEN di KIRI BAWAH (slot 18-19).
+    - Kraken Crate: tentakel lantai di bibir bawah + tombol ungu WARP di KIRI BAWAH (slot 18-19 -> warp crates).
     - FULL SMALL-CAPS di SEMUA display_name & lore item (kode warna & PAPI %...% dilindungi).
 
 ================================================================
@@ -94,17 +125,21 @@ CATATAN PENTING LIVE (tidak diubah otomatis demi keamanan):
 CARA PASANG (PILIH SALAH SATU):
  OPSI 1 — SIAP PAKAI (disarankan karena sudah dicocokkan ke config live kamu):
    1. Backup dulu folder plugins/DeluxeMenus & plugins/EconomyShopGUI di server.
-   2. Ekstrak CipiSMP-Nautical-GUI-Pack-v3.9.zip:
+   2. Ekstrak CipiSMP-Nautical-GUI-Pack-v3.9.zip (isi v4.0):
       - CraftEngine/resources/cipi_gui/ -> timpa ke plugins/CraftEngine/resources/cipi_gui/
       - Live-Patched/DeluxeMenus/*      -> timpa ke plugins/DeluxeMenus/
       - Live-Patched/EconomyShopGUI/*   -> timpa ke plugins/EconomyShopGUI/
         (hanya berisi YAML: config.yml, sections/, shops/, LanguageFiles/lang-en.yml;
          TIDAK menyentuh database transaksi, cache, atau file bahasa lain).
+      - Live-Patched/AuraSkills/*       -> timpa ke plugins/AuraSkills/
+        (hanya config.yml, messages/global.yml & menus/*.yml; data pemain/level TIDAK disentuh).
+   3. OPSIONAL HUD BetterHud (Tier B): ekstrak CipiSMP-BetterHud-Addon-v4.0.zip ke plugins/,
+      lalu ikuti BetterHud/CARA-PAKAI-BETTERHUD.txt.
  OPSI 2 — PATCH CONFIG TERBARU SENDIRI (jika config live berubah lagi nanti):
       python3 apply-cipi-gui.py --plugins /path/to/plugins --out /path/to/plugins-patched --install-hub --add-rtp-worlds
       (tambahkan --in-place untuk menulis langsung dengan backup otomatis *.bak-cipi;
-       tambahkan --no-hub-nav bila tombol back ingin tetap [close], atau
-       --no-menu-alias bila /menu sudah dipakai plugin lain)
+       tambahkan --no-hub-nav bila tombol back ingin tetap [close],
+       --no-menu-alias bila /menu sudah dipakai plugin lain, atau --no-auraskills bila AuraSkills dilewati)
 
  SETELAH FILE MASUK:
    1. Pastikan di plugins/CraftEngine/config.yml:
@@ -117,7 +152,8 @@ CARA PASANG (PILIH SALAH SATU):
       (Untuk EconomyShopGUI: pasang config saat server MATI lalu nyalakan penuh; jangan hanya
        /sreload saat boot sebelumnya gagal. Cek log: harus '13 GUI menus loaded!' & ESGUI hijau.)
    4. Rejoin -> Accept resource pack -> coba:
-        /menu  /guide  /rtp  /warps  /shop  /shopkey  /shopneth  /shopspawner  /cipicrate
+        /menu  /guide  /rtp  /warps  /shop  /shopkey  /shopneth  /shopspawner  /cipicrate  /skills  /stats
+      (di /cipicrate: klik WARP atau ikon Kraken tengah -> otomatis pindah ke warp crates)
 
 CATATAN OVERRIDE VANILLA:
   Karena generic_54.png & inventory.png ikut di-reskin, chest biasa di dunia &
@@ -167,7 +203,13 @@ ECONOMYSHOPGUI (lihat EconomyShopGUI/cipi-esgui-snippet.yml):
 
 DAFTAR UKURAN:
   generic_1..6    -> size 9..54 (grid parchment seragam)
-  confirm         -> size 27 | menu_crate -> size 27 (Kraken, OPEN di slot 18-19)
+  confirm         -> size 27 | menu_crate -> size 27 (Kraken, WARP di slot 18-19 & Kraken 13 -> warp crates)
+  aura_skills     -> size 45 (/skills: 3 jalur skill + back 36 + close 44)
+  aura_stats      -> size 36 (stat internal AuraSkills: skull 13, back 27)
+  aura_progression-> size 54 (jalur S 24 level + rel atas 0..4 + nav 45,46,52,53)
+  aura_abilities  -> size 36 (pasif 11..15 + mana ability 22 + back 27)
+  aura_sources    -> size 54 (grid sumber XP 28/hal + back 45, prev 48, sort 49, next 50)
+  aura_stat_info  -> size 54 (stat 8, trait kolom 8, modifier 1..6 x baris 1..4, back 45)
   menu_rtp        -> size 27 (live /rtp: header 4, nether 11, overworld 13, end 15, tutup 22)
   menu_warps      -> size 27 (live /warps) | menu_rules -> size 27 (live /rules)
   menu_settings   -> size 27 (live /settings) | menu_socials -> size 27 (live /socials, /store)

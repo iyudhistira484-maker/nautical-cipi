@@ -147,6 +147,12 @@ ICON_BASE_MATERIALS: dict[str, str] = {
     "trophy": "BELL",
     "vote": "NETHER_STAR",
     "wave_filler": "BLUE_STAINED_GLASS_PANE",
+    "anchor": "LODESTONE",
+    "skill": "EXPERIENCE_BOTTLE",
+    "mana": "LIGHT_BLUE_DYE",
+    "food": "COOKED_COD",
+    "map": "FILLED_MAP",
+    "sort": "HOPPER",
 }
 
 # Exact live CipiSMP menu -> bespoke framed layout (from live-configs upload 3b822b5)
@@ -432,8 +438,10 @@ def classify_dm_item(entry: dict) -> str | None:
         base = pc.lstrip("/").split()[0]
         if base in ("shopkey", "keyshop", "keys"):
             return "key"
-        if base in ("crate", "crates"):
+        if base in ("crate", "crates", "cipicrate"):
             return "crate"
+        if base in ("skills", "skill", "sk"):
+            return "skill"
         if base == "shopneth":
             return "nether"
         if base == "shopspawner":
@@ -476,6 +484,8 @@ def classify_dm_item(entry: dict) -> str | None:
         return "coin"
     if "statistik" in text:
         return "profile"
+    if "auraskills" in text or "aura skills" in text or mat == "EXPERIENCE_BOTTLE":
+        return "skill"
     if "vote" in text:
         return "vote"
     if "discord" in text or "sosial media" in text:
@@ -1252,6 +1262,192 @@ def patch_economyshopgui(es_dir: Path, report: PatchReport, write, small_caps: b
                 report.changed_files.append(f"EconomyShopGUI/LanguageFiles/{lang_name}")
 
 
+# ---------------------------------------------------------------------------
+# AuraSkills v4.0 (Slate menus + config + messages) — non-destructive, PyYAML-only
+# ---------------------------------------------------------------------------
+
+AURA_MENU_LAYOUTS: dict[str, str] = {
+    "skills": "aura_skills",
+    "stats": "aura_stats",
+    "level_progression": "aura_progression",
+    "abilities": "aura_abilities",
+    "sources": "aura_sources",
+    "stat_info": "aura_stat_info",
+}
+
+# Pure navigation buttons only: (vanilla non-AIR base material, cipi_gui icon).
+# player_head / skull_meta items and ALL skill/stat/trait/level-node templates stay untouched so
+# skin textures, potion_data, flags, {internal} placeholders & {{message}} keys keep working 1:1.
+AURA_COMMON_NAV: dict[str, tuple[str, str]] = {
+    "back": ("spectral_arrow", "back"),
+    "close": ("barrier", "close"),
+    "next_page": ("arrow", "next"),
+    "previous_page": ("arrow", "prev"),
+}
+AURA_MENU_NAV: dict[str, dict[str, tuple[str, str]]] = {
+    "level_progression": {
+        "rank": ("paper", "trophy"),
+        "sources": ("experience_bottle", "map"),
+        "abilities": ("light_blue_dye", "mana"),
+        "job": ("gold_ingot", "coin"),
+    },
+    "sources": {
+        "sorter": ("hopper", "sort"),
+    },
+}
+
+AURA_ACTIONBAR_VALUES: dict[str, str] = {
+    "hp_display": "<red>HP {hp}/{max_hp}",
+    "mana_display": "<aqua>MP {mana}/{max_mana}",
+    "idle": (
+        "<dark_gray>[ {{action_bar.hp_display}} <dark_gray>| {{action_bar.mana_display}} "
+        "<dark_gray>| <gold>PWR %auraskills_power% <dark_gray>| "
+        "<yellow>$%vault_eco_balance_formatted% <dark_gray>]"
+    ),
+}
+
+
+def _slate_pos_slot(pos: object) -> int | None:
+    if isinstance(pos, str) and "," in pos:
+        r_s, c_s = pos.split(",", 1)
+        try:
+            r, c = int(r_s.strip()), int(c_s.strip())
+        except ValueError:
+            return None
+        if 0 <= r < 6 and 0 <= c < 9:
+            return r * 9 + c
+    return None
+
+
+def patch_auraskills(
+    aura_dir: Path,
+    report: PatchReport,
+    write,
+    hub_command: str = "cipimenu",
+) -> None:
+    """Patch AuraSkills config, actionbar messages & 6 Slate menus without touching gameplay values.
+
+    - config.yml: disables AuraSkills '/stats' command alias (DeluxeMenus owns /stats; AuraSkills
+      stats remain one click away via /skills -> stats button), enables PAPI in actionbar & menus.
+    - messages/*.yml: framed CipiSMP actionbar HP | MP | PWR | Balance; original {hp}/{mana}/{{...}}
+      message references stay intact, and xp/maxed/boss_bar formats are left untouched.
+    - menus/*.yml: CE title via PAPI + options.format_title: false (Slate resolves title replacers &
+      PAPI first, then skips MiniMessage round-trip), fill.enabled: false (drops black glass panes so
+      the opaque painted panels show), native item_model on pure nav buttons, optional /menu return
+      button at slot 36 (4,0) in skills.yml ONLY when that slot is free.
+    """
+    cfg_path = aura_dir / "config.yml"
+    if cfg_path.is_file():
+        orig = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+        if isinstance(orig, dict):
+            cfg = copy.deepcopy(orig)
+            cmds = cfg.get("commands")
+            if isinstance(cmds, dict) and isinstance(cmds.get("stats"), dict):
+                if cmds["stats"].get("enabled") is not False:
+                    cmds["stats"]["enabled"] = False
+                    report.bump("aura_stats_cmd_disabled")
+            ab = cfg.setdefault("action_bar", {})
+            if isinstance(ab, dict):
+                ab["placeholder_api"] = True
+                if isinstance(ab.get("update_period"), (int, float)) and ab["update_period"] > 4:
+                    ab["update_period"] = 4
+            menus_cfg = cfg.setdefault("menus", {})
+            if isinstance(menus_cfg, dict):
+                menus_cfg["placeholder_api"] = True
+            if cfg.get("enable_roman_numerals") is True:
+                cfg["enable_roman_numerals"] = False
+            if cfg != orig:
+                write(cfg_path, cfg, header="# [CipiSMP v4.0] /stats diserahkan ke DeluxeMenus; PAPI actionbar & menu aktif\n")
+                report.changed_files.append("AuraSkills/config.yml")
+
+    msg_dir = aura_dir / "messages"
+    if msg_dir.is_dir():
+        for mf in sorted(msg_dir.glob("*.yml")):
+            orig = yaml.safe_load(mf.read_text(encoding="utf-8"))
+            if not isinstance(orig, dict) or not isinstance(orig.get("action_bar"), dict):
+                continue
+            msg = copy.deepcopy(orig)
+            ab = msg["action_bar"]
+            changed = False
+            for key, val in AURA_ACTIONBAR_VALUES.items():
+                if key in ab and ab[key] != val:
+                    ab[key] = val
+                    changed = True
+            if changed:
+                write(mf, msg, header="# [CipiSMP v4.0] Actionbar Nautical: HP | MP | PWR | Saldo (placeholder internal utuh)\n")
+                report.changed_files.append(f"AuraSkills/messages/{mf.name}")
+                report.bump("aura_actionbar")
+
+    menu_dir = aura_dir / "menus"
+    if not menu_dir.is_dir():
+        return
+    for mf in sorted(menu_dir.glob("*.yml")):
+        layout = AURA_MENU_LAYOUTS.get(mf.stem)
+        if layout is None:
+            continue
+        orig = yaml.safe_load(mf.read_text(encoding="utf-8"))
+        if not isinstance(orig, dict) or not isinstance(orig.get("size"), int):
+            continue
+        doc = copy.deepcopy(orig)
+        doc["title"] = f"{TITLE_PREFIX.removeprefix('&f')}{layout}%"
+        opts = doc.setdefault("options", {})
+        if not isinstance(opts, dict):
+            opts = {}
+            doc["options"] = opts
+        opts["format_title"] = False
+        if isinstance(doc.get("fill"), dict) and doc["fill"].get("enabled") is not False:
+            doc["fill"]["enabled"] = False
+            report.bump("aura_fill_disabled")
+
+        nav = {**AURA_COMMON_NAV, **AURA_MENU_NAV.get(mf.stem, {})}
+        items = doc.get("items")
+        if isinstance(items, dict):
+            occupied: set[int] = set()
+            for iid, entry in items.items():
+                if not isinstance(entry, dict):
+                    continue
+                sl = _slate_pos_slot(entry.get("pos"))
+                if sl is not None:
+                    occupied.add(sl)
+                if iid not in nav:
+                    continue
+                mat_now = str(entry.get("material", "")).lower()
+                if mat_now == "player_head" or "skull_meta" in entry:
+                    continue
+                fallback_mat, icon = nav[iid]
+                for mk in MODEL_OVERRIDE_KEYS:
+                    entry.pop(mk, None)
+                # Keep the menu's original valid non-AIR material (maximally non-destructive);
+                # only fill from the icon base table when material is missing/AIR.
+                if not mat_now or mat_now == "air":
+                    entry["material"] = ICON_BASE_MATERIALS.get(icon, fallback_mat.upper()).lower()
+                entry["item_model"] = f"{NS}:{icon}"
+                report.bump(f"aura_{icon}")
+            # Optional /menu return on /skills bottom-left (slot 36 = 4,0) only if genuinely free.
+            # NOTE: Slate 'size' is expressed in ROWS (5 rows = 45 slots), unlike DM's slot count.
+            rows_count = orig["size"] if orig["size"] <= 6 else orig["size"] // 9
+            if (
+                mf.stem == "skills"
+                and hub_command
+                and "cipi_hub" not in items
+                and 36 not in occupied
+                and rows_count >= 5
+            ):
+                items["cipi_hub"] = {
+                    "pos": "4,0",
+                    "material": "spectral_arrow",
+                    "item_model": f"{NS}:back",
+                    "display_name": "<gold>Menu Utama",
+                    "lore": ["<gray>Kembali ke /menu CipiSMP"],
+                    "on_click": [{"type": "command", "command": hub_command, "executor": "player"}],
+                }
+                report.bump("aura_hub_back")
+        if doc != orig:
+            write(mf, doc, header=f"# [CipiSMP v4.0] Panel {layout} (slot, track, template & placeholder internal utuh)\n")
+            report.changed_files.append(f"AuraSkills/menus/{mf.name}")
+            report.bump("aura_menus_patched")
+
+
 def patch_plugins(
     src: Path,
     dst: Path,
@@ -1260,6 +1456,7 @@ def patch_plugins(
     add_rtp_worlds: bool = False,
     wire_hub: bool = True,
     menu_alias: bool = True,
+    auraskills: bool = True,
 ) -> PatchReport:
     """Reusable API used by both CLI and generate_gui.py (deterministic Live-Patched build)."""
     src = src.resolve()
@@ -1293,6 +1490,11 @@ def patch_plugins(
         patch_economyshopgui(es, report, write, small_caps=small_caps)
     else:
         report.skipped.append("EconomyShopGUI/ tidak ditemukan")
+    aura = src / "AuraSkills"
+    if auraskills and aura.is_dir():
+        patch_auraskills(aura, report, write)
+    elif not aura.is_dir():
+        report.skipped.append("AuraSkills/ tidak ditemukan (opsional)")
     return report
 
 
@@ -1306,6 +1508,7 @@ def main() -> int:
     ap.add_argument("--add-rtp-worlds", action="store_true", help="Tambahkan tombol Nether & The End di rtp.yml (slot 11 & 15)")
     ap.add_argument("--no-hub-nav", action="store_true", help="Jangan arahkan tombol back submenu ke /cipimenu (tetap [close])")
     ap.add_argument("--no-menu-alias", action="store_true", help="Jangan daftarkan alias /menu (hanya /cipimenu & /menum)")
+    ap.add_argument("--no-auraskills", action="store_true", help="Lewati patch AuraSkills (config, actionbar & 6 menu Slate)")
     args = ap.parse_args()
 
     src = args.plugins.resolve()
@@ -1320,6 +1523,7 @@ def main() -> int:
         add_rtp_worlds=args.add_rtp_worlds,
         wire_hub=not args.no_hub_nav,
         menu_alias=not args.no_menu_alias,
+        auraskills=not args.no_auraskills,
     )
     summary = {
         "output_dir": str(dst.resolve()),
