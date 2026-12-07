@@ -1141,8 +1141,20 @@ def build_full_plugins_zip(pack_root: Path, live_dir: Path) -> Path:
 
     add_tree(ce_pack)
     add_tree(pack_root, "CraftEngine/resources/cipi_gui/")
-    add_tree(live_dir / "DeluxeMenus", "DeluxeMenus/")
-    add_tree(live_dir / "EconomyShopGUI", "EconomyShopGUI/")
+    live_src = ROOT / "live-configs"
+    for plugin in ("DeluxeMenus", "EconomyShopGUI"):
+        add_tree(live_dir / plugin, f"{plugin}/")
+        # Live-Patched is intentionally non-destructive (omits untouched files like shops/*.yml).
+        # For a fresh testing server, backfill untouched files from the pristine live snapshot.
+        src_plugin = live_src / plugin
+        if src_plugin.is_dir():
+            for p in sorted(src_plugin.rglob("*")):
+                if not p.is_file():
+                    continue
+                arc = f"{plugin}/{p.relative_to(src_plugin).as_posix()}"
+                if arc not in seen:
+                    seen.add(arc)
+                    entries.append((p, arc))
     readme_path = BUILD / "MULAI-TESTING.txt"
     readme_path.parent.mkdir(parents=True, exist_ok=True)
     readme_path.write_text(TESTING_README, encoding="utf-8")

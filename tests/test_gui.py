@@ -788,6 +788,15 @@ class TestNauticalGuiV39(unittest.TestCase):
                     f"{n}: {title}",
                 )
 
+            # Every pristine live YAML (including non-destructively skipped shops/*.yml) is present
+            live_root = ROOT / "live-configs"
+            for src in sorted(live_root.rglob("*.yml")):
+                arc = src.relative_to(live_root).as_posix()
+                self.assertIn(arc, names, f"live config hilang dari full zip: {arc}")
+                patched = live_root.parent / "build" / "cipi-gui-pack" / "Live-Patched" / arc
+                if not patched.is_file():
+                    self.assertEqual(zf.read(arc), src.read_bytes(), arc)
+            self.assertEqual(len([n for n in names if n.startswith("EconomyShopGUI/shops/")]), 7)
             self.assertIn("EconomyShopGUI/config.yml", names)
             self.assertIn("EconomyShopGUI/LanguageFiles/lang-en.yml", names)
             self.assertIn("TAB/config.yml", names)
