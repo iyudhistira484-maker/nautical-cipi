@@ -676,7 +676,7 @@ def render_gui_frame(spec: GuiSpec, frame: int = 0) -> Image.Image:
 
 
 # ---------------------------------------------------------------------------
-# Layout catalog (30 layouts: DeluxeMenus live/demos + EconomyShopGUI v7 + Missions + Crates)
+# Layout catalog (36 layouts: DeluxeMenus live/demos + EconomyShopGUI v7 + Missions + Crates + AuraSkills)
 # ---------------------------------------------------------------------------
 
 
@@ -687,27 +687,28 @@ def _flat(c0: int, r0: int, c1: int, r1: int) -> frozenset[tuple[int, int]]:
 def build_layouts() -> dict[str, GuiSpec]:
     layouts: dict[str, GuiSpec] = {}
 
-    # 1. /cipimenu (6 rows) — Server Selector: 4 large illustrated cards + compact raised STORE
+    # 1. /cipimenu (6 rows) — Captain's Chart Table: native 182px width (flush with vanilla
+    #    inventory; NO right overhang), NO floating collage cards, NO invisible click overlays.
+    #    Every button is a real single-slot item on a mirror-symmetric 4-3-4-3 rhythm + dock rail;
+    #    continuous muted sea-chart art sits underneath and is hard-masked away from all wells.
     layouts["menu_main"] = GuiSpec(
         key="menu_main",
         rows=6,
-        title="CIPI SMP MENU",
-        theme="scroll",
+        title="CIPI SMP",
+        theme="merchant",
         bottom_bar=True,
-        flat_slots=_flat(0, 0, 8, 4),
-        scenes=(
-            SceneCard((12, 18, 81, 62), "survival", "WARPS", "top", "mint"),
-            SceneCard((100, 18, 169, 62), "island", "RTP", "top", "sky"),
-            SceneCard((12, 65, 81, 109), "parkour", "VOTE", "bottom", "gold"),
-            SceneCard((100, 65, 169, 109), "dungeon", "SPAWNER", "bottom", "slate"),
-            SceneCard((63, 47, 118, 81), "store", "STORE", "top", "rose", raised=True),
-        ),
-        slot_accents={(4, 0): "gold", (4, 4): "sky"},  # GUIDE above STORE, SETTINGS below STORE
-        bar_wells={
-            (0, 5): "gold", (2, 5): "gold", (3, 5): "lilac", (4, 5): "lilac",
-            (5, 5): "gold", (6, 5): "sky", (8, 5): "rose",
+        decor="captain_hub",
+        slot_accents={
+            # Row 1: Jelajah & progres (10 Warps, 12 RTP, 14 Aura Skills, 16 Crates)
+            (1, 1): "gold", (3, 1): "gold", (5, 1): "gold", (7, 1): "gold",
+            # Row 2: Ekonomi & store (20 Pasar, 22 Cipi Store, 24 Spawner)
+            (2, 2): "gold", (4, 2): "gold", (6, 2): "gold",
+            # Row 3: Komunitas & bantuan (28 Vote, 30 Panduan, 32 Aturan, 34 Discord)
+            (1, 3): "gold", (3, 3): "gold", (5, 3): "gold", (7, 3): "gold",
+            # Row 4: Akun & preferensi (38 Profil, 40 Pengaturan, 42 Shards) — quiet slate bevel
+            (2, 4): "slate", (4, 4): "slate", (6, 4): "slate",
         },
-        overhang_reef=True,
+        bar_wells={(0, 5): "gold", (8, 5): "rose"},  # 45 Dompet, center anchor medallion, 53 Tutup
     )
 
     # 2. Sub-menu (4 rows) — Island Missions parchment grid + bottom bar

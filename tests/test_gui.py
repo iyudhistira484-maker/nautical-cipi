@@ -47,7 +47,7 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-class TestNauticalGuiV39(unittest.TestCase):
+class TestNauticalGuiV41(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         generate_gui.main()
@@ -171,7 +171,7 @@ class TestNauticalGuiV39(unittest.TestCase):
                 self.assertGreaterEqual(cfg["height"], cfg["ascent"])
                 self.assertTrue(cfg["bedrock"]["ui_image"])
                 rel = cfg["file"].split(":", 1)[1]
-                self.assertTrue(rel.startswith("font/gui_v39e/"))
+                self.assertTrue(rel.startswith("font/gui_v39f/"))
                 png = CE_GUI / "resourcepack" / "assets" / "cipi_gui" / "textures" / rel
                 self.assertTrue(png.is_file())
                 import re as _re
@@ -229,40 +229,49 @@ class TestNauticalGuiV39(unittest.TestCase):
         self.assertEqual(set(claimed), set(range(size)))
         return doc
 
-    def test_09_deluxemenus_demos_disjoint_slots_ascii_commands(self) -> None:
+    def test_09_deluxemenus_hub_has_real_single_slot_buttons(self) -> None:
         p = ROOT / "build" / "cipi-gui-pack" / "DeluxeMenus" / "gui_menus" / "cipi_nautical_menu.yml"
         doc = self._assert_dm_menu(p, ["cipimenu", "menum", "menu"], 54, "\uf000")
-        self.assertEqual(doc["items"]["nav_guide"]["left_click_commands"][0], "[openmenu] guide")
-        self.assertEqual(doc["items"]["nav_guide"]["material"], "WRITTEN_BOOK")
-        self.assertEqual(doc["items"]["nav_guide"]["item_model"], "cipi_gui:book")
-        self.assertEqual(doc["items"]["nav_settings"]["left_click_commands"][0], "[openmenu] settings")
-        self.assertEqual(doc["items"]["bar_47"]["left_click_commands"][0], "[player] shop")
-        self.assertEqual(self.layouts["menu_main"].slot_accents[(4, 0)], "gold")
-        self.assertEqual(self.layouts["menu_main"].slot_accents[(4, 4)], "sky")
-        for card in ("card_warps", "card_rtp", "card_vote", "card_spawner", "card_store"):
-            self.assertEqual(doc["items"][card]["material"], "GRAY_STAINED_GLASS_PANE")
-            self.assertEqual(doc["items"][card]["item_model"], "cipi_gui:filler")
-            self.assertTrue(doc["items"][card]["hide_tooltip"])
-            self.assertTrue(doc["items"][card]["left_click_commands"])
-        self.assertIn("[openmenu] socials", doc["items"]["card_store"]["left_click_commands"])
-        for card, target in (("card_warps", "warps"), ("card_rtp", "rtp"), ("card_vote", "vote"), ("card_spawner", "shopspawner")):
-            self.assertIn(f"[openmenu] {target}", doc["items"][card]["left_click_commands"])
+        expected = {
+            10: ("compass", "[openmenu] warps"),
+            12: ("rtp", "[openmenu] rtp"),
+            14: ("skill", "[player] skills"),
+            16: ("crate", "[openmenu] cipicrate"),
+            20: ("shop", "[player] shop"),
+            22: ("pearl", "[openmenu] socials"),
+            24: ("spawner", "[openmenu] shopspawner"),
+            28: ("vote", "[openmenu] vote"),
+            30: ("book", "[openmenu] guide"),
+            32: ("chat", "[openmenu] rules"),
+            34: ("discord", "[openmenu] socials"),
+            38: ("profile", "[openmenu] stats"),
+            40: ("settings", "[openmenu] settings"),
+            42: ("shard", "[player] shards"),
+            45: ("coin", "[player] shop"),
+            53: ("close", "[close]"),
+        }
+        self.assertEqual(len(expected), 16)
+        for slot, (icon, command) in expected.items():
+            item = doc["items"][f"button_{slot}"]
+            self.assertEqual(item["slot"], slot)
+            self.assertEqual(item["item_model"], f"cipi_gui:{icon}")
+            self.assertEqual(item["left_click_commands"][0], command)
+            self.assertNotIn("slots", item, "Tombol utama harus satu slot asli, bukan overlay span")
+            self.assertNotIn("hide_tooltip", item, "Tombol utama harus menampilkan tooltip saat hover")
+        self.assertFalse(any(key.startswith(("card_", "nav_")) for key in doc["items"]))
+        filler_slots = doc["items"]["filler_background"]["slots"]
+        self.assertEqual(set(filler_slots), set(range(54)) - set(expected))
+        self.assertFalse(doc["items"]["filler_background"].get("left_click_commands"))
 
-        crate_p = ROOT / "build" / "cipi-gui-pack" / "DeluxeMenus" / "gui_menus" / "cipi_nautical_crate.yml"
-        # v4.0 rail additions on /menu: 48 = SKILLS (/skills), 50 = CRATES (/cipicrate)
-        self.assertEqual(doc["items"]["bar_48"]["left_click_commands"][0], "[player] skills")
-        self.assertEqual(doc["items"]["bar_48"]["item_model"], "cipi_gui:skill")
-        self.assertEqual(doc["items"]["bar_50"]["left_click_commands"][0], "[openmenu] cipicrate")
-        self.assertEqual(doc["items"]["bar_50"]["item_model"], "cipi_gui:crate")
-        self.assertIn((3, 5), self.layouts["menu_main"].bar_wells)
-        self.assertIn((5, 5), self.layouts["menu_main"].bar_wells)
-
-        crate = self._assert_dm_menu(crate_p, ["cipicrate"], 27, "\uf004")
-        self.assertEqual(crate["items"]["open_button"]["slots"], [18, 19])
-        expected_warp = ["[close]", "[player] warp crates", "[sound] ENTITY_ENDERMAN_TELEPORT"]
-        self.assertEqual(crate["items"]["open_button"]["left_click_commands"], expected_warp)
-        self.assertEqual(crate["items"]["btn_13"]["left_click_commands"], expected_warp)
-        self.assertNotIn("[player] crates", crate_p.read_text(encoding="utf-8"))
+        spec = self.layouts["menu_main"]
+        self.assertEqual(spec.theme, "merchant")
+        self.assertEqual(spec.decor, "captain_hub")
+        self.assertFalse(spec.overhang_reef)
+        self.assertEqual(spec.width, 182)
+        self.assertFalse(spec.scenes, "Hub tidak menggunakan kolase kartu ilustrasi")
+        self.assertEqual(set(spec.slot_accents), {(1, 1), (3, 1), (5, 1), (7, 1), (2, 2), (4, 2), (6, 2),
+                                                  (1, 3), (3, 3), (5, 3), (7, 3), (2, 4), (4, 4), (6, 4)})
+        self.assertEqual(spec.bar_wells, {(0, 5): "gold", (8, 5): "rose"})
 
     def test_10_apply_cipi_gui_preserves_logic_and_detects_esgui_overflow(self) -> None:
         # Layout heuristics: 3-row crates -> Kraken; dense 6-row main -> generic_6
@@ -729,7 +738,8 @@ class TestNauticalGuiV39(unittest.TestCase):
         self.assertIn("confirm", lang["inventory-howmuchbuy-title"])
 
     def test_16_reef_overhang_and_missions_finials(self) -> None:
-        for key in ("menu_main", "menu_store", "missions_6"):
+        # Only the store and tall missions scroll intentionally extend beyond the native chest.
+        for key in ("menu_store", "missions_6"):
             spec = self.layouts[key]
             self.assertTrue(spec.overhang_reef)
             im = render_gui_frame(spec, 1)
@@ -741,6 +751,9 @@ class TestNauticalGuiV39(unittest.TestCase):
             for x in range(180, 214):
                 for y in range(1, 9):
                     self.assertEqual(px[x, y][3], 0, f"{key}: header melebar keluar tiang di {(x, y)}")
+
+        hub = render_gui_frame(self.layouts["menu_main"], 0)
+        self.assertEqual(hub.size, (182, self.layouts["menu_main"].height))
         for key in ("missions", "missions_6"):
             im = render_gui_frame(self.layouts[key], 0)
             px = im.load()
@@ -1005,8 +1018,11 @@ class TestNauticalGuiV39(unittest.TestCase):
             self.assertEqual(zdoc["items"]["open_button"]["left_click_commands"], expected)
             self.assertEqual(zdoc["items"]["btn_13"]["left_click_commands"], expected)
             hub = yaml.safe_load(zf.read("DeluxeMenus/gui_menus/cipi_nautical_menu.yml"))
-            self.assertEqual(hub["items"]["bar_48"]["slot"], 48)
-            self.assertEqual(hub["items"]["bar_50"]["slot"], 50)
+            self.assertEqual(hub["items"]["button_14"]["slot"], 14)
+            self.assertEqual(hub["items"]["button_16"]["slot"], 16)
+            self.assertEqual(hub["items"]["button_14"]["item_model"], "cipi_gui:skill")
+            self.assertEqual(hub["items"]["button_16"]["item_model"], "cipi_gui:crate")
+            self.assertEqual(hub["items"]["button_53"]["left_click_commands"], ["[close]"])
 
     def test_21_auraskills_non_destructive_slate_actionbar_and_idempotency(self) -> None:
         from tools.apply_cipi_gui import AURA_MENU_LAYOUTS

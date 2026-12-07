@@ -1,20 +1,22 @@
-# CipiSMP Nautical GUI v4.0 (Merchant Harbor + AuraSkills + RPG HUD) — Codepoint & Item Reference
+# CipiSMP Nautical GUI v4.1 (Captain's Chart Table + Merchant Harbor + AuraSkills + RPG HUD) — Codepoint & Item Reference
 
 Semua glyph GUI berada di `minecraft:default` font pada **U+F000..U+F065** (102 glyph, 36 layout),
 `ascent: 18`, `height: 32 + 18*rows`, offset **`<shift:-11>`** = raw **`\uf80a`** (tepat -11px).
-Panel `menu_main`, `menu_store`, `missions_6` berlebar `214px` (karang keluar bingkai di container `x>=173`,
-di luar semua interior slot). Panel lain berlebar `182px`.
-Tekstur di `cipi_gui:font/gui_v39e/`. Inventory bawah & hotbar berasal dari override
+Panel `/menu` memakai lebar vanilla `182px` (tanpa overhang). `menu_store` & `missions_6`
+berlebar `214px` dengan karang di luar semua interior slot; panel lain berlebar `182px`.
+Tekstur di `cipi_gui:font/gui_v39f/`. Inventory bawah & hotbar berasal dari override
 `assets/minecraft/textures/gui/container/generic_54.png` (Java + CE BedrockGuiGenerator),
 ditambah `inventory.png`, `crafting_table.png`, `furnace.png`, `blast_furnace.png`, `smoker.png`,
 serta 43 sprite HUD vanilla ukuran presisi di `assets/minecraft/textures/gui/sprites/hud/` (Tier A).
 
-## v4.0 — Perubahan Utama
+## v4.1 — Redesain Hub, di atas fitur GUI/HUD v4.0
 
+- **`/menu` — Meja Peta Nahkoda**: 16 tombol nyata satu slot, ritme simetris 4-3-4-3, lebar chest vanilla
+  `182px`; peta laut pudar, kontur pantai, kompas tinta & jangkar kuningan. Tanpa kolase kartu, tombol
+  melayang, overlay klik lintas-slot, atau tooltip tersembunyi. Setiap tombol menampilkan fungsi saat hover.
 - **CipiCrate (`/cipicrate`)**: tombol `WARP` (slot 18–19) & ikon Kraken (slot 13) menjalankan
   `[close]` → `[player] warp crates` → `[sound] ENTITY_ENDERMAN_TELEPORT` (bukan `/crates`).
   Slot 11 menampilkan saldo 5 kunci ExcellentCrates & membuka `/shopkey`; slot 15 membuka store.
-- **`/menu` rail**: slot 48 = **SKILLS** (`[player] skills`), slot 50 = **CRATES** (`[openmenu] cipicrate`).
 - **Merchant Harbor (ESGUI & toko DM)**: lengkung mahoni, paku kuningan, pennant crimson/teal
   beranimasi 4 fase, sumur pahat hangat & rel dermaga; harga/slot/`gui-rows` live 100% utuh.
 - **`/warps` & `/rtp`**: 4 kartu pos destinasi (crates, pvp, afk, top) & 3 gerbang dimensi

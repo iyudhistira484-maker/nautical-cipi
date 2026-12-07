@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Build CipiSMP Nautical Animated GUI & RPG HUD Kit v4.0 (original Nautical-Medieval spec).
+"""Build CipiSMP Nautical Animated GUI & RPG HUD Kit v4.1 (Captain's Chart Table hub revision).
 
 Outputs:
   dist/CipiSMP-Nautical-GUI-Pack-v3.9.zip   (CE pack + Live-Patched DM/ESGUI/AuraSkills + patcher)
   dist/CipiSMP-CE-GUI-Only-v3.9.zip         (drop-in ke plugins/CraftEngine/resources/)
   dist/CipiSMP-Live-Configs-Patched-v3.9.zip(DM + ESGUI + AuraSkills non-destructive patch)
-  dist/CipiSMP-Full-Plugins-Unarchive-v3.9.zip (root == plugins/: GUI v4.0 + Ranks v3.8 + AuraSkills)
+  dist/CipiSMP-Full-Plugins-Unarchive-v3.9.zip (root == plugins/: GUI/HUD v4.1 + Ranks v3.8 + AuraSkills)
   dist/CipiSMP-BetterHud-Addon-v4.0.zip     (OPSIONAL Tier-B HUD: Captain Card + Harbor Watch)
   dist/preview-gui-{main-menu,crate,shop,store,guide,missions,warps,auraskills,icons}.png/.gif
   dist/preview-hud-captain.png              (mockup HUD RPG dua tingkat + hotbar Tier-A)
@@ -75,7 +75,7 @@ from tools.small_text import to_small_caps
 BUILD = ROOT / "build" / "cipi-gui-pack"
 DIST = ROOT / "dist"
 NS = "cipi_gui"
-GUI_TEX_REL = "font/gui_v39e"  # bumped per rev so client/proxy caches never stick (v4.0 = v39e)
+GUI_TEX_REL = "font/gui_v39f"  # new texture path forces client/proxy caches to refresh for the v4.1 hub art
 BASE_CODEPOINT = 0xF000
 # CraftEngine v148 offset-characters: -1..-16 -> U+F800..U+F80F, so U+F80A = index 10 = EXACT -11.
 # (Previous "\uf808\uf802" was -9 + -3 = -12, a 1px horizontal shift bug.)
@@ -118,7 +118,7 @@ def make_pack_mcmeta() -> dict:
             "min_format": 46,
             "max_format": 97,
             "supported_formats": {"min_inclusive": 46, "max_inclusive": 97},
-            "description": "CipiSMP Nautical GUI v4.0 (Merchant Harbor + AuraSkills + RPG HUD) - Java 1.21.4 s/d 26.3+ & Geyser",
+            "description": "CipiSMP Nautical GUI v4.1 (Captain's Chart Table + Merchant Harbor + AuraSkills + RPG HUD) - Java 1.21.4 s/d 26.3+ & Geyser",
         }
     }
 
@@ -187,7 +187,7 @@ def write_craftengine_pack(layouts: dict[str, GuiSpec]) -> Path:
 
     last_cp = max(CODEPOINTS.values())
     lines = [
-        "# CipiSMP Nautical GUI v4.0 (Merchant Harbor / Scroll / Kraken / AuraSkills) — CraftEngine 26.11",
+        "# CipiSMP Nautical GUI v4.1 (Captain's Chart Table / Merchant Harbor / Kraken / AuraSkills) — CraftEngine 26.11",
         f"# DIPATENKAN di U+F000..U+{last_cp:04X} (bebas dari rank E700..E720, spacer E200,",
         "# emoji default E000+, dan offset-characters F800..F81D).",
         "#",
@@ -304,100 +304,41 @@ def _overlay_entry(slots: list[int], commands: list[str], prio: int = 2) -> dict
 
 
 def write_deluxemenus_demo() -> Path:
+    """Write a quiet, native 54-slot captain's chart table with explicit single-slot buttons."""
     dm_dir = BUILD / "DeluxeMenus" / "gui_menus"
     dm_dir.mkdir(parents=True, exist_ok=True)
 
-    store_slots = {12, 13, 14, 21, 22, 23, 30, 31, 32}
-    warps_slots = ({0, 1, 2, 3, 9, 10, 11, 18, 19, 20}) - store_slots
-    rtp_slots = ({5, 6, 7, 8, 15, 16, 17, 24, 25, 26}) - store_slots
-    vote_slots = {27, 28, 29, 36, 37, 38, 39}
-    spawner_slots = {33, 34, 35, 41, 42, 43, 44}
-    bar_buttons = {
-        45: _ce_entry(
-            "profile", "&#334155&lᴘʀᴏꜰɪʟ ᴘᴇʟᴀʏᴀʀ",
-            ["&#64748BNama: &#334155%player_name%", "&#64748BRank: %luckperms_prefix%", "&#64748BPing: &#0284C7%player_ping%ms", "", "&#D97706▶ Klik untuk statistik!"],
-            ["[openmenu] stats", "[sound] UI_BUTTON_CLICK"],
-        ),
-        47: _ce_entry(
-            "coin", "&#D97706&lʙᴀʟᴀɴᴄᴇ",
-            ["&#64748BSaldo kamu:", "&#D97706$%vault_eco_balance_formatted%", "", "&#D97706▶ Klik untuk buka /shop!"],
-            ["[player] shop", "[sound] UI_BUTTON_CLICK"],
-        ),
-        48: _ce_entry(
-            "skill", "&#C084FC&lᴀᴜʀᴀ ꜱᴋɪʟʟꜱ",
-            ["&#64748BPower: &#FDE047%auraskills_power%", "&#64748BMana: &#38BDF8%auraskills_mana_int%/%auraskills_mana_max_int%", "", "&#D97706▶ Klik untuk buka /skills!"],
-            ["[player] skills", "[sound] UI_BUTTON_CLICK"],
-        ),
-        49: _ce_entry(
-            "shard", "&#7C3AED&lꜱʜᴀʀᴅꜱ",
-            ["&#64748BMata uang spesial event & store.", "", "&#D97706▶ Klik untuk cek shards!"],
-            ["[player] shards", "[sound] UI_BUTTON_CLICK"],
-        ),
-        50: _ce_entry(
-            "crate", "&#D97706&lᴄɪᴘɪ ᴄʀᴀᴛᴇꜱ",
-            ["&#64748BCek kunci & teleport ke area crate.", "", "&#FDE047▶ Klik untuk buka /cipicrate!"],
-            ["[openmenu] cipicrate", "[sound] UI_BUTTON_CLICK"],
-        ),
-        51: _ce_entry(
-            "discord", "&#0284C7&lᴅɪꜱᴄᴏʀᴅ",
-            ["&#64748BInfo update, event & giveaway.", "", "&#0284C7▶ Klik untuk link!"],
-            ["[openmenu] socials", "[sound] UI_BUTTON_CLICK"],
-        ),
-        53: _ce_entry(
-            "close", "&#E11D48&lᴛᴜᴛᴜᴘ",
-            ["&#64748BTutup menu utama."],
-            ["[close]", "[sound] UI_BUTTON_CLICK"],
-        ),
+    # Slot numbers are zero-based. Four clear stops on rows 1 & 3; three centered
+    # stops on rows 2 & 4; wallet/anchor/close form the dock rail. No span overlays.
+    buttons = {
+        10: ("compass", "WARPS", ["Pilih tujuan di pulau."], ["[openmenu] warps"]),
+        12: ("rtp", "RTP", ["Jelajahi area baru."], ["[openmenu] rtp"]),
+        14: ("skill", "SKILLS", ["Progres skill dan atribut."], ["[player] skills"]),
+        16: ("crate", "CRATES", ["Kunci dan hadiah peti."], ["[openmenu] cipicrate"]),
+        20: ("shop", "PASAR", ["Jual beli kebutuhan survival."], ["[player] shop"]),
+        22: ("pearl", "CIPI STORE", ["Rank, key, dan dukungan server."], ["[openmenu] socials"]),
+        24: ("spawner", "SPAWNER", ["Pilih spawner yang tersedia."], ["[openmenu] shopspawner"]),
+        28: ("vote", "VOTE", ["Vote server untuk mendapat hadiah."], ["[openmenu] vote"]),
+        30: ("book", "PANDUAN", ["Panduan dan informasi server."], ["[openmenu] guide"]),
+        32: ("chat", "ATURAN", ["Baca aturan sebelum bermain."], ["[openmenu] rules"]),
+        34: ("discord", "DISCORD", ["Kabar, bantuan, dan komunitas."], ["[openmenu] socials"]),
+        38: ("profile", "PROFIL", ["%player_name%", "Rank: %luckperms_prefix%"], ["[openmenu] stats"]),
+        40: ("settings", "PENGATURAN", ["Atur preferensi akun."], ["[openmenu] settings"]),
+        42: ("shard", "SHARDS", ["Cek shards yang kamu miliki."], ["[player] shards"]),
+        45: ("coin", "DOMPET", ["Saldo: $%vault_eco_balance_formatted%"], ["[player] shop"]),
+        53: ("close", "TUTUP", ["Tutup menu utama."], ["[close]"]),
     }
+    placed: dict[str, dict] = {}
+    for slot, (icon, label, lore, commands) in buttons.items():
+        placed[f"button_{slot}"] = {
+            "slot": slot,
+            **_ce_entry(icon, label, lore, commands),
+        }
 
-    # [openmenu] <id> calls DeluxeMenus directly (no BetterRTP '/rtp' command alias ambiguity!)
-    placed: dict[str, dict] = {
-        "card_warps": _overlay_entry(
-            sorted(warps_slots),
-            ["[openmenu] warps", "[sound] UI_BUTTON_CLICK"],
-        ),
-        "card_rtp": _overlay_entry(
-            sorted(rtp_slots),
-            ["[openmenu] rtp", "[sound] UI_BUTTON_CLICK"],
-        ),
-        "card_vote": _overlay_entry(
-            sorted(vote_slots),
-            ["[openmenu] vote", "[sound] UI_BUTTON_CLICK"],
-        ),
-        "card_spawner": _overlay_entry(
-            sorted(spawner_slots),
-            ["[openmenu] shopspawner", "[sound] UI_BUTTON_CLICK"],
-        ),
-        "card_store": _overlay_entry(
-            sorted(store_slots),
-            ["[openmenu] socials", "[sound] UI_BUTTON_CLICK"],
-            prio=3,
-        ),
-    }
-    for slot, entry in bar_buttons.items():
-        placed[f"bar_{slot}"] = {"slot": slot, **entry}
-
-    # Vertical gaps between left/right cards, directly above (4) & below (40) the STORE card
-    placed["nav_guide"] = {
-        "slot": 4,
-        **_ce_entry(
-            "book", "&#D97706&lᴘᴀɴᴅᴜᴀɴ ꜱᴇʀᴠᴇʀ",
-            ["&#64748BAh, rules, rtp, warps & shop", "&#64748Bdalam satu panduan.", "", "&#D97706▶ Klik untuk buka /guide!"],
-            ["[openmenu] guide", "[sound] UI_BUTTON_CLICK"],
-        ),
-    }
-    placed["nav_settings"] = {
-        "slot": 40,
-        **_ce_entry(
-            "settings", "&#0284C7&lᴘᴇɴɢᴀᴛᴜʀᴀɴ",
-            ["&#64748BAtur preferensi akunmu.", "", "&#0284C7▶ Klik untuk buka /settings!"],
-            ["[openmenu] settings", "[sound] UI_BUTTON_CLICK"],
-        ),
-    }
-
-    used = set().union(warps_slots, rtp_slots, vote_slots, spawner_slots, store_slots, set(bar_buttons), {4, 40})
+    # Blank CraftEngine filler preserves the full chest artwork without click overlays.
+    used = set(buttons)
     placed["filler_background"] = {
-        "slots": [s for s in range(54) if s not in used],
+        "slots": [slot for slot in range(54) if slot not in used],
         "priority": 1,
         **_dm_icon_fields("filler"),
         "display_name": " ",
@@ -407,9 +348,7 @@ def write_deluxemenus_demo() -> Path:
     menu = {
         "menu_title": title_for(f"{NS}:menu_main"),
         "pocket-layout": "classic",
-        # Readable PAPI equivalent: '&f%shift_raw_-11%%image_raw_cipi_gui:menu_main%'
-        # MOTD live menyuruh 'Ketik /menu untuk mulai!'; tidak ada menu DM live lain yang memakai /menu.
-        # DeluxeMenus otomatis melewati alias yang sudah didaftarkan plugin lain (pakai --no-menu-alias bila perlu).
+        # MOTD live menyuruh 'Ketik /menu untuk mulai!'; DeluxeMenus melewati alias plugin lain.
         "open_command": ["cipimenu", "menum", "menu"],
         "register_command": True,
         "size": 54,
@@ -418,13 +357,12 @@ def write_deluxemenus_demo() -> Path:
     }
     out = dm_dir / "cipi_nautical_menu.yml"
     out.write_text(
-        "# CipiSMP Nautical GUI v4.0 (Nautical Server-Selector style) — Hub utama (/menu, /cipimenu, /menum).\n"
-        "# 5 kartu ilustrasi + GUIDE (slot 4) + SETTINGS (slot 40) + rel navigasi bawah terhubung ke menu live.\n"
+        "# CipiSMP Nautical GUI v4.1 — Captain's Chart Table (/menu, /cipimenu, /menum).\n"
+        "# 16 single-slot buttons, quiet sea-chart backdrop, no floating cards or click overlays.\n"
         + yaml.safe_dump(menu, allow_unicode=True, sort_keys=False, width=140),
         encoding="utf-8",
     )
     return out
-
 
 # v4.0 explicit request: pressing WARP (slots 18-19) OR the center Kraken crate (slot 13)
 # closes the menu and teleports straight to 'warp crates' (NOT '/crates' selector).
@@ -693,9 +631,16 @@ STACK_COUNTS: dict[tuple[int, int], str] = {
 }
 
 MAIN_BAR_CYCLE: dict[tuple[int, int], str] = {
-    (4, 0): "book", (4, 4): "settings",
-    (0, 5): "profile", (2, 5): "coin", (3, 5): "skill", (4, 5): "shard",
-    (5, 5): "crate", (6, 5): "discord", (8, 5): "close",
+    # Row 1: travel & progression (slots 10, 12, 14, 16)
+    (1, 1): "compass", (3, 1): "rtp", (5, 1): "skill", (7, 1): "crate",
+    # Row 2: economy (slots 20, 22, 24)
+    (2, 2): "shop", (4, 2): "pearl", (6, 2): "spawner",
+    # Row 3: community & help (slots 28, 30, 32, 34)
+    (1, 3): "vote", (3, 3): "book", (5, 3): "chat", (7, 3): "discord",
+    # Row 4: account (slots 38, 40, 42)
+    (2, 4): "profile", (4, 4): "settings", (6, 4): "shard",
+    # Dock rail (slots 45 and 53; anchor medallion occupies the quiet center)
+    (0, 5): "coin", (8, 5): "close",
 }
 CRATE_CYCLE: dict[tuple[int, int], str] = {
     (2, 1): "key", (4, 1): "crate", (6, 1): "pearl", (6, 2): "back", (8, 2): "close",
@@ -752,7 +697,7 @@ def render_previews(layouts: dict[str, GuiSpec], live_dir: Path | None = None) -
     main_icons = {(c, r): render_item_logical(k, 1) for (c, r), k in MAIN_BAR_CYCLE.items()}
     scene_main = _compose_menu_scene(main_spec, frame=0, slot_items=main_icons, gen54=gen54)
     main_path = DIST / "preview-gui-main-menu.png"
-    _frame_card(scene_main, "CIPI SMP /CIPIMENU - 6 BARIS", "KARTU ILUSTRASI + KARANG SAMPING + AIR CYAN").convert("RGB").save(main_path, optimize=True)
+    _frame_card(scene_main, "CIPI SMP /MENU - MEJA PETA NAHKODA", "TOMBOL SATUAN | PETA LAUT | LEBAR CHEST NATIVE").convert("RGB").save(main_path, optimize=True)
 
     # 2. Kraken Crate (/cipicrate) — tentacles, suckers, coral & WARP plaque (-> warp crates)
     crate_spec = layouts["menu_crate"]
@@ -929,13 +874,18 @@ def write_docs(layouts: dict[str, GuiSpec]) -> tuple[Path, Path]:
     guide = BUILD / "CARA-PAKAI-GUI.txt"
     guide.write_text(
         f"""================================================================
- CIPI SMP NAUTICAL GUI v4.0 — MERCHANT HARBOR / AURASKILLS / HUD
+ CIPI SMP NAUTICAL GUI v4.1 — CAPTAIN'S CHART TABLE / MERCHANT HARBOR / AURASKILLS / HUD
 ================================================================
-BARU DI v4.0 (ORISINAL CIPI SMP — BUKAN KLON REFERENSI):
- 0. /cipicrate: tombol WARP (slot 18-19) & ikon Kraken (slot 13) sekarang menjalankan
+BARU DI v4.1 (ORISINAL CIPI SMP — BUKAN KLON REFERENSI):
+ 0. /menu (size 54, lebar vanilla 182px): 16 tombol satu-slot pada ritme 4-3-4-3 + rel dermaga.
+    Latar peta laut pudar, garis pantai simetris, kompas tinta, dan medali jangkar kuningan.
+    Tanpa kolase kartu, tombol melayang, klik lintas-slot, atau tooltip yang disembunyikan.
+    Baris 1: WARPS / RTP / SKILLS / CRATES; baris 2: PASAR / CIPI STORE / SPAWNER;
+    baris 3: VOTE / PANDUAN / ATURAN / DISCORD; baris 4: PROFIL / PENGATURAN / SHARDS;
+    rel bawah: DOMPET / jangkar / TUTUP.
+ 0a. /cipicrate: tombol WARP (slot 18-19) & ikon Kraken (slot 13) sekarang menjalankan
     [close] -> [player] warp crates -> [sound] ENTITY_ENDERMAN_TELEPORT (bukan /crates).
     Slot 11 menampilkan jumlah 5 kunci ExcellentCrates & membuka /shopkey; slot 24 kembali ke /menu.
-    Rel /menu bertambah: slot 48 = AURA SKILLS (/skills) & slot 50 = CIPI CRATES (/cipicrate).
  0b. MERCHANT HARBOR (EcoShop /shop utama, kategori, beli/jual/stacks, /sellgui & toko DM):
     lengkung mahoni + paku kuningan + pennant swallowtail crimson & teal beranimasi 4 fase +
     ubin peta laut krem + sumur pahat berbingkai kuningan/warna + rel dermaga + timbangan niaga.
@@ -989,9 +939,9 @@ DESAIN DASAR (FLAT PIXEL ART, TANPA GRADASI / NEON BERANTAKAN):
       permata, shard, tengkorak), 0 piksel terlepas, ramp datar 3-4 nada (alpha 0/255).
     - Lihat perbandingan frame 0 vs frame 2 semua ikon di dist/preview-gui-icons.png.
     - Shift judul DIPERBAIKI: \\uf80a = tepat -11px (sebelumnya \\uf808\\uf802 = -12px, geser 1px).
-    - Karang + rumput laut bergoyang keluar bingkai kanan (menu_main, menu_store, missions_6)
-      digambar pada kanvas 214px mulai container x=173 -> NOL piksel menutupi item slot,
-      dan tetap 1 glyph (aman untuk Bedrock ui_image CraftEngine).
+    - Hub /menu memakai kanvas native 182px dan sejajar dengan inventory vanilla.
+      Karang + rumput laut hanya keluar bingkai kanan pada menu_store & missions_6,
+      mulai container x=173 di luar interior slot (aman untuk Bedrock ui_image CraftEngine).
     - Island Missions scroll vertikal ('missions' 4 baris & 'missions_6' 6 baris):
       rol berdiri kiri-kanan, finial emas di puncak tiang, plaque kayu di tiang kanan.
     - Kraken Crate: tentakel lantai di bibir bawah + tombol ungu WARP di KIRI BAWAH (slot 18-19 -> warp crates).
@@ -1011,9 +961,12 @@ konfigurasi live kamu yang SUDAH dipatch dan SIAP TIMPA:
    * WIRING HUB (atas permintaanmu):
      - /menu (alias /cipimenu & /menum) membuka hub utama (MOTD 'Ketik /menu untuk mulai!'
        sekarang berfungsi; DeluxeMenus otomatis skip jika plugin lain sudah pakai /menu).
-     - Hub: GUIDE buku (slot 4 -> guide) & SETTINGS gear (slot 40 -> settings),
-       BALANCE koin (slot 47 -> /shop), PROFIL (45 -> stats), SHARDS (49 -> /shards),
-       DISCORD (51 -> socials), TUTUP (53 -> close), 5 kartu ilustrasi -> menu live.
+     - Hub v4.1: 16 item single-slot bertooltip hidup pada susunan 4-3-4-3 + rel bawah;
+       10 WARPS -> warps, 12 RTP -> rtp, 14 SKILLS -> skills, 16 CRATES -> cipicrate;
+       20 PASAR -> /shop, 22 CIPI STORE -> socials, 24 SPAWNER -> shopspawner;
+       28 VOTE -> vote, 30 PANDUAN -> guide, 32 ATURAN -> rules, 34 DISCORD -> socials;
+       38 PROFIL -> stats, 40 PENGATURAN -> settings, 42 SHARDS -> /shards;
+       45 DOMPET -> /shop, 53 TUTUP -> close. Semua slot lain hanya filler visual.
      - Tombol panah 'KEMBALI KE MENU' di 8 submenu (guide, warps, rtp, rules, settings,
        stats, vote, socials) kembali ke /cipimenu. 3 toko (shopkey/shopneth/shopspawner)
        tetap tombol merah TUTUP ([close]).
@@ -1151,7 +1104,7 @@ DAFTAR UKURAN:
   menu_guide      -> size 36 (live /guide) | menu_stats -> size 36 (live /stats)
   missions        -> size 36 (scroll vertikal Jinno)
   menu_shopkey    -> size 45 (live /shopkey)
-  menu_main       -> size 54 (/cipimenu + karang kanan) | shop_section -> size 54
+  menu_main       -> size 54 (/menu, Meja Peta Nahkoda; lebar native 182px) | shop_section -> size 54
   menu_shopneth   -> size 54 (live /shopneth) | menu_shopspawner -> size 54 (live /shopspawner)
   missions_6      -> size 54 (scroll vertikal Jinno + karang kanan)
 """,
@@ -1160,23 +1113,25 @@ DAFTAR UKURAN:
 
     cp_doc = DIST / "gui-codepoints.md"
     rows = [
-        "# CipiSMP Nautical GUI v4.0 (Merchant Harbor + AuraSkills + RPG HUD) — Codepoint & Item Reference",
+        "# CipiSMP Nautical GUI v4.1 (Captain's Chart Table + Merchant Harbor + AuraSkills + RPG HUD) — Codepoint & Item Reference",
         "",
         f"Semua glyph GUI berada di `minecraft:default` font pada **U+F000..U+{last_cp:04X}** ({len(CODEPOINTS)} glyph, {len(layouts)} layout),",
         "`ascent: 18`, `height: 32 + 18*rows`, offset **`<shift:-11>`** = raw **`\\uf80a`** (tepat -11px).",
-        "Panel `menu_main`, `menu_store`, `missions_6` berlebar `214px` (karang keluar bingkai di container `x>=173`,",
-        "di luar semua interior slot). Panel lain berlebar `182px`.",
+        "Panel `/menu` memakai lebar vanilla `182px` (tanpa overhang). `menu_store` & `missions_6`",
+        "berlebar `214px` dengan karang di luar semua interior slot; panel lain berlebar `182px`.",
         f"Tekstur di `cipi_gui:{GUI_TEX_REL}/`. Inventory bawah & hotbar berasal dari override",
         "`assets/minecraft/textures/gui/container/generic_54.png` (Java + CE BedrockGuiGenerator),",
         "ditambah `inventory.png`, `crafting_table.png`, `furnace.png`, `blast_furnace.png`, `smoker.png`,",
         "serta 43 sprite HUD vanilla ukuran presisi di `assets/minecraft/textures/gui/sprites/hud/` (Tier A).",
         "",
-        "## v4.0 — Perubahan Utama",
+        "## v4.1 — Redesain Hub, di atas fitur GUI/HUD v4.0",
         "",
+        "- **`/menu` — Meja Peta Nahkoda**: 16 tombol nyata satu slot, ritme simetris 4-3-4-3, lebar chest vanilla",
+        "  `182px`; peta laut pudar, kontur pantai, kompas tinta & jangkar kuningan. Tanpa kolase kartu, tombol",
+        "  melayang, overlay klik lintas-slot, atau tooltip tersembunyi. Setiap tombol menampilkan fungsi saat hover.",
         "- **CipiCrate (`/cipicrate`)**: tombol `WARP` (slot 18–19) & ikon Kraken (slot 13) menjalankan",
         "  `[close]` → `[player] warp crates` → `[sound] ENTITY_ENDERMAN_TELEPORT` (bukan `/crates`).",
         "  Slot 11 menampilkan saldo 5 kunci ExcellentCrates & membuka `/shopkey`; slot 15 membuka store.",
-        "- **`/menu` rail**: slot 48 = **SKILLS** (`[player] skills`), slot 50 = **CRATES** (`[openmenu] cipicrate`).",
         "- **Merchant Harbor (ESGUI & toko DM)**: lengkung mahoni, paku kuningan, pennant crimson/teal",
         "  beranimasi 4 fase, sumur pahat hangat & rel dermaga; harga/slot/`gui-rows` live 100% utuh.",
         "- **`/warps` & `/rtp`**: 4 kartu pos destinasi (crates, pvp, afk, top) & 3 gerbang dimensi",
@@ -1274,18 +1229,18 @@ def ensure_craftengine_server_pack() -> Path:
 
 
 TESTING_README = """================================================================
- CIPI SMP — FULL PLUGINS UNARCHIVE PACK (v4.0 GUI/HUD + v3.8 RANKS)
+ CIPI SMP — FULL PLUGINS UNARCHIVE PACK (v4.1 GUI/HUD + v3.8 RANKS)
  Langsung ekstrak ke dalam folder:  plugins/
 ================================================================
 ISI ZIP (sudah berbentuk folder plugin, TANPA pembungkus Live-Patched):
-  CraftEngine/resources/cipi_gui/    -> 36 layout GUI v4.0 (Merchant Harbor, Warps/RTP, AuraSkills)
+  CraftEngine/resources/cipi_gui/    -> 36 layout GUI v4.1 (Meja Peta Nahkoda + fitur v4.0)
                                         + 39 ikon pixel-grid + 6 container vanilla + 43 sprite HUD Tier-A
   CraftEngine/resources/cipi_ranks/  -> 21 badge rank + logo voxel 3D + ikon UI + ping
   CraftEngine/config.v148.ready.yml  -> config CE siap pakai (tidak menimpa otomatis)
   DeluxeMenus/                       -> config.yml + 13 menu (11 live + /cipimenu + /cipicrate)
                                         semua sudah pocket-layout: classic (aman Bedrock)
+                                        /menu: 16 tombol single-slot, lebar native 182px, tooltip aktif
                                         /cipicrate WARP & Kraken -> [close] + warp crates
-                                        rail /menu: 48 SKILLS (/skills) & 50 CRATES (/cipicrate)
   EconomyShopGUI/                    -> config.yml + sections/ + shops/ + LanguageFiles/ (Merchant Harbor)
   AuraSkills/                        -> config.yml (/stats diserahkan ke DM) + actionbar HP|MP|PWR|Saldo
                                         + 6 menu Slate ber-panel rapi (data level pemain tidak disentuh)

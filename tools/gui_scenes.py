@@ -1017,6 +1017,73 @@ def _draw_track_connectors(layer: Image.Image, frame: int) -> None:
                 d.point((cx + 8, gy), fill=col); d.point((cx + 10, gy), fill=col)
 
 
+def _captain_compass_rose(d: ImageDraw.ImageDraw, cx: int, cy: int, frame: int) -> None:
+    """Muted 13x13 cartographer's rose: top-left light, mirror-symmetric silhouette,
+    single 4-phase tip glint (N -> E -> S -> W). Restrained ink, never neon."""
+    ink = rgba("#9A7B49")
+    lit = rgba("#E2CC98")
+    shade = rgba("#B6955E")
+    ring = rgba("#CBB07B")
+    # Vertical & horizontal needles (light on top/left edge, shade on bottom/right edge)
+    for i in range(1, 6):
+        d.point((cx, cy - i), fill=shade)
+        if i <= 3:
+            d.point((cx - 1, cy - i), fill=lit)
+        d.point((cx, cy + i), fill=ink)
+        if i <= 3:
+            d.point((cx - 1, cy + i), fill=shade)
+        d.point((cx + i, cy), fill=ink)
+        if i <= 3:
+            d.point((cx + i, cy - 1), fill=shade)
+        d.point((cx - i, cy), fill=shade)
+        if i <= 3:
+            d.point((cx - i, cy - 1), fill=lit)
+    # Cardinal tips + short intercardinal points + faint outer ticks
+    tips = ((cx, cy - 6), (cx + 6, cy), (cx, cy + 6), (cx - 6, cy))
+    for i, (tx, ty) in enumerate(tips):
+        d.point((tx, ty), fill=BRASS_HI if i == (frame % 4) else ink)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            d.point((cx + 2 * sx, cy + 2 * sy), fill=lit if (sx < 0 or sy < 0) else shade)
+            d.point((cx + 3 * sx, cy + 3 * sy), fill=ring)
+    for rx, ry in ((0, -5), (5, 0), (0, 5), (-5, 0)):
+        d.point((cx + rx + (1 if rx < 0 else -1 if rx > 0 else 0), cy + ry + (1 if ry < 0 else -1 if ry > 0 else 0)), fill=ring)
+    # Brass pivot diamond
+    d.point((cx, cy - 1), fill=BRASS_MID)
+    d.point((cx - 1, cy), fill=BRASS_LO)
+    d.point((cx, cy), fill=BRASS_HI)
+    d.point((cx + 1, cy), fill=BRASS_LO)
+    d.point((cx, cy + 1), fill=BRASS_DEEP)
+
+
+_ANCHOR_MEDALLION_GRID = (
+    "....ooo....",
+    "...o.h.o...",
+    "...o.m.o...",
+    "....omo....",
+    ".oooomoooo.",
+    "...o.m.o...",
+    "...o.m.o...",
+    "..o..m..o..",
+    ".o...m...o.",
+    "o....m....o",
+    "...........",
+)
+
+
+def _captain_anchor_medallion(d: ImageDraw.ImageDraw, cx: int, cy: int, frame: int) -> None:
+    """Hand-placed 11x11 brass anchor set flush into the bottom walnut dock rail (cols 3..5)."""
+    pal = {"o": WALNUT_OUTLINE, "h": BRASS_HI, "m": BRASS_MID, "d": BRASS_LO}
+    glints = ((4, 1), (1, 6), (5, 8), (8, 6))
+    gx, gy = glints[frame % 4]
+    for ry, row in enumerate(_ANCHOR_MEDALLION_GRID):
+        for rx, ch in enumerate(row):
+            if ch == ".":
+                continue
+            col = BRASS_HI if (rx, ry) == (gx, gy) and ch != "o" else pal[ch]
+            d.point((cx - 5 + rx, cy - 5 + ry), fill=col)
+
+
 def draw_panel_decor(
     img: Image.Image,
     decor: str,
@@ -1034,7 +1101,75 @@ def draw_panel_decor(
     # Opaque full-body base guarantees EVERY 16x16 slot interior (even unframed ones) stays alpha=255.
     d.rectangle((10, 14, W - 11, bot - 1), fill=WALNUT_DARK)
 
-    if decor == "warps":
+    if decor == "captain_hub":
+        # Continuous aged chart across rows 0..4 (no quilted empty-slot checkerboard).
+        chart_bot = 23 + 18 * (rows - 1) - 2  # y=111 for 6 rows, just above dock rail
+        paper = rgba("#EBDCB5")
+        grid_ink = rgba("#DFCC9B")
+        coast_ink = rgba("#C4A874")
+        d.rectangle((11, 15, W - 12, chart_bot), fill=paper)
+        d.line((11, 15, W - 12, 15), fill=CHART_WELL_LO)
+        d.line((11, chart_bot, W - 12, chart_bot), fill=CHART_WELL_LO)
+        # Faint graticule (broken dotted meridians/parallels; masked away from buttons)
+        for gx in (55, 91, 127):
+            for gy in range(18, chart_bot - 2, 4):
+                d.point((gx, gy), fill=grid_ink)
+        for gy in (58, 76, 94):
+            for gx in range(14, W - 14, 4):
+                d.point((gx, gy), fill=grid_ink)
+        # Hand-placed mirrored coastline contours in the quiet outer margins (cols 0 & 8)
+        coast_left = [
+            (13, 45), (16, 45), (16, 48), (19, 48), (19, 52), (16, 52), (16, 56), (14, 56),
+            (14, 62), (18, 62), (18, 65), (21, 65), (21, 69), (17, 69), (17, 73), (13, 73),
+            (13, 80), (16, 80), (16, 84), (20, 84), (20, 88), (17, 88), (17, 93), (14, 93),
+        ]
+        for (x0, y0), (x1, y1) in zip(coast_left, coast_left[1:]):
+            d.line((x0, y0, x1, y1), fill=coast_ink)
+            mx0, mx1 = W - 1 - x0, W - 1 - x1
+            d.line((mx0, y0, mx1, y1), fill=coast_ink)
+        # Depth soundings (tiny 3-dot clusters, mirrored, very low contrast)
+        for dx, dy in ((23, 47), (15, 68), (24, 78), (23, 101)):
+            d.point((dx, dy), fill=coast_ink)
+            d.point((W - 1 - dx, dy + 3), fill=coast_ink)
+        # Top cartographic band: double scale rules + mirrored ticks + central compass rose
+        for y_rule in (20, 37):
+            d.line((16, y_rule, 79, y_rule), fill=coast_ink)
+            d.line((W - 17, y_rule, W - 80, y_rule), fill=coast_ink)
+        for tx in range(18, 79, 6):
+            th = 2 if (tx - 18) % 12 == 0 else 1
+            d.line((tx, 21, tx, 21 + th), fill=coast_ink)
+            d.line((tx, 36 - th, tx, 36), fill=coast_ink)
+            mtx = W - 1 - tx
+            d.line((mtx, 21, mtx, 21 + th), fill=coast_ink)
+            d.line((mtx, 36 - th, mtx, 36), fill=coast_ink)
+        _captain_compass_rose(d, W // 2, 29, frame)
+        # Dashed rhumb lines fanning from rose to the four primary stations (subtle, 1px/3 steps)
+        for tx, ty in ((38, 50), (74, 50), (110, 50), (146, 50)):
+            sx, sy = W // 2, 36
+            steps = max(abs(tx - sx), abs(ty - sy))
+            for s in range(2, steps - 3, 3):
+                px0 = round(sx + (tx - sx) * s / steps)
+                py0 = round(sy + (ty - sy) * s / steps)
+                d.point((px0, py0), fill=coast_ink)
+        # Bottom dock rail (rows-1): center brass anchor medallion + mirrored rope runs
+        rail_y = 23 + 18 * (rows - 1) - 1
+        d.rectangle((11, rail_y, W - 12, bot - 2), fill=WALNUT_MID)
+        d.line((11, rail_y, W - 12, rail_y), fill=BRASS_LO)
+        d.line((11, rail_y + 1, W - 12, rail_y + 1), fill=WALNUT_HI)
+        d.line((11, bot - 3, W - 12, bot - 3), fill=WALNUT_DEEP)
+        mid_y = (rail_y + bot - 2) // 2
+        for rx in range(34, 75):
+            ph = (rx - 34) % 4
+            col = ROPE_HI if ph == (frame % 4) else (ROPE_MID if ph in (0, 1) else ROPE_LO)
+            d.point((rx, mid_y), fill=col)
+            d.point((W - 1 - rx, mid_y), fill=col)
+            d.point((rx, mid_y + 1), fill=ROPE_LO)
+            d.point((W - 1 - rx, mid_y + 1), fill=ROPE_LO)
+        d.rectangle((W // 2 - 7, mid_y - 6, W // 2 + 7, mid_y + 6), fill=WALNUT_DEEP)
+        d.line((W // 2 - 7, mid_y - 6, W // 2 + 7, mid_y - 6), fill=BRASS_DEEP)
+        _captain_anchor_medallion(d, W // 2, mid_y, frame)
+
+    elif decor == "warps":
         d.rectangle((11, 15, W - 12, bot - 2), fill=CHART_FILL)
         # 4 destination postcards flanking center header (4,0) at x=83..100
         for box, kind in (
