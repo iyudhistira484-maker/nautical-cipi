@@ -705,8 +705,39 @@ def pick_esgui_layout(data: dict, default_rows: int = 6, is_sections: bool = Fal
     if rows == 6:
         return f"{NS}:shop_section"
     if rows == 3:
-        return f"{NS}:shop_sections_3"
+        return f"{NS}:shop_category_3"
+    if rows == 4:
+        return f"{NS}:shop_category_4"
     return f"{NS}:generic_{rows}"
+
+
+def esgui_shop_rows(shop_data: dict | None) -> int | None:
+    """Read real ESGUI v7 page height from shops/<Category>.yml.
+
+    Explicit pages.*.gui-rows wins (all 6 real live categories use gui-rows: 3).
+    When omitted (live Test.yml), ESGUI auto-sizes from max 1-indexed item slot + 1 nav-bar row.
+    """
+    if not isinstance(shop_data, dict) or not isinstance(shop_data.get("pages"), dict):
+        return None
+    pages = shop_data["pages"]
+    explicit = [
+        p["gui-rows"] for p in pages.values()
+        if isinstance(p, dict) and isinstance(p.get("gui-rows"), int) and 1 <= p["gui-rows"] <= 6
+    ]
+    if explicit:
+        return max(explicit)
+    max_slot = max(
+        (
+            it["slot"]
+            for p in pages.values() if isinstance(p, dict) and isinstance(p.get("items"), dict)
+            for it in p["items"].values()
+            if isinstance(it, dict) and isinstance(it.get("slot"), int)
+        ),
+        default=0,
+    )
+    if max_slot <= 0:
+        return None
+    return max(3, min(6, (max_slot + 8) // 9 + 1))
 
 
 def _esgui_icon_for_nav(entry: dict) -> str | None:
@@ -733,6 +764,10 @@ def _esgui_icon_for_nav(entry: dict) -> str | None:
         return "close"
     if action == "CONFIRM_TRANSACTION":
         return "confirm_yes"
+    if action == "SELL_ALL":
+        return "coin"
+    if action == "OPEN_BUY_STACKS":
+        return "crate"
     if "saldo" in name or "balance" in name:
         return "coin"
     if "%player_name%" in str(entry.get("name", "")):
@@ -831,8 +866,10 @@ def patch_economyshopgui(es_dir: Path, report: PatchReport, write, small_caps: b
                 write(sec_path, data, header=header)
                 report.changed_files.append("EconomyShopGUI/sections.yml")
 
-    # 2. Split sections/*.yml (live EconomyShopGUI v7: each section holds its page 'title')
+    # 2. Split sections/*.yml (live EconomyShopGUI v7: each section holds its page 'title',
+    # while actual row count lives in shops/<Category>.yml -> pages.*.gui-rows!)
     sec_dir = es_dir / "sections"
+    shops_dir = es_dir / "shops"
     if sec_dir.is_dir():
         for f in sorted(sec_dir.glob("*.yml")):
             data = yaml.safe_load(f.read_text(encoding="utf-8"))
@@ -840,7 +877,13 @@ def patch_economyshopgui(es_dir: Path, report: PatchReport, write, small_caps: b
                 continue
             changed = False
             if "title" in data:
-                layout = pick_esgui_layout(data, 6, False)
+                shop_file = shops_dir / f.name
+                shop_data = yaml.safe_load(shop_file.read_text(encoding="utf-8")) if shop_file.is_file() else None
+                rows = esgui_shop_rows(shop_data)
+                if rows is not None and not (isinstance(data.get("size"), int) and data["size"] % 9 == 0):
+                    layout = pick_esgui_layout({"size": rows * 9}, rows, False)
+                else:
+                    layout = pick_esgui_layout(data, 6, False)
                 new_title = gui_title(layout)
                 if data["title"] != new_title:
                     data["title"] = new_title
@@ -858,8 +901,8 @@ def patch_economyshopgui(es_dir: Path, report: PatchReport, write, small_caps: b
                 write(f, data, header=header)
                 report.changed_files.append(f"EconomyShopGUI/sections/{f.name}")
 
-    # 3. shops/*.yml — prices, slots, materials & pages preserved; item names small-caps
-    shops_dir = es_dir / "shops"
+    # 3. shops/*.yml — prices, slots, gui-rows, materials & pages preserved; item names small-caps.
+    # In ESGUI v7 shops/*.yml has NO root 'title' (title lives in sections/*.yml): never inject one!
     if shops_dir.is_dir():
         for f in sorted(shops_dir.glob("*.yml")):
             data = yaml.safe_load(f.read_text(encoding="utf-8"))
@@ -867,8 +910,9 @@ def patch_economyshopgui(es_dir: Path, report: PatchReport, write, small_caps: b
                 continue
             _check_esgui_overflow(f.name, data, report)
             changed = False
-            if "title" in data or "pages" in data or "items" in data:
-                layout = pick_esgui_layout(data, 6, False)
+            if "title" in data:
+                rows = esgui_shop_rows(data) or 6
+                layout = pick_esgui_layout(data if isinstance(data.get("size"), int) else {"size": rows * 9}, rows, False)
                 new_title = gui_title(layout)
                 if data.get("title") != new_title:
                     data["title"] = new_title
@@ -963,7 +1007,7 @@ def patch_economyshopgui(es_dir: Path, report: PatchReport, write, small_caps: b
             main_layout = f"{NS}:shop_sections_3" if main_rows == 3 else pick_esgui_layout({"size": main_rows * 9}, main_rows, True)
             title_map = {
                 "inventory-main-shop-title": main_layout,
-                "inventory-sellgui-title": f"{NS}:generic_{max(1, min(6, sell_rows))}",
+                "inventory-sellgui-title": f"{NS}:sellgui" if sell_rows == 6 else f"{NS}:generic_{max(1, min(6, sell_rows))}",
                 "inventory-buystacks-title": f"{NS}:confirm",
                 "inventory-howmuchbuy-title": f"{NS}:confirm",
                 "inventory-howmuchsell-title": f"{NS}:confirm",

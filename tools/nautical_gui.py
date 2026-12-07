@@ -550,7 +550,7 @@ def render_gui_frame(spec: GuiSpec, frame: int = 0) -> Image.Image:
 
 
 # ---------------------------------------------------------------------------
-# Layout catalog (27 layouts: DeluxeMenus live/demos + EconomyShopGUI + Missions + Crates)
+# Layout catalog (30 layouts: DeluxeMenus live/demos + EconomyShopGUI v7 + Missions + Crates)
 # ---------------------------------------------------------------------------
 
 
@@ -624,10 +624,35 @@ def build_layouts() -> dict[str, GuiSpec]:
         title="KATEGORI SHOP",
         theme="scroll",
         bottom_bar=True,
-        bar_wells={(0, 2): "gold", (4, 2): "mint", (8, 2): "rose"},
+        # Live main-menu: 7 sections at 1-indexed slots 11..17 -> row 1 cols 1..7;
+        # main-menu-nav-bar keys 1,3,5,7,9 -> bottom row cols 0,2,4,6,8.
+        slot_accents={(c, 1): ("gold" if c == 4 else "sky") for c in range(1, 8)},
+        bar_wells={(0, 2): "gold", (2, 2): "slate", (4, 2): "rose", (6, 2): "gold", (8, 2): "rose"},
     )
 
-    # 5. EconomyShopGUI product page (6 rows: 45 cream product tiles + wooden nav bar)
+    # 5a. EconomyShopGUI live category pages (3 rows: pages.page1.gui-rows=3 on all 6 real
+    # categories; 7 products at 1-indexed slots 11..17 -> row 1 cols 1..7; nav on row 2)
+    layouts["shop_category_3"] = GuiSpec(
+        key="shop_category_3",
+        rows=3,
+        title="SERVER SHOP",
+        theme="scroll",
+        bottom_bar=True,
+        slot_accents={(c, 1): ("gold" if c == 4 else "mint") for c in range(1, 8)},
+        bar_wells={(0, 2): "gold", (2, 2): "sky", (4, 2): "gold", (6, 2): "sky", (8, 2): "pink"},
+    )
+    # Test category omits gui-rows; max 1-indexed slot 27 -> 3 item rows + 1 nav row = 4 rows
+    layouts["shop_category_4"] = GuiSpec(
+        key="shop_category_4",
+        rows=4,
+        title="SERVER SHOP",
+        theme="scroll",
+        bottom_bar=True,
+        slot_accents={(c, 1): ("gold" if c == 4 else "mint") for c in range(1, 8)},
+        bar_wells={(0, 3): "gold", (2, 3): "sky", (4, 3): "gold", (6, 3): "sky", (8, 3): "pink"},
+    )
+
+    # 5b. EconomyShopGUI dense product page (6 rows: 45 cream product tiles + wooden nav bar)
     layouts["shop_section"] = GuiSpec(
         key="shop_section",
         rows=6,
@@ -639,18 +664,36 @@ def build_layouts() -> dict[str, GuiSpec]:
         bar_wells={(0, 5): "gold", (2, 5): "sky", (4, 5): "gold", (6, 5): "sky", (8, 5): "pink"},
     )
 
-    # 6. Buy/Sell confirmation (3 rows)
+    # 5c. EconomyShopGUI /sellgui (6 rows: rows 0..4 player sell area, shulker info at bottom col 4)
+    layouts["sellgui"] = GuiSpec(
+        key="sellgui",
+        rows=6,
+        title="JUAL CEPAT",
+        theme="scroll",
+        bottom_bar=True,
+        bar_wells={(4, 5): "rose"},
+    )
+
+    # 6. Buy/Sell/Buy-Stacks confirmation (3 rows — EXACT live 0-indexed buy-screen/sell-screen
+    # slots + 1-indexed transaction-screens-nav-bar on bottom row):
+    #   slot 4 (col4,row0)  : OPEN_BUY_STACKS / SELL_ALL / BACK
+    #   slots 9,10,11       : -32, -16, -1 (pink candles, stack-size kept!)
+    #   slot 13 (col4,row1) : selected item
+    #   slots 15,16,17      : +1, +8, +16 (lime candles, stack-size kept!)
+    #   slot 21 (nav 4)     : BACK | slot 22 (nav 5): TOGGLE_MODE | slot 23: CONFIRM_TRANSACTION
     layouts["confirm"] = GuiSpec(
         key="confirm",
         rows=3,
         title="KONFIRMASI",
         theme="scroll",
-        bottom_bar=False,
+        bottom_bar=True,
         slot_accents={
-            (4, 0): "gold", (4, 1): "gold",
-            (1, 1): "rose", (7, 1): "mint",
-            (3, 2): "sky", (4, 2): "lilac", (5, 2): "mint",
+            (4, 0): "gold",
+            (0, 1): "rose", (1, 1): "rose", (2, 1): "rose",
+            (4, 1): "sky",
+            (6, 1): "mint", (7, 1): "mint", (8, 1): "mint",
         },
+        bar_wells={(3, 2): "rose", (4, 2): "sky", (5, 2): "mint"},
     )
 
     # 7. Kraken Crate (3 rows / size 27) — dark panel + animated bubbles

@@ -25,13 +25,7 @@
     "EconomyShopGUI/sections/Ores.yml",
     "EconomyShopGUI/sections/Test.yml",
     "EconomyShopGUI/sections/Tools.yml",
-    "EconomyShopGUI/shops/Farming.yml",
-    "EconomyShopGUI/shops/Food.yml",
-    "EconomyShopGUI/shops/Miscellaneous.yml",
-    "EconomyShopGUI/shops/MobsDrop.yml",
-    "EconomyShopGUI/shops/Ores.yml",
-    "EconomyShopGUI/shops/Test.yml",
-    "EconomyShopGUI/shops/Tools.yml"
+    "EconomyShopGUI/shops/Test.yml"
   ],
   "item_swaps": {
     "back": 8,
@@ -49,8 +43,9 @@
     "esgui_air_filler": 75,
     "esgui_back": 4,
     "esgui_book": 1,
-    "esgui_coin": 2,
+    "esgui_coin": 3,
     "esgui_confirm_yes": 3,
+    "esgui_crate": 1,
     "esgui_next": 1,
     "esgui_prev": 1,
     "esgui_profile": 1,

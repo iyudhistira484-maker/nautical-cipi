@@ -1,6 +1,6 @@
 # CipiSMP Nautical GUI v3.9 (Jinno-style) — Codepoint & Item Reference
 
-Semua glyph GUI berada di `minecraft:default` font pada **U+F000..U+F02F** (48 glyph, 27 layout),
+Semua glyph GUI berada di `minecraft:default` font pada **U+F000..U+F032** (51 glyph, 30 layout),
 `ascent: 18`, `height: 32 + 18*rows`, offset **`<shift:-11>`** = raw **`\uf80a`** (tepat -11px).
 Panel `menu_main`, `menu_store`, `missions_6` berlebar `214px` (karang keluar bingkai di container `x>=173`,
 di luar semua interior slot). Panel lain berlebar `182px`.
@@ -56,7 +56,10 @@ Tekstur di `cipi_gui:font/gui_v39d/`. Inventory bawah & hotbar berasal dari over
 | `cipi_gui:menu_warps` | `U+F02C` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_warps%` |
 | `cipi_gui:missions` | `U+F02D` | 4 (size 36) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:missions%` |
 | `cipi_gui:missions_6` | `U+F02E` | 6 (size 54) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:missions_6%` |
-| `cipi_gui:shop_sections_3` | `U+F02F` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_sections_3%` |
+| `cipi_gui:sellgui` | `U+F02F` | 6 (size 54) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:sellgui%` |
+| `cipi_gui:shop_category_3` | `U+F030` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_category_3%` |
+| `cipi_gui:shop_category_4` | `U+F031` | 4 (size 36) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_category_4%` |
+| `cipi_gui:shop_sections_3` | `U+F032` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_sections_3%` |
 
 ## CraftEngine GUI Items (DeluxeMenus: `craftengine-cipi_gui:<id>`)
 

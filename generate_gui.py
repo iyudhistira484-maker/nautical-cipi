@@ -432,22 +432,31 @@ def write_esgui_snippet() -> Path:
             "2) sections.yml -> setiap section 'title': pakai shop_sections (size=36) / shop_sections_3 (size=27).",
             "3) shops/*.yml -> 'title': pakai shop_section (size=54: 45 slot produk krem + bar nav kayu di baris 6).",
             "4) Live ESGUI v7: title menu utama ada di LanguageFiles/lang-en.yml -> inventory-main-shop-title (gui-rows: 3 = shop_sections_3);",
-            "   title kategori ada di sections/<Kategori>.yml -> title (shop_section 6 baris); title layar beli/jual -> confirm (3 baris).",
+            "   title kategori ada di sections/<Kategori>.yml -> tinggi dibaca dari shops/<Kategori>.yml pages.*.gui-rows",
+            "   (6 kategori live = 3 baris -> shop_category_3; Test tanpa gui-rows -> 4 baris -> shop_category_4).",
+            "   shops/*.yml v7 TIDAK disuntikkan 'title' baru; harga/slot/gui-rows produk 100% utuh.",
             "5) Live shops-nav-bar (slot 1..9 = kolom 0..8 baris bawah): 1=saldo(coin), 3=prev, 5=back, 7=next, 9=info(shop).",
             "6) Filler kaca -> material: AIR agar slot kosong & parchment tampil identik di Java DAN Bedrock (tanpa kaca buram).",
             "7) Ikon nav Java (use-paper-meta: true): item-model: cipi_gui:<nama> (ID item CraftEngine -> assets/cipi_gui/items/<nama>.json).",
+            "8) Layar beli/jual/stacks (3 baris, slot 0-indexed) -> confirm: 4=stacks/sellall, 9-11=kurang, 13=item, 15-17=tambah, 21-23=back/toggle/confirm.",
         ],
         "title_papi": {
             "main_sections_27": f"&f%shift_raw_-11%%image_raw_{NS}:shop_sections_3%",
             "main_sections_36": f"&f%shift_raw_-11%%image_raw_{NS}:shop_sections%",
+            "shop_page_27": f"&f%shift_raw_-11%%image_raw_{NS}:shop_category_3%",
+            "shop_page_36": f"&f%shift_raw_-11%%image_raw_{NS}:shop_category_4%",
             "shop_page_54": f"&f%shift_raw_-11%%image_raw_{NS}:shop_section%",
             "confirm_27": f"&f%shift_raw_-11%%image_raw_{NS}:confirm%",
+            "sellgui_54": f"&f%shift_raw_-11%%image_raw_{NS}:sellgui%",
         },
         "title_raw": {
             "main_sections_27": title_for(f"{NS}:shop_sections_3"),
             "main_sections_36": title_for(f"{NS}:shop_sections"),
+            "shop_page_27": title_for(f"{NS}:shop_category_3"),
+            "shop_page_36": title_for(f"{NS}:shop_category_4"),
             "shop_page_54": title_for(f"{NS}:shop_section"),
             "confirm_27": title_for(f"{NS}:confirm"),
+            "sellgui_54": title_for(f"{NS}:sellgui"),
         },
         "nav_items_item_model": {
             "previous_page": {"material": "ARROW", "item-model": f"{NS}:prev", "action": "PAGE_BACK", "slot": 3},
@@ -659,28 +668,30 @@ def render_previews(layouts: dict[str, GuiSpec], live_dir: Path | None = None) -
     crate_path = DIST / "preview-gui-crate.png"
     _frame_card(scene_crate, "CIPI SMP /CIPICRATE - 3 BARIS", "TENTAKEL LANTAI + GELEMBUNG NAIK + OPEN KIRI BAWAH").convert("RGB").save(crate_path, optimize=True)
 
-    # 3. EconomyShopGUI product page (6 rows: 45 cream tiles + wooden nav rail)
-    shop_spec = layouts["shop_section"]
-    product_kinds = [
-        "diamond", "gold", "iron", "emerald_ore", "log", "wheat", "beef", "bread", "diamond",
-        "iron", "gold", "log", "log", "bread", "wheat", "beef", "emerald_ore", "diamond",
-        "diamond", "emerald_ore", "gold", "iron", "wheat", "bread", "beef", "log", "diamond",
-        "gold", "iron", "log", "bread", "wheat", "beef", "emerald_ore", "diamond", "gold",
-        "log", "wheat", "bread", "iron", "gold", "diamond", "emerald_ore", "beef", "log",
-    ]
-    shop_icons: dict[tuple[int, int], Image.Image] = {
-        (idx % 9, idx // 9): _vanilla_item_placeholder(kind) for idx, kind in enumerate(product_kinds)
-    }
+    # 3. EconomyShopGUI LIVE category page (3 rows: 7 products at 1-indexed slots 11..17 -> row 1
+    # cols 1..7 + 5 nav buttons on bottom row cols 0,2,4,6,8 — exact live Farming.yml page1)
+    shop_spec = layouts["shop_category_3"]
+    shop_icons: dict[tuple[int, int], Image.Image] = {}
+    farm_file = (live_dir / "EconomyShopGUI" / "shops" / "Farming.yml") if live_dir else None
+    if farm_file and farm_file.is_file():
+        fdoc = yaml.safe_load(farm_file.read_text(encoding="utf-8"))
+        for it in fdoc["pages"]["page1"]["items"].values():
+            s0 = int(it["slot"]) - 1  # ESGUI product slots are 1-indexed
+            kind = _PREVIEW_VANILLA.get(str(it["material"]).upper(), "wheat")
+            shop_icons[(s0 % 9, s0 // 9)] = _vanilla_item_placeholder(kind)
+    else:
+        for idx, kind in enumerate(("log", "gold", "bread", "diamond", "wheat", "beef", "emerald_ore"), start=1):
+            shop_icons[(idx, 1)] = _vanilla_item_placeholder(kind)
     shop_icons.update({
-        (0, 5): render_item_logical("coin", 0),
-        (2, 5): render_item_logical("prev", 0),
-        (4, 5): render_item_logical("back", 0),
-        (6, 5): render_item_logical("next", 2),
-        (8, 5): render_item_logical("shop", 1),
+        (0, 2): render_item_logical("coin", 0),
+        (2, 2): render_item_logical("prev", 0),
+        (4, 2): render_item_logical("back", 0),
+        (6, 2): render_item_logical("next", 2),
+        (8, 2): render_item_logical("shop", 1),
     })
     scene_shop = _compose_menu_scene(shop_spec, frame=0, slot_items=shop_icons, gen54=gen54)
     shop_path = DIST / "preview-gui-shop.png"
-    _frame_card(scene_shop, "ECONOMYSHOPGUI SERVER SHOP - 6 BARIS", "45 SLOT PRODUK PARCHMENT + REL NAVIGASI KAYU").convert("RGB").save(shop_path, optimize=True)
+    _frame_card(scene_shop, "LIVE /SHOP KATEGORI ESGUI - 3 BARIS", "7 PRODUK TENGAH + 5 NAV BAWAH (LIVE)").convert("RGB").save(shop_path, optimize=True)
 
     # 4. Store submenu (4 rows: 3 illustrated cards + buy wells + nav rail)
     store_spec = layouts["menu_store"]
@@ -802,12 +813,19 @@ konfigurasi live kamu yang SUDAH dipatch dan SIAP TIMPA:
    * rtp.yml: ditambah tombol NETHER (slot 11 -> betterrtp world world_nether) &
      THE END (slot 15 -> betterrtp world world_the_end), sesuai WorldType di BetterRTP.
      Tombol OVERWORLD asli di slot 13 tetap persis sama.
- - EconomyShopGUI v7 (7 kategori + 7 shop + config.yml + lang-en.yml):
-   * lang-en.yml: inventory-main-shop-title -> shop_sections_3 (3 baris),
-     sellgui -> generic_6, layar buy/sell/stacks -> confirm (3 baris).
-   * sections/*.yml & shops/*.yml -> shop_section (6 baris); harga & slot produk 100% utuh.
-   * Filler kaca -> AIR agar parchment tampil bersih di Java DAN Bedrock/HP.
-   * Nav-bar (saldo, prev, back, next, info) pas dengan bingkai kayu baris bawah.
+ - EconomyShopGUI v7 (7 kategori + 7 shop + config.yml + lang-en.yml) — UKURAN PRESISI LIVE:
+   * /shop utama (main-menu.gui-rows: 3) -> shop_sections_3 (3 baris):
+     7 bingkai kategori di baris tengah kolom 1..7 + 5 bingkai nav bawah kolom 0,2,4,6,8.
+   * 6 kategori asli (Farming, Food, Miscellaneous, MobsDrop, Ores, Tools) memakai
+     pages.*.gui-rows: 3 -> shop_category_3 (3 baris: 7 produk baris tengah kolom 1..7
+     + nav bawah saldo/prev/back/next/info di kolom 0,2,4,6,8).
+   * Kategori Test (tanpa gui-rows, slot maks 27) -> shop_category_4 (4 baris).
+   * Layar beli/jual/beli-per-stack (menu-size: 3, slot 0-indexed) -> confirm (3 baris):
+     4=stacks/jual-semua, 9-11=-32/-16/-1, 13=item terpilih, 15-17=+1/+8/+16,
+     baris bawah 21=Kembali, 22=Ganti Beli/Jual, 23=Konfirmasi.
+   * /sellgui (gui-rows: 6) -> sellgui (6 baris: baris 0..4 bebas taruh barang + rel bawah).
+   * shops/*.yml TIDAK disuntikkan title palsu; harga, slot & gui-rows produk 100% utuh.
+   * Filler kaca -> AIR; ikon nav Java memakai item-model: cipi_gui:<ikon> (ID item CE valid).
 
 CATATAN PENTING LIVE (tidak diubah otomatis demi keamanan):
  - vote.yml tombol 'vote_now' menjalankan '[player] vote' lalu '[close]' di dalam
@@ -863,10 +881,12 @@ CARA MEMAKAI DI DELUXEMENUS LAIN:
   TIDAK membaca MiniMessage <shift:...> -> selalu pakai %shift_raw_-11%.
 
 ECONOMYSHOPGUI (lihat EconomyShopGUI/cipi-esgui-snippet.yml):
-  menu utama 3 baris (lang-en.yml) -> shop_sections_3
-  halaman kategori size 54         -> shop_section (nav live: col0 saldo, col2 prev,
-    col4 back, col6 next, col8 info — slot 1-indexed 1,3,5,7,9 di shops-nav-bar).
-  layar konfirmasi size 27         -> confirm
+  menu utama 3 baris (lang-en.yml)      -> shop_sections_3
+  halaman kategori live 3 baris         -> shop_category_3 (7 produk baris 1 kolom 1..7)
+  halaman kategori Test 4 baris         -> shop_category_4
+  halaman kategori padat 6 baris        -> shop_section (45 produk; nav col 0,2,4,6,8)
+  layar beli/jual/stacks 3 baris        -> confirm (bingkai pas slot live 0-indexed)
+  /sellgui 6 baris                      -> sellgui
 
 DAFTAR UKURAN:
   generic_1..6    -> size 9..54 (grid parchment seragam)
@@ -874,7 +894,9 @@ DAFTAR UKURAN:
   menu_rtp        -> size 27 (live /rtp: header 4, nether 11, overworld 13, end 15, tutup 22)
   menu_warps      -> size 27 (live /warps) | menu_rules -> size 27 (live /rules)
   menu_settings   -> size 27 (live /settings) | menu_socials -> size 27 (live /socials, /store)
-  menu_vote       -> size 27 (live /vote) | shop_sections_3 -> size 27
+  menu_vote       -> size 27 (live /vote) | shop_sections_3 -> size 27 (/shop utama)
+  shop_category_3 -> size 27 (6 kategori ESGUI live) | shop_category_4 -> size 36 (ESGUI Test)
+  sellgui         -> size 54 (/sellgui)
   menu_sub        -> size 36 | menu_store -> size 36 | shop_sections -> size 36
   menu_guide      -> size 36 (live /guide) | menu_stats -> size 36 (live /stats)
   missions        -> size 36 (scroll vertikal Jinno)

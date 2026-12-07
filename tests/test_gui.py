@@ -45,7 +45,7 @@ class TestNauticalGuiV39(unittest.TestCase):
         cls.layouts = build_layouts()
 
     def test_01_canvas_dimensions_and_ascent(self) -> None:
-        self.assertEqual(len(self.layouts), 27)
+        self.assertEqual(len(self.layouts), 30)
         for key, spec in self.layouts.items():
             with self.subTest(layout=key):
                 expected_w = 214 if spec.overhang_reef else 182
@@ -93,10 +93,10 @@ class TestNauticalGuiV39(unittest.TestCase):
 
     def test_05_codepoints_have_zero_collision(self) -> None:
         cps = sorted(generate_gui.CODEPOINTS.values())
-        self.assertEqual(len(cps), 48)
+        self.assertEqual(len(cps), 51)
         self.assertEqual(len(cps), len(set(cps)))
         self.assertEqual(cps[0], 0xF000)
-        self.assertEqual(cps[-1], 0xF02F)
+        self.assertEqual(cps[-1], 0xF032)
         ranks = json.loads((ROOT / "ranks.json").read_text(encoding="utf-8"))
         base_cp = int(ranks["unicode_page"], 16) << 8
         total = len(ranks["ranks"]) + len(ranks.get("extras", []))
@@ -152,7 +152,7 @@ class TestNauticalGuiV39(unittest.TestCase):
 
     def test_08_generated_craftengine_yaml_and_textures(self) -> None:
         images = yaml.safe_load((CE_GUI / "configuration" / "images.yml").read_text(encoding="utf-8"))["images"]
-        self.assertEqual(len(images), 48)
+        self.assertEqual(len(images), 51)
         for img_id, cfg in images.items():
             with self.subTest(image=img_id):
                 self.assertEqual(cfg["font"], "minecraft:default")
@@ -568,13 +568,22 @@ class TestNauticalGuiV39(unittest.TestCase):
             h_opt = yaml.safe_load((out_opt / "DeluxeMenus" / "gui_menus" / "cipi_nautical_menu.yml").read_text(encoding="utf-8"))
             self.assertEqual(h_opt["open_command"], ["cipimenu", "menum"])
 
-        # EconomyShopGUI: prices, slots, stack sizes & buy/sell material 100% identical
+        # EconomyShopGUI: prices, slots, gui-rows, stack sizes & buy/sell material 100% identical,
+        # AND every live button/product lands inside an explicit framed well of matching row height!
+        es_orig_cfg = yaml.safe_load((live / "EconomyShopGUI" / "config.yml").read_text(encoding="utf-8"))
+        es_new_cfg = yaml.safe_load((patched / "EconomyShopGUI" / "config.yml").read_text(encoding="utf-8"))
+
         for f in sorted((live / "EconomyShopGUI" / "shops").glob("*.yml")):
             with self.subTest(esgui_shop=f.name):
                 orig = yaml.safe_load(f.read_text(encoding="utf-8"))
-                new = yaml.safe_load((patched / "EconomyShopGUI" / "shops" / f.name).read_text(encoding="utf-8"))
-                self.assertIn("shop_section", new["title"])
+                pf = patched / "EconomyShopGUI" / "shops" / f.name
+                new = yaml.safe_load(pf.read_text(encoding="utf-8")) if pf.is_file() else orig
+                self.assertEqual("title" in new, "title" in orig, f"{f.name} tidak boleh disuntikkan title palsu")
+                sec_new = yaml.safe_load((patched / "EconomyShopGUI" / "sections" / f.name).read_text(encoding="utf-8"))
+                lay = self.layouts[_re.search(r"image_raw_cipi_gui:([a-z0-9_]+)%", sec_new["title"]).group(1)]
+                self.assertEqual(lay.rows, 4 if f.stem == "Test" else 3, f"{f.name} tinggi layout != gui-rows live")
                 for pg, pdoc in orig["pages"].items():
+                    self.assertEqual(new["pages"][pg].get("gui-rows"), pdoc.get("gui-rows"))
                     for iid, o_item in pdoc["items"].items():
                         n_item = new["pages"][pg]["items"][iid]
                         for key in ("slot", "buy", "sell", "stack-size"):
@@ -582,20 +591,60 @@ class TestNauticalGuiV39(unittest.TestCase):
                                 self.assertEqual(n_item.get(key), o_item[key], f"{f.name}:{pg}:{iid}:{key}")
                         if str(o_item.get("type", "")).lower() != "dummy":
                             self.assertEqual(n_item["material"], o_item["material"])
+                            s0 = o_item["slot"] - 1  # 1-indexed in shops/*.yml
+                            self.assertIn((s0 % 9, s0 // 9), lay.slot_accents, f"{f.name}:{pg}:{iid} di luar bingkai {lay.key}")
                             if "name" in o_item:
                                 self.assertFalse(has_plain_ascii_letters(n_item["name"]))
 
+        main_lay = self.layouts["shop_sections_3"]
         for f in sorted((live / "EconomyShopGUI" / "sections").glob("*.yml")):
             orig = yaml.safe_load(f.read_text(encoding="utf-8"))
             new = yaml.safe_load((patched / "EconomyShopGUI" / "sections" / f.name).read_text(encoding="utf-8"))
             self.assertEqual(new["slot"], orig["slot"])
             self.assertEqual(new["enable"], orig["enable"])
             self.assertEqual(new["fill-item"]["material"], "AIR")
-            self.assertIn("shop_section", new["title"])
+            self.assertIn("shop_category_4" if f.stem == "Test" else "shop_category_3", new["title"])
+            s0 = orig["slot"] - 1  # 1-indexed on /shop main menu
+            self.assertIn((s0 % 9, s0 // 9), main_lay.slot_accents, f"{f.stem} kategori di luar bingkai /shop utama")
+
+        def _check_nav(bar_name: str, lay) -> None:
+            for k, entry in es_new_cfg[bar_name]["items"].items():
+                o_entry = es_orig_cfg[bar_name]["items"][k]
+                omat = str(o_entry.get("material", "")).upper()
+                if "STAINED_GLASS_PANE" in omat and "action" not in o_entry:
+                    self.assertEqual(entry["material"], "AIR")
+                    continue
+                if omat == "AIR":
+                    continue
+                pos1 = entry.get("slot", k)
+                self.assertIsInstance(pos1, int)
+                self.assertIn(((pos1 - 1) % 9, lay.rows - 1), lay.bar_wells, f"{bar_name}:{k} tanpa bingkai di {lay.key}")
+
+        _check_nav("main-menu-nav-bar", main_lay)
+        _check_nav("shops-nav-bar", self.layouts["shop_category_3"])
+        _check_nav("shops-nav-bar", self.layouts["shop_category_4"])
+        _check_nav("sellgui-nav-bar", self.layouts["sellgui"])
+
+        conf = self.layouts["confirm"]
+        conf_wells = set(conf.slot_accents) | set(conf.bar_wells)
+        for scr in ("buy-screen", "sell-screen", "buy-stacks-screen"):
+            self.assertEqual(es_new_cfg[scr]["menu-size"], es_orig_cfg[scr]["menu-size"])
+            for k, entry in es_new_cfg[scr]["items"].items():
+                o_entry = es_orig_cfg[scr]["items"][k]
+                self.assertEqual(entry.get("slot"), o_entry.get("slot"))
+                self.assertEqual(entry.get("action"), o_entry.get("action"))
+                self.assertEqual(entry.get("stack-size"), o_entry.get("stack-size"))
+                if not entry.get("action"):
+                    continue
+                s0 = entry["slot"]  # 0-indexed in buy/sell/stacks screens!
+                self.assertIn((s0 % 9, s0 // 9), conf_wells, f"{scr}:{k} slot {s0} tanpa bingkai confirm")
+        for k, entry in es_new_cfg["transaction-screens-nav-bar"]["items"].items():
+            s0 = 9 * (conf.rows - 1) + (entry["slot"] - 1)  # 1-indexed nav on bottom row -> 21 & 22
+            self.assertIn((s0 % 9, s0 // 9), conf.bar_wells)
 
         lang = yaml.safe_load((patched / "EconomyShopGUI" / "LanguageFiles" / "lang-en.yml").read_text(encoding="utf-8"))
         self.assertIn("shop_sections_3", lang["inventory-main-shop-title"])
-        self.assertIn("generic_6", lang["inventory-sellgui-title"])
+        self.assertIn("sellgui", lang["inventory-sellgui-title"])
         self.assertIn("confirm", lang["inventory-howmuchbuy-title"])
 
     def test_16_reef_overhang_and_missions_finials(self) -> None:

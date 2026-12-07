@@ -20,7 +20,7 @@ DESAIN BARU (FLAT PIXEL ART, TANPA GRADASI / NEON BERANTAKAN):
     - Rak kayu pemisah + grid inventory 9x3 kaca air cyan + tray hotbar cyan.
     - CraftEngine BedrockGuiGenerator otomatis memakai generic_54.png ini untuk
       membuat container_1..6.png di Bedrock/HP!
- 4. 27 layout (48 glyph U+F000..U+F02F) + 33 ikon CraftEngine (64x64 HD 4x):
+ 4. 30 layout (51 glyph U+F000..U+F032) + 33 ikon CraftEngine (64x64 HD 4x):
     - 30 ikon ANIMASI .png.mcmeta 8 frame (0.8 detik loop, interpolate: false).
     - Semua ikon memakai outline 1px tegas & ramp warna datar 3-nada (alpha 0/255).
     - Shift judul DIPERBAIKI: \uf80a = tepat -11px (sebelumnya \uf808\uf802 = -12px, geser 1px).
@@ -58,12 +58,19 @@ konfigurasi live kamu yang SUDAH dipatch dan SIAP TIMPA:
    * rtp.yml: ditambah tombol NETHER (slot 11 -> betterrtp world world_nether) &
      THE END (slot 15 -> betterrtp world world_the_end), sesuai WorldType di BetterRTP.
      Tombol OVERWORLD asli di slot 13 tetap persis sama.
- - EconomyShopGUI v7 (7 kategori + 7 shop + config.yml + lang-en.yml):
-   * lang-en.yml: inventory-main-shop-title -> shop_sections_3 (3 baris),
-     sellgui -> generic_6, layar buy/sell/stacks -> confirm (3 baris).
-   * sections/*.yml & shops/*.yml -> shop_section (6 baris); harga & slot produk 100% utuh.
-   * Filler kaca -> AIR agar parchment tampil bersih di Java DAN Bedrock/HP.
-   * Nav-bar (saldo, prev, back, next, info) pas dengan bingkai kayu baris bawah.
+ - EconomyShopGUI v7 (7 kategori + 7 shop + config.yml + lang-en.yml) — UKURAN PRESISI LIVE:
+   * /shop utama (main-menu.gui-rows: 3) -> shop_sections_3 (3 baris):
+     7 bingkai kategori di baris tengah kolom 1..7 + 5 bingkai nav bawah kolom 0,2,4,6,8.
+   * 6 kategori asli (Farming, Food, Miscellaneous, MobsDrop, Ores, Tools) memakai
+     pages.*.gui-rows: 3 -> shop_category_3 (3 baris: 7 produk baris tengah kolom 1..7
+     + nav bawah saldo/prev/back/next/info di kolom 0,2,4,6,8).
+   * Kategori Test (tanpa gui-rows, slot maks 27) -> shop_category_4 (4 baris).
+   * Layar beli/jual/beli-per-stack (menu-size: 3, slot 0-indexed) -> confirm (3 baris):
+     4=stacks/jual-semua, 9-11=-32/-16/-1, 13=item terpilih, 15-17=+1/+8/+16,
+     baris bawah 21=Kembali, 22=Ganti Beli/Jual, 23=Konfirmasi.
+   * /sellgui (gui-rows: 6) -> sellgui (6 baris: baris 0..4 bebas taruh barang + rel bawah).
+   * shops/*.yml TIDAK disuntikkan title palsu; harga, slot & gui-rows produk 100% utuh.
+   * Filler kaca -> AIR; ikon nav Java memakai item-model: cipi_gui:<ikon> (ID item CE valid).
 
 CATATAN PENTING LIVE (tidak diubah otomatis demi keamanan):
  - vote.yml tombol 'vote_now' menjalankan '[player] vote' lalu '[close]' di dalam
@@ -119,10 +126,12 @@ CARA MEMAKAI DI DELUXEMENUS LAIN:
   TIDAK membaca MiniMessage <shift:...> -> selalu pakai %shift_raw_-11%.
 
 ECONOMYSHOPGUI (lihat EconomyShopGUI/cipi-esgui-snippet.yml):
-  menu utama 3 baris (lang-en.yml) -> shop_sections_3
-  halaman kategori size 54         -> shop_section (nav live: col0 saldo, col2 prev,
-    col4 back, col6 next, col8 info — slot 1-indexed 1,3,5,7,9 di shops-nav-bar).
-  layar konfirmasi size 27         -> confirm
+  menu utama 3 baris (lang-en.yml)      -> shop_sections_3
+  halaman kategori live 3 baris         -> shop_category_3 (7 produk baris 1 kolom 1..7)
+  halaman kategori Test 4 baris         -> shop_category_4
+  halaman kategori padat 6 baris        -> shop_section (45 produk; nav col 0,2,4,6,8)
+  layar beli/jual/stacks 3 baris        -> confirm (bingkai pas slot live 0-indexed)
+  /sellgui 6 baris                      -> sellgui
 
 DAFTAR UKURAN:
   generic_1..6    -> size 9..54 (grid parchment seragam)
@@ -130,7 +139,9 @@ DAFTAR UKURAN:
   menu_rtp        -> size 27 (live /rtp: header 4, nether 11, overworld 13, end 15, tutup 22)
   menu_warps      -> size 27 (live /warps) | menu_rules -> size 27 (live /rules)
   menu_settings   -> size 27 (live /settings) | menu_socials -> size 27 (live /socials, /store)
-  menu_vote       -> size 27 (live /vote) | shop_sections_3 -> size 27
+  menu_vote       -> size 27 (live /vote) | shop_sections_3 -> size 27 (/shop utama)
+  shop_category_3 -> size 27 (6 kategori ESGUI live) | shop_category_4 -> size 36 (ESGUI Test)
+  sellgui         -> size 54 (/sellgui)
   menu_sub        -> size 36 | menu_store -> size 36 | shop_sections -> size 36
   menu_guide      -> size 36 (live /guide) | menu_stats -> size 36 (live /stats)
   missions        -> size 36 (scroll vertikal Jinno)
