@@ -34,11 +34,12 @@
     "EconomyShopGUI/shops/Tools.yml"
   ],
   "item_swaps": {
+    "back": 8,
     "bed": 1,
     "book": 9,
     "chat": 2,
     "clock": 1,
-    "close": 11,
+    "close": 3,
     "coin": 2,
     "compass": 2,
     "confirm_yes": 1,

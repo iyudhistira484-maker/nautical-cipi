@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -12,7 +13,7 @@ import yaml
 from PIL import Image
 
 import generate_gui
-from tools.apply_cipi_gui import ascii_only, item_commands, pick_dm_layout
+from tools.apply_cipi_gui import ascii_only, item_commands, patch_plugins, pick_dm_layout
 from tools.nautical_gui import (
     ITEM_SPECS,
     _glyph_rows,
@@ -188,7 +189,8 @@ class TestNauticalGuiV39(unittest.TestCase):
         self.assertNotIn("craftengine:", raw)
         doc = yaml.safe_load(raw)
         self.assertEqual(doc["open_command"], commands)
-        self.assertNotIn("menu", commands)
+        for live_cmd in ("crates", "guide", "shop", "warps", "rtp", "vote", "shopkey", "shopneth", "shopspawner"):
+            self.assertNotIn(live_cmd, commands)
         self.assertEqual(doc["size"], size)
         self.assertTrue(doc["menu_title"].startswith(f"&f\uf80a{cp}"))
         claimed: dict[int, str] = {}
@@ -212,7 +214,13 @@ class TestNauticalGuiV39(unittest.TestCase):
 
     def test_09_deluxemenus_demos_disjoint_slots_ascii_commands(self) -> None:
         p = ROOT / "build" / "cipi-gui-pack" / "DeluxeMenus" / "gui_menus" / "cipi_nautical_menu.yml"
-        doc = self._assert_dm_menu(p, ["cipimenu", "menum"], 54, "\uf000")
+        doc = self._assert_dm_menu(p, ["cipimenu", "menum", "menu"], 54, "\uf000")
+        self.assertEqual(doc["items"]["nav_guide"]["left_click_commands"][0], "[openmenu] guide")
+        self.assertEqual(doc["items"]["nav_guide"]["material"], "craftengine-cipi_gui:book")
+        self.assertEqual(doc["items"]["nav_settings"]["left_click_commands"][0], "[openmenu] settings")
+        self.assertEqual(doc["items"]["bar_47"]["left_click_commands"][0], "[player] shop")
+        self.assertEqual(self.layouts["menu_main"].slot_accents[(4, 0)], "gold")
+        self.assertEqual(self.layouts["menu_main"].slot_accents[(4, 4)], "sky")
         for card in ("card_warps", "card_rtp", "card_vote", "card_spawner", "card_store"):
             self.assertEqual(doc["items"][card]["material"], "craftengine-cipi_gui:filler")
             self.assertTrue(doc["items"][card]["hide_tooltip"])
@@ -491,9 +499,21 @@ class TestNauticalGuiV39(unittest.TestCase):
                         if not cmd.strip().lower().startswith("[message]"):
                             self.assertTrue(ascii_only(cmd), f"{f.name}:{iid} non-ASCII cmd {cmd}")
 
+                hub_subs = {"guide", "warps", "rtp", "rules", "settings", "stats", "vote", "socials"}
+                guide_links = {"warps": "[openmenu] warps", "rtp": "[openmenu] rtp", "discord": "[openmenu] socials"}
                 for iid, o_entry in orig["items"].items():
                     n_entry = new["items"][iid]
-                    self.assertEqual(item_commands(n_entry), item_commands(o_entry), f"{f.name}:{iid} commands berubah")
+                    o_cmds = item_commands(o_entry)
+                    n_cmds = item_commands(n_entry)
+                    if iid == "back" and f.stem in hub_subs:
+                        # Intentional hub wiring: '[close]' -> '[openmenu] cipimenu' + arrow icon
+                        self.assertEqual([c.lower() for c in o_cmds if not c.lower().startswith("[sound]")], ["[close]"])
+                        self.assertEqual(n_cmds, ["[openmenu] cipimenu", "[sound] UI_BUTTON_CLICK"])
+                        self.assertEqual(n_entry["material"], "craftengine-cipi_gui:back")
+                    elif f.stem == "guide" and iid in guide_links:
+                        self.assertEqual(n_cmds, [guide_links[iid]])
+                    else:
+                        self.assertEqual(n_cmds, o_cmds, f"{f.name}:{iid} commands berubah")
                     if "click_requirement" in o_entry:
                         self.assertEqual(n_entry["click_requirement"], o_entry["click_requirement"])
                     if "slot" in o_entry:
@@ -509,6 +529,28 @@ class TestNauticalGuiV39(unittest.TestCase):
                     self.assertEqual(new["items"]["nether"]["slot"], 11)
                     self.assertEqual(new["items"]["the_end"]["slot"], 15)
                     self.assertEqual(new["items"]["overworld"]["left_click_commands"], orig["items"]["overworld"]["left_click_commands"])
+
+        # Global [openmenu] link integrity: every target resolves to a registered gui_menus key
+        registered = set(dm_cfg["gui_menus"])
+        for f in sorted((patched / "DeluxeMenus" / "gui_menus").glob("*.yml")):
+            doc = yaml.safe_load(f.read_text(encoding="utf-8"))
+            for iid, entry in doc["items"].items():
+                for cmd in item_commands(entry):
+                    m_open = _re.match(r"^\[openmenu\]\s*([^\s;]+)", cmd.strip(), _re.IGNORECASE)
+                    if m_open:
+                        self.assertIn(m_open.group(1), registered, f"{f.name}:{iid} target {m_open.group(1)} tidak terdaftar")
+        hub = yaml.safe_load((patched / "DeluxeMenus" / "gui_menus" / "cipi_nautical_menu.yml").read_text(encoding="utf-8"))
+        self.assertIn("menu", hub["open_command"])
+
+        # Opt-out flags preserve original '[close]' back buttons & skip '/menu' alias
+        with tempfile.TemporaryDirectory() as tmp:
+            out_opt = Path(tmp) / "optout"
+            patch_plugins(live, out_opt, install_hub=True, add_rtp_worlds=True, wire_hub=False, menu_alias=False)
+            g_opt = yaml.safe_load((out_opt / "DeluxeMenus" / "gui_menus" / "guide.yml").read_text(encoding="utf-8"))
+            self.assertEqual(item_commands(g_opt["items"]["back"]), ["[close]"])
+            self.assertEqual(item_commands(g_opt["items"]["warps"]), ["[player] warps"])
+            h_opt = yaml.safe_load((out_opt / "DeluxeMenus" / "gui_menus" / "cipi_nautical_menu.yml").read_text(encoding="utf-8"))
+            self.assertEqual(h_opt["open_command"], ["cipimenu", "menum"])
 
         # EconomyShopGUI: prices, slots, stack sizes & buy/sell material 100% identical
         for f in sorted((live / "EconomyShopGUI" / "shops").glob("*.yml")):

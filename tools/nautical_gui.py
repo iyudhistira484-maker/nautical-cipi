@@ -383,15 +383,15 @@ def _render_scroll(spec: GuiSpec, img: Image.Image, frame: int) -> None:
                 d.rectangle((cx + 1, cy + 1, cx + 16, cy + 16), fill=WOOD_DEEP)
                 d.line((cx + 1, cy + 16, cx + 16, cy + 16), fill=WOOD_DARK)
 
-    # Regular quilted parchment grid cells
+    # Regular quilted parchment grid cells (explicit slot_accents override flat_slots)
     for r in range(spec.rows):
         for c in range(9):
-            if (c, r) in spec.flat_slots:
+            acc = spec.slot_accents.get((c, r))
+            if (c, r) in spec.flat_slots and not acc:
                 continue
             if spec.bottom_bar and r == spec.rows - 1:
                 continue
             cx, cy = slot_cell_origin(c, r)
-            acc = spec.slot_accents.get((c, r))
             if acc:
                 draw_framed_well(d, cx, cy, acc)
             else:
@@ -576,6 +576,7 @@ def build_layouts() -> dict[str, GuiSpec]:
             SceneCard((100, 65, 169, 109), "dungeon", "SPAWNER", "bottom", "slate"),
             SceneCard((63, 47, 118, 81), "store", "STORE", "top", "rose", raised=True),
         ),
+        slot_accents={(4, 0): "gold", (4, 4): "sky"},  # GUIDE above STORE, SETTINGS below STORE
         bar_wells={(0, 5): "gold", (2, 5): "gold", (4, 5): "lilac", (6, 5): "sky", (8, 5): "rose"},
         overhang_reef=True,
     )

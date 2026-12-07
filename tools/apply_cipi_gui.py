@@ -7,10 +7,12 @@ Usage (from anywhere):
     python3 apply_cipi_gui.py --plugins /path/to/plugins --out /path/out --install-hub --add-rtp-worlds
 
 What it NEVER touches:
-  - open_command / register_command / open_requirement / view_requirement
-  - left/right/shift/middle click commands & click_requirement (pure ASCII preserved)
+  - open_command / register_command / open_requirement / view_requirement of live menus
+  - click_requirement, paid product commands & materials
   - EconomyShopGUI prices, sell/buy multipliers, pages, item slots, stock, permissions
   - Non-chest inventories (hopper/anvil/dropper/crafting) -> skipped & reported
+  - All click commands except the approved hub wiring (back -> [openmenu] cipimenu on 8
+    submenus & [openmenu] links in /guide); pass --no-hub-nav to keep '[close]' verbatim.
 
 What it DOES:
   - Replaces chest menu titles with matching Nautical GUI titles
@@ -116,6 +118,17 @@ LIVE_DM_LAYOUTS: dict[str, str] = {
     "cipi_nautical_menu": "menu_main",
     "cipicrate": "menu_crate",
     "cipi_nautical_crate": "menu_crate",
+}
+
+# Submenus reachable from /cipimenu whose bottom 'back' button returns to the hub
+# (paid shops shopkey/shopneth/shopspawner keep their red-X '[close]' untouched).
+HUB_SUBMENUS = frozenset({"guide", "warps", "rtp", "rules", "settings", "stats", "vote", "socials"})
+
+# /guide buttons that opened other DeluxeMenus via chat '[player] <cmd>' -> direct '[openmenu] <id>'
+GUIDE_DM_LINKS: dict[str, tuple[str, str]] = {
+    "warps": ("warps", "warps"),
+    "rtp": ("rtp", "rtp"),
+    "discord": ("discord", "socials"),
 }
 
 
@@ -296,6 +309,8 @@ def classify_dm_item(entry: dict) -> str | None:
         return None
 
     # 3. Navigation (keep all commands & text!)
+    if "[openmenu] cipimenu" in cmds_lc:
+        return "back"
     if mat in ("BARRIER", "RED_STAINED_GLASS_PANE", "RED_CONCRETE", "RED_WOOL"):
         if any(w in name for w in ("batal", "cancel", "no", "tidak")):
             return "confirm_no"
@@ -499,8 +514,55 @@ def add_rtp_world_buttons(menu: dict, report: PatchReport) -> bool:
     return changed
 
 
-def install_hub_files(dm_dir: Path, report: PatchReport, write) -> None:
-    """Register /cipimenu & /cipicrate in DeluxeMenus/config.yml without overwriting existing IDs."""
+def wire_hub_navigation(menu_name: str, menu: dict, report: PatchReport) -> bool:
+    """Connect live submenus to /cipimenu (explicit opt-out via --no-hub-nav).
+
+    - /guide: '[player] warps|rtp|discord' -> '[openmenu] warps|rtp|socials'
+    - 8 hub submenus: 'back' whose only action is '[close]' -> '[openmenu] cipimenu' + arrow label
+    Never touches paid shops, requirements, or multi-action buttons.
+    """
+    if menu_name not in HUB_SUBMENUS:
+        return False
+    items = menu.get("items")
+    if not isinstance(items, dict):
+        return False
+    changed = False
+
+    if menu_name == "guide":
+        for iid, (old_cmd, target_id) in GUIDE_DM_LINKS.items():
+            entry = items.get(iid)
+            if not isinstance(entry, dict):
+                continue
+            for key in ("left_click_commands", "click_commands"):
+                cmds = entry.get(key)
+                if not isinstance(cmds, list):
+                    continue
+                new_cmds = [
+                    f"[openmenu] {target_id}"
+                    if re.fullmatch(rf"\[player\]\s*/?{re.escape(old_cmd)}", c.strip(), flags=re.IGNORECASE)
+                    else c
+                    for c in cmds
+                ]
+                if new_cmds != cmds:
+                    entry[key] = new_cmds
+                    changed = True
+
+    back = items.get("back")
+    if isinstance(back, dict):
+        non_sound = [c for c in item_commands(back) if not c.strip().lower().startswith("[sound]")]
+        if [c.strip().lower() for c in non_sound] == ["[close]"]:
+            back.pop("click_commands", None)
+            back.pop("right_click_commands", None)
+            back["left_click_commands"] = ["[openmenu] cipimenu", "[sound] UI_BUTTON_CLICK"]
+            back["display_name"] = "&#F472B6&lKEMBALI KE MENU"
+            back["lore"] = ["&#94A3B8Klik untuk kembali ke /menu"]
+            back["material"] = "ARROW"  # ensure classify_dm_item picks the 'back' arrow icon
+            changed = True
+    return changed
+
+
+def install_hub_files(dm_dir: Path, report: PatchReport, write, menu_alias: bool = True) -> None:
+    """Register /cipimenu (/menu alias) & /cipicrate in DeluxeMenus/config.yml without overwriting existing IDs."""
     try:
         import generate_gui  # type: ignore
 
@@ -516,6 +578,7 @@ def install_hub_files(dm_dir: Path, report: PatchReport, write) -> None:
         here = Path(__file__).resolve().parent
         candidates = [
             here / "DeluxeMenus" / "gui_menus",
+            here / "Live-Patched" / "DeluxeMenus" / "gui_menus",
             here.parent / "build" / "cipi-gui-pack" / "DeluxeMenus" / "gui_menus",
         ]
         src_gui = next((c for c in candidates if (c / "cipi_nautical_menu.yml").is_file()), None)
@@ -530,7 +593,11 @@ def install_hub_files(dm_dir: Path, report: PatchReport, write) -> None:
     gui_dir = dm_dir / "gui_menus"
     for menu_id, (src_file, fname) in hub_files.items():
         if src_file.is_file():
-            write(gui_dir / fname, yaml.safe_load(src_file.read_text(encoding="utf-8")))
+            doc = yaml.safe_load(src_file.read_text(encoding="utf-8"))
+            if menu_id == "cipimenu" and not menu_alias:
+                oc = doc.get("open_command", [])
+                doc["open_command"] = [c for c in (oc if isinstance(oc, list) else [oc]) if c != "menu"]
+            write(gui_dir / fname, doc)
             report.changed_files.append(f"DeluxeMenus/gui_menus/{fname}")
 
     cfg_path = dm_dir / "config.yml"
@@ -553,6 +620,8 @@ def patch_deluxemenus(
     small_caps: bool = True,
     install_hub: bool = False,
     add_rtp_worlds: bool = False,
+    wire_hub: bool = True,
+    menu_alias: bool = True,
 ) -> None:
     cfg_path = dm_dir / "config.yml"
     if cfg_path.is_file():
@@ -587,6 +656,8 @@ def patch_deluxemenus(
             if add_rtp_worlds and layout == f"{NS}:menu_rtp":
                 if add_rtp_world_buttons(menu, report):
                     file_changed = True
+            if wire_hub and wire_hub_navigation(menu_name, menu, report):
+                file_changed = True
             menu["menu_title"] = gui_title(layout)
             file_changed = True
 
@@ -616,7 +687,7 @@ def patch_deluxemenus(
             report.changed_files.append(f"DeluxeMenus/{f.relative_to(dm_dir).as_posix()}")
 
     if install_hub:
-        install_hub_files(dm_dir, report, write)
+        install_hub_files(dm_dir, report, write, menu_alias=menu_alias)
 
 
 def pick_esgui_layout(data: dict, default_rows: int = 6, is_sections: bool = False) -> str:
@@ -910,6 +981,8 @@ def patch_plugins(
     small_caps: bool = True,
     install_hub: bool = False,
     add_rtp_worlds: bool = False,
+    wire_hub: bool = True,
+    menu_alias: bool = True,
 ) -> PatchReport:
     """Reusable API used by both CLI and generate_gui.py (deterministic Live-Patched build)."""
     src = src.resolve()
@@ -935,6 +1008,7 @@ def patch_plugins(
         patch_deluxemenus(
             dm, report, write,
             small_caps=small_caps, install_hub=install_hub, add_rtp_worlds=add_rtp_worlds,
+            wire_hub=wire_hub, menu_alias=menu_alias,
         )
     else:
         report.skipped.append("DeluxeMenus/ tidak ditemukan")
@@ -951,8 +1025,10 @@ def main() -> int:
     ap.add_argument("--out", type=Path, help="Folder output (default: <plugins>-cipi-patched)")
     ap.add_argument("--in-place", action="store_true", help="Tulis langsung dengan backup *.bak-cipi per file")
     ap.add_argument("--keep-case", action="store_true", help="Jangan ubah display_name/lore ke full small-caps")
-    ap.add_argument("--install-hub", action="store_true", help="Pasang & daftarkan /cipimenu dan /cipicrate di DeluxeMenus/config.yml")
+    ap.add_argument("--install-hub", action="store_true", help="Pasang & daftarkan /menu (/cipimenu) dan /cipicrate di DeluxeMenus/config.yml")
     ap.add_argument("--add-rtp-worlds", action="store_true", help="Tambahkan tombol Nether & The End di rtp.yml (slot 11 & 15)")
+    ap.add_argument("--no-hub-nav", action="store_true", help="Jangan arahkan tombol back submenu ke /cipimenu (tetap [close])")
+    ap.add_argument("--no-menu-alias", action="store_true", help="Jangan daftarkan alias /menu (hanya /cipimenu & /menum)")
     args = ap.parse_args()
 
     src = args.plugins.resolve()
@@ -965,6 +1041,8 @@ def main() -> int:
         small_caps=not args.keep_case,
         install_hub=args.install_hub,
         add_rtp_worlds=args.add_rtp_worlds,
+        wire_hub=not args.no_hub_nav,
+        menu_alias=not args.no_menu_alias,
     )
     summary = {
         "output_dir": str(dst.resolve()),

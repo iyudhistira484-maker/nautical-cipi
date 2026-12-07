@@ -11,7 +11,10 @@ Sudah diverifikasi tidak mengandung webhook/token/password/API key.
 
 `generate_gui.py` menjalankan `tools/apply_cipi_gui.py` terhadap snapshot ini secara deterministik
 untuk menghasilkan `build/cipi-gui-pack/Live-Patched/` + `dist/CipiSMP-Live-Configs-Patched-v3.9.zip`
-(harga, slot, permission & command asli dijaga 100%; diuji di `tests/test_gui.py::test_15`).
+(harga, slot, permission & command produk dijaga 100%; diuji di `tests/test_gui.py::test_15`).
+Satu-satunya perubahan command yang disetujui pengguna adalah wiring navigasi hub:
+tombol `back` di 8 submenu → `[openmenu] cipimenu`, link `warps`/`rtp`/`discord` di `/guide` → `[openmenu]`,
+dan alias `/menu` pada hub (opt-out: `--no-hub-nav` dan `--no-menu-alias`).
 
 Jika konfigurasi di server berubah lagi nanti, jalankan patcher langsung ke folder `plugins/` terbaru:
 ```bash

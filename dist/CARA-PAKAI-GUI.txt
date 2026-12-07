@@ -42,9 +42,19 @@ konfigurasi live kamu yang SUDAH dipatch dan SIAP TIMPA:
    * Setiap menu punya panel parchment berjudul sendiri dengan bingkai slot berwarna
      yang PAS 1:1 dengan posisi item aslinya (size & slot TIDAK diubah!).
    * Semua kaca stained-glass jadi transparan (craftengine-cipi_gui:filler).
-   * Semua command, permission, harga [takemoney]/eco & lore tetap utuh + full small-caps.
+   * Semua permission, harga [takemoney]/eco & lore tetap utuh + full small-caps.
+   * WIRING HUB (atas permintaanmu):
+     - /menu (alias /cipimenu & /menum) membuka hub utama (MOTD 'Ketik /menu untuk mulai!'
+       sekarang berfungsi; DeluxeMenus otomatis skip jika plugin lain sudah pakai /menu).
+     - Hub: GUIDE buku (slot 4 -> guide) & SETTINGS gear (slot 40 -> settings),
+       BALANCE koin (slot 47 -> /shop), PROFIL (45 -> stats), SHARDS (49 -> /shards),
+       DISCORD (51 -> socials), TUTUP (53 -> close), 5 kartu ilustrasi -> menu live.
+     - Tombol panah 'KEMBALI KE MENU' di 8 submenu (guide, warps, rtp, rules, settings,
+       stats, vote, socials) kembali ke /cipimenu. 3 toko (shopkey/shopneth/shopspawner)
+       tetap tombol merah TUTUP ([close]).
+     - Di /guide: warps, rtp & discord kini memakai [openmenu] langsung (tanpa chat).
    * config.yml: suppress_default_italics: true ditambahkan (sebelumnya belum ada!)
-     + mendaftarkan /cipimenu & /cipicrate tanpa menimpa ID menu yang sudah ada.
+     + mendaftarkan cipimenu & cipicrate tanpa menimpa ID menu yang sudah ada.
    * rtp.yml: ditambah tombol NETHER (slot 11 -> betterrtp world world_nether) &
      THE END (slot 15 -> betterrtp world world_the_end), sesuai WorldType di BetterRTP.
      Tombol OVERWORLD asli di slot 13 tetap persis sama.
@@ -72,7 +82,9 @@ CARA PASANG (PILIH SALAH SATU):
          TIDAK menyentuh database transaksi, cache, atau file bahasa lain).
  OPSI 2 — PATCH CONFIG TERBARU SENDIRI (jika config live berubah lagi nanti):
       python3 apply-cipi-gui.py --plugins /path/to/plugins --out /path/to/plugins-patched --install-hub --add-rtp-worlds
-      (tambahkan --in-place untuk menulis langsung dengan backup otomatis *.bak-cipi)
+      (tambahkan --in-place untuk menulis langsung dengan backup otomatis *.bak-cipi;
+       tambahkan --no-hub-nav bila tombol back ingin tetap [close], atau
+       --no-menu-alias bila /menu sudah dipakai plugin lain)
 
  SETELAH FILE MASUK:
    1. Pastikan di plugins/CraftEngine/config.yml:
@@ -84,7 +96,7 @@ CARA PASANG (PILIH SALAH SATU):
         dm reload
         eshop reload   (atau restart bila ESGUI meminta restart untuk nav/title)
    4. Rejoin -> Accept resource pack -> coba:
-        /cipimenu  /guide  /rtp  /warps  /shop  /shopkey  /shopneth  /shopspawner  /cipicrate
+        /menu  /guide  /rtp  /warps  /shop  /shopkey  /shopneth  /shopspawner  /cipicrate
 
 CATATAN OVERRIDE VANILLA:
   Karena generic_54.png & inventory.png ikut di-reskin, chest biasa di dunia &

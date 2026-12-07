@@ -224,7 +224,7 @@ def write_craftengine_pack(layouts: dict[str, GuiSpec]) -> Path:
 
 
 # ---------------------------------------------------------------------------
-# DeluxeMenus demos (safe commands: /cipimenu & /cipicrate, never hijack live /menu)
+# DeluxeMenus hub (/menu, /cipimenu, /menum) & Kraken Crate (/cipicrate) wired to live menus
 # ---------------------------------------------------------------------------
 
 
@@ -269,7 +269,8 @@ def write_deluxemenus_demo() -> Path:
         ),
         47: _ce_entry(
             "coin", "&#D97706&lʙᴀʟᴀɴᴄᴇ",
-            ["&#64748BSaldo kamu:", "&#D97706$%vault_eco_balance_formatted%"],
+            ["&#64748BSaldo kamu:", "&#D97706$%vault_eco_balance_formatted%", "", "&#D97706▶ Klik untuk buka /shop!"],
+            ["[player] shop", "[sound] UI_BUTTON_CLICK"],
         ),
         49: _ce_entry(
             "shard", "&#7C3AED&lꜱʜᴀʀᴅꜱ",
@@ -315,7 +316,25 @@ def write_deluxemenus_demo() -> Path:
     for slot, entry in bar_buttons.items():
         placed[f"bar_{slot}"] = {"slot": slot, **entry}
 
-    used = set().union(warps_slots, rtp_slots, vote_slots, spawner_slots, store_slots, set(bar_buttons))
+    # Vertical gaps between left/right cards, directly above (4) & below (40) the STORE card
+    placed["nav_guide"] = {
+        "slot": 4,
+        **_ce_entry(
+            "book", "&#D97706&lᴘᴀɴᴅᴜᴀɴ ꜱᴇʀᴠᴇʀ",
+            ["&#64748BAh, rules, rtp, warps & shop", "&#64748Bdalam satu panduan.", "", "&#D97706▶ Klik untuk buka /guide!"],
+            ["[openmenu] guide", "[sound] UI_BUTTON_CLICK"],
+        ),
+    }
+    placed["nav_settings"] = {
+        "slot": 40,
+        **_ce_entry(
+            "settings", "&#0284C7&lᴘᴇɴɢᴀᴛᴜʀᴀɴ",
+            ["&#64748BAtur preferensi akunmu.", "", "&#0284C7▶ Klik untuk buka /settings!"],
+            ["[openmenu] settings", "[sound] UI_BUTTON_CLICK"],
+        ),
+    }
+
+    used = set().union(warps_slots, rtp_slots, vote_slots, spawner_slots, store_slots, set(bar_buttons), {4, 40})
     placed["filler_background"] = {
         "slots": [s for s in range(54) if s not in used],
         "priority": 1,
@@ -327,7 +346,9 @@ def write_deluxemenus_demo() -> Path:
     menu = {
         "menu_title": title_for(f"{NS}:menu_main"),
         # Readable PAPI equivalent: '&f%shift_raw_-11%%image_raw_cipi_gui:menu_main%'
-        "open_command": ["cipimenu", "menum"],
+        # MOTD live menyuruh 'Ketik /menu untuk mulai!'; tidak ada menu DM live lain yang memakai /menu.
+        # DeluxeMenus otomatis melewati alias yang sudah didaftarkan plugin lain (pakai --no-menu-alias bila perlu).
+        "open_command": ["cipimenu", "menum", "menu"],
         "register_command": True,
         "size": 54,
         "update_interval": 20,
@@ -335,8 +356,8 @@ def write_deluxemenus_demo() -> Path:
     }
     out = dm_dir / "cipi_nautical_menu.yml"
     out.write_text(
-        "# CipiSMP Nautical GUI v3.9 (Jinno Server-Selector style) — Demo aman (/cipimenu).\n"
-        "# TIDAK menimpa /menu live. Keempat kartu ilustrasi + kartu STORE di tengah bisa diklik penuh.\n"
+        "# CipiSMP Nautical GUI v3.9 (Jinno Server-Selector style) — Hub utama (/menu, /cipimenu, /menum).\n"
+        "# 5 kartu ilustrasi + GUIDE (slot 4) + SETTINGS (slot 40) + rel navigasi bawah terhubung ke menu live.\n"
         + yaml.safe_dump(menu, allow_unicode=True, sort_keys=False, width=140),
         encoding="utf-8",
     )
@@ -577,6 +598,7 @@ STACK_COUNTS: dict[tuple[int, int], str] = {
 }
 
 MAIN_BAR_CYCLE: dict[tuple[int, int], str] = {
+    (4, 0): "book", (4, 4): "settings",
     (0, 5): "profile", (2, 5): "coin", (4, 5): "shard", (6, 5): "discord", (8, 5): "close",
 }
 CRATE_CYCLE: dict[tuple[int, int], str] = {
@@ -693,7 +715,7 @@ def render_previews(layouts: dict[str, GuiSpec], live_dir: Path | None = None) -
         guide_icons = {}
     scene_guide = _compose_menu_scene(guide_spec, frame=0, slot_items=guide_icons, gen54=gen54)
     guide_path = DIST / "preview-gui-guide.png"
-    _frame_card(scene_guide, "LIVE /GUIDE - PANDUAN SERVER (4 BARIS)", "SLOT & COMMAND LIVE UTUH + BINGKAI WARNA PRESISI").convert("RGB").save(guide_path, optimize=True)
+    _frame_card(scene_guide, "LIVE /GUIDE - PANDUAN SERVER (4 BARIS)", "SLOT LIVE PRESISI + PANAH KEMBALI KE /MENU").convert("RGB").save(guide_path, optimize=True)
 
     # 7. Island Missions vertical scroll (Jinno right panel) + outer reef overhang
     missions_spec = layouts["missions_6"]
@@ -764,9 +786,19 @@ konfigurasi live kamu yang SUDAH dipatch dan SIAP TIMPA:
    * Setiap menu punya panel parchment berjudul sendiri dengan bingkai slot berwarna
      yang PAS 1:1 dengan posisi item aslinya (size & slot TIDAK diubah!).
    * Semua kaca stained-glass jadi transparan (craftengine-cipi_gui:filler).
-   * Semua command, permission, harga [takemoney]/eco & lore tetap utuh + full small-caps.
+   * Semua permission, harga [takemoney]/eco & lore tetap utuh + full small-caps.
+   * WIRING HUB (atas permintaanmu):
+     - /menu (alias /cipimenu & /menum) membuka hub utama (MOTD 'Ketik /menu untuk mulai!'
+       sekarang berfungsi; DeluxeMenus otomatis skip jika plugin lain sudah pakai /menu).
+     - Hub: GUIDE buku (slot 4 -> guide) & SETTINGS gear (slot 40 -> settings),
+       BALANCE koin (slot 47 -> /shop), PROFIL (45 -> stats), SHARDS (49 -> /shards),
+       DISCORD (51 -> socials), TUTUP (53 -> close), 5 kartu ilustrasi -> menu live.
+     - Tombol panah 'KEMBALI KE MENU' di 8 submenu (guide, warps, rtp, rules, settings,
+       stats, vote, socials) kembali ke /cipimenu. 3 toko (shopkey/shopneth/shopspawner)
+       tetap tombol merah TUTUP ([close]).
+     - Di /guide: warps, rtp & discord kini memakai [openmenu] langsung (tanpa chat).
    * config.yml: suppress_default_italics: true ditambahkan (sebelumnya belum ada!)
-     + mendaftarkan /cipimenu & /cipicrate tanpa menimpa ID menu yang sudah ada.
+     + mendaftarkan cipimenu & cipicrate tanpa menimpa ID menu yang sudah ada.
    * rtp.yml: ditambah tombol NETHER (slot 11 -> betterrtp world world_nether) &
      THE END (slot 15 -> betterrtp world world_the_end), sesuai WorldType di BetterRTP.
      Tombol OVERWORLD asli di slot 13 tetap persis sama.
@@ -794,7 +826,9 @@ CARA PASANG (PILIH SALAH SATU):
          TIDAK menyentuh database transaksi, cache, atau file bahasa lain).
  OPSI 2 — PATCH CONFIG TERBARU SENDIRI (jika config live berubah lagi nanti):
       python3 apply-cipi-gui.py --plugins /path/to/plugins --out /path/to/plugins-patched --install-hub --add-rtp-worlds
-      (tambahkan --in-place untuk menulis langsung dengan backup otomatis *.bak-cipi)
+      (tambahkan --in-place untuk menulis langsung dengan backup otomatis *.bak-cipi;
+       tambahkan --no-hub-nav bila tombol back ingin tetap [close], atau
+       --no-menu-alias bila /menu sudah dipakai plugin lain)
 
  SETELAH FILE MASUK:
    1. Pastikan di plugins/CraftEngine/config.yml:
@@ -806,7 +840,7 @@ CARA PASANG (PILIH SALAH SATU):
         dm reload
         eshop reload   (atau restart bila ESGUI meminta restart untuk nav/title)
    4. Rejoin -> Accept resource pack -> coba:
-        /cipimenu  /guide  /rtp  /warps  /shop  /shopkey  /shopneth  /shopspawner  /cipicrate
+        /menu  /guide  /rtp  /warps  /shop  /shopkey  /shopneth  /shopspawner  /cipicrate
 
 CATATAN OVERRIDE VANILLA:
   Karena generic_54.png & inventory.png ikut di-reskin, chest biasa di dunia &
