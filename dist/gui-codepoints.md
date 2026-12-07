@@ -1,8 +1,9 @@
-# CipiSMP Nautical GUI v3.9 — Codepoint & Item Reference
+# CipiSMP Nautical GUI v3.9 (Jinno-style) — Codepoint & Item Reference
 
-Semua glyph GUI berada di `minecraft:default` font pada **U+F000..U+F01E**,
+Semua glyph GUI berada di `minecraft:default` font pada **U+F000..U+F022** (35 glyph, 14 layout),
 `ascent: 18`, `height: 32 + 18*rows`, offset **`<shift:-11>`** (`\uf808\uf802`).
-Tidak bentrok dengan rank `E700..E720`, CE spacer `E200+`, emoji `E000+`, atau offset `F800+`.
+Tekstur di `cipi_gui:font/gui_v39b/`. Inventory bawah & hotbar berasal dari override
+`assets/minecraft/textures/gui/container/generic_54.png` (Java + CE BedrockGuiGenerator).
 
 | Image ID | Char | Rows | Frame | Title (DeluxeMenus / ESGUI) |
 |---|---|---:|---:|---|
@@ -10,33 +11,37 @@ Tidak bentrok dengan rank `E700..E720`, CE spacer `E200+`, emoji `E000+`, atau o
 | `cipi_gui:menu_main_f1` | `U+F001` | 6 (size 54) | 1 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_main_f1%` |
 | `cipi_gui:menu_main_f2` | `U+F002` | 6 (size 54) | 2 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_main_f2%` |
 | `cipi_gui:menu_main_f3` | `U+F003` | 6 (size 54) | 3 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_main_f3%` |
-| `cipi_gui:menu_sub` | `U+F004` | 4 (size 36) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_sub%` |
-| `cipi_gui:menu_sub_f1` | `U+F005` | 4 (size 36) | 1 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_sub_f1%` |
-| `cipi_gui:menu_sub_f2` | `U+F006` | 4 (size 36) | 2 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_sub_f2%` |
-| `cipi_gui:menu_sub_f3` | `U+F007` | 4 (size 36) | 3 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_sub_f3%` |
-| `cipi_gui:menu_store` | `U+F008` | 4 (size 36) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_store%` |
-| `cipi_gui:menu_store_f1` | `U+F009` | 4 (size 36) | 1 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_store_f1%` |
-| `cipi_gui:menu_store_f2` | `U+F00A` | 4 (size 36) | 2 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_store_f2%` |
-| `cipi_gui:menu_store_f3` | `U+F00B` | 4 (size 36) | 3 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_store_f3%` |
-| `cipi_gui:shop_sections` | `U+F00C` | 4 (size 36) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_sections%` |
-| `cipi_gui:shop_sections_f1` | `U+F00D` | 4 (size 36) | 1 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_sections_f1%` |
-| `cipi_gui:shop_sections_f2` | `U+F00E` | 4 (size 36) | 2 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_sections_f2%` |
-| `cipi_gui:shop_sections_f3` | `U+F00F` | 4 (size 36) | 3 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_sections_f3%` |
-| `cipi_gui:shop_section` | `U+F010` | 6 (size 54) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_section%` |
-| `cipi_gui:shop_section_f1` | `U+F011` | 6 (size 54) | 1 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_section_f1%` |
-| `cipi_gui:shop_section_f2` | `U+F012` | 6 (size 54) | 2 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_section_f2%` |
-| `cipi_gui:shop_section_f3` | `U+F013` | 6 (size 54) | 3 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_section_f3%` |
-| `cipi_gui:confirm` | `U+F014` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:confirm%` |
-| `cipi_gui:confirm_f1` | `U+F015` | 3 (size 27) | 1 | `&f%shift_raw_-11%%image_raw_cipi_gui:confirm_f1%` |
-| `cipi_gui:confirm_f2` | `U+F016` | 3 (size 27) | 2 | `&f%shift_raw_-11%%image_raw_cipi_gui:confirm_f2%` |
-| `cipi_gui:confirm_f3` | `U+F017` | 3 (size 27) | 3 | `&f%shift_raw_-11%%image_raw_cipi_gui:confirm_f3%` |
-| `cipi_gui:generic_1` | `U+F018` | 1 (size 9) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:generic_1%` |
-| `cipi_gui:generic_2` | `U+F019` | 2 (size 18) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:generic_2%` |
-| `cipi_gui:generic_3` | `U+F01A` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:generic_3%` |
-| `cipi_gui:generic_4` | `U+F01B` | 4 (size 36) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:generic_4%` |
-| `cipi_gui:generic_5` | `U+F01C` | 5 (size 45) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:generic_5%` |
-| `cipi_gui:generic_6` | `U+F01D` | 6 (size 54) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:generic_6%` |
-| `cipi_gui:shop_sections_3` | `U+F01E` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_sections_3%` |
+| `cipi_gui:menu_crate` | `U+F004` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_crate%` |
+| `cipi_gui:menu_crate_f1` | `U+F005` | 3 (size 27) | 1 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_crate_f1%` |
+| `cipi_gui:menu_crate_f2` | `U+F006` | 3 (size 27) | 2 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_crate_f2%` |
+| `cipi_gui:menu_crate_f3` | `U+F007` | 3 (size 27) | 3 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_crate_f3%` |
+| `cipi_gui:menu_sub` | `U+F008` | 4 (size 36) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_sub%` |
+| `cipi_gui:menu_sub_f1` | `U+F009` | 4 (size 36) | 1 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_sub_f1%` |
+| `cipi_gui:menu_sub_f2` | `U+F00A` | 4 (size 36) | 2 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_sub_f2%` |
+| `cipi_gui:menu_sub_f3` | `U+F00B` | 4 (size 36) | 3 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_sub_f3%` |
+| `cipi_gui:menu_store` | `U+F00C` | 4 (size 36) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_store%` |
+| `cipi_gui:menu_store_f1` | `U+F00D` | 4 (size 36) | 1 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_store_f1%` |
+| `cipi_gui:menu_store_f2` | `U+F00E` | 4 (size 36) | 2 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_store_f2%` |
+| `cipi_gui:menu_store_f3` | `U+F00F` | 4 (size 36) | 3 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_store_f3%` |
+| `cipi_gui:shop_sections` | `U+F010` | 4 (size 36) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_sections%` |
+| `cipi_gui:shop_sections_f1` | `U+F011` | 4 (size 36) | 1 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_sections_f1%` |
+| `cipi_gui:shop_sections_f2` | `U+F012` | 4 (size 36) | 2 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_sections_f2%` |
+| `cipi_gui:shop_sections_f3` | `U+F013` | 4 (size 36) | 3 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_sections_f3%` |
+| `cipi_gui:shop_section` | `U+F014` | 6 (size 54) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_section%` |
+| `cipi_gui:shop_section_f1` | `U+F015` | 6 (size 54) | 1 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_section_f1%` |
+| `cipi_gui:shop_section_f2` | `U+F016` | 6 (size 54) | 2 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_section_f2%` |
+| `cipi_gui:shop_section_f3` | `U+F017` | 6 (size 54) | 3 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_section_f3%` |
+| `cipi_gui:confirm` | `U+F018` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:confirm%` |
+| `cipi_gui:confirm_f1` | `U+F019` | 3 (size 27) | 1 | `&f%shift_raw_-11%%image_raw_cipi_gui:confirm_f1%` |
+| `cipi_gui:confirm_f2` | `U+F01A` | 3 (size 27) | 2 | `&f%shift_raw_-11%%image_raw_cipi_gui:confirm_f2%` |
+| `cipi_gui:confirm_f3` | `U+F01B` | 3 (size 27) | 3 | `&f%shift_raw_-11%%image_raw_cipi_gui:confirm_f3%` |
+| `cipi_gui:generic_1` | `U+F01C` | 1 (size 9) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:generic_1%` |
+| `cipi_gui:generic_2` | `U+F01D` | 2 (size 18) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:generic_2%` |
+| `cipi_gui:generic_3` | `U+F01E` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:generic_3%` |
+| `cipi_gui:generic_4` | `U+F01F` | 4 (size 36) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:generic_4%` |
+| `cipi_gui:generic_5` | `U+F020` | 5 (size 45) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:generic_5%` |
+| `cipi_gui:generic_6` | `U+F021` | 6 (size 54) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:generic_6%` |
+| `cipi_gui:shop_sections_3` | `U+F022` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_sections_3%` |
 
 ## CraftEngine GUI Items (DeluxeMenus: `craftengine-cipi_gui:<id>`)
 

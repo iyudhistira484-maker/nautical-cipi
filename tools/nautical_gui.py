@@ -1,148 +1,43 @@
-"""Procedural Nautical pixel-art chest GUIs + animated GUI items (Ginko Studio-inspired).
+"""CipiSMP Nautical GUI renderer v3.9 (redesigned to Jinno/Ginko studio pixel-art spec).
 
-Coordinate contract (verified against CraftEngine 26.11 `internal:item_browser`):
-  - Java container title is drawn at (8, 6) in container space.
-  - CraftEngine `<shift:-11>` (raw: \\uf808\\uf802) moves pen to x = 8 - 11 = -3.
-  - Glyph `ascent: 18` places top edge at y = 6 + 7 - 18 = -5.
-  - Therefore container pixel (cx, cy) == PNG pixel (cx + 3, cy + 5).
-  - Slot (col, row) 18x18 cell starts at PNG (11 + 18*col, 23 + 18*row).
-  - The 16x16 item sprite occupies PNG (12 + 18*col .. 27 + 18*col,
-    24 + 18*row .. 39 + 18*row) -> painted with OPAQUE Nautical navy (matching
-    CE 26.11 `internal:item_browser.png`) to hide vanilla gray `generic_54`,
-    while items, stack counts & hover highlights render on a higher stratum.
-    Only outer margins above the finial / below the keel stay transparent.
-  - Canvas: width = 182, height = 32 + 18*rows (3 rows: 86, 4: 104, 5: 122, 6: 140).
+Visual language (hand-placed flat pixel art, ZERO gradient/AI-slop clutter):
+  1. Scroll panels (Server Selector / Island Missions style):
+     warm wooden posts + cream parchment + horizontal roller with gold finial balls
+     + centered wooden sign plaque with flat white pixel text & 1px drop shadow.
+  2. Illustrated scene cards (2x2 + raised center card on /cipimenu):
+     survival house & oak tree, floating skyblock island w/ waterfall, dungeon
+     bars & torch, wool parkour w/ checkered flag, sunset treasure store.
+  3. Kraken Crate panel: dark plum interior wrapped by curling lilac tentacles
+     with pink suckers, kelp, blue tube coral & bubbles rising each frame.
+  4. Real vanilla container overrides (`generic_54.png` + `inventory.png`):
+     wooden shelf + bright cyan water-glass 9x3 player inventory + glowing cyan
+     hotbar tray. Read by BOTH Java and CraftEngine's BedrockGuiGenerator.
 
-Animation strategy (zero screen-reset flicker):
-  - GUI item icons use vanilla item-atlas `.png.mcmeta` vertical strips (64x64 per
-    frame, 8 frames @ frametime 2 = 0.8s loop, nearest-neighbor 4x upscale of 16x16
-    pixel art). Works natively on Java & Bedrock without reopening inventories.
-  - GUI frames have 4 phase variants (`_f0.._f3`) with moving wave crests, pulsing
-    sea lanterns & rivet glints for optional animated-title setups, and `_f0` is
-    used as the static default title.
+Coordinate contract (verified against CE 26.11 `item_browser` & `ChestScreen`):
+  - Container pixel (cx, cy) == title-glyph PNG pixel (cx + 3, cy + 5)
+    using `<shift:-11>` (raw \\uf808\\uf802) and `ascent: 18`.
+  - Chest slot (col, row) 18x18 cell starts at PNG (11 + 18*col, 23 + 18*row);
+    16x16 item rect at PNG (12 + 18*col, 24 + 18*row), always alpha=255.
+  - Wooden shelf between chest & player inventory starts at PNG y = 18*rows + 22
+    == container y = 18*rows + 17 == generic_54.png y = 126.
+  - In generic_54.png bottom section: srcY = containerY + 1, so player inventory
+    16x16 items sit at (8 + 18*c, 141 + 18*r) and hotbar at (8 + 18*c, 199).
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from math import cos, pi, sin
-from typing import Iterable
 
 from PIL import Image, ImageDraw
 
-from .font_5x7 import FONT_5X7, char_width
+from .font_5x7 import FONT_5X7
+from .gui_palette import *  # noqa: F401,F403 — flat studio palette & primitives
+from .gui_palette import RGBA, TRANSPARENT, chamfer_rect, outline_points, rgba
+from .gui_scenes import draw_kraken_decor, draw_scene_card, draw_text_5x5, text_5x5_width
 
-RGBA = tuple[int, int, int, int]
-TRANSPARENT: RGBA = (0, 0, 0, 0)
-
-
-def rgba(hex_color: str, alpha: int = 255) -> RGBA:
-    h = hex_color.lstrip("#")
-    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), alpha)
-
-
-def lerp(a: RGBA, b: RGBA, t: float) -> RGBA:
-    t = max(0.0, min(1.0, t))
-    return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3)) + (  # type: ignore[return-value]
-        round(a[3] + (b[3] - a[3]) * t),
-    )
-
-
-# Nautical CipiSMP GUI palette (aligned with voxel logo + rank rims)
-INK = rgba("#060A14")
-OUTLINE = rgba("#0A1020")
-HULL_DARK = rgba("#0E1628")
-HULL = rgba("#14203A")
-PANEL = rgba("#182642")
-PANEL_LIGHT = rgba("#203154")
-WELL_RIM_HI = rgba("#2E4570")
-WELL_RIM_LO = rgba("#070C18")
-LILAC = rgba("#C084FC")
-PURPLE = rgba("#8B5CF6")
-INDIGO = rgba("#4C3B8F")
-SKY = rgba("#7DD3FC")
-SKY_DEEP = rgba("#38BDF8")
-PINK = rgba("#F472B6")
-PINK_DEEP = rgba("#DB2777")
-ICE = rgba("#F5F3FF")
-GOLD = rgba("#FDE047")
-AMBER = rgba("#F59E0B")
-BRONZE = rgba("#92400E")
-MINT = rgba("#5EEAD4")
-TEAL = rgba("#14B8A6")
-ROSE = rgba("#FB7185")
-ROSE_DEEP = rgba("#BE123C")
-SLATE = rgba("#475569")
-
-ACCENTS: dict[str, tuple[RGBA, RGBA, RGBA]] = {
-    # name: (highlight, mid, deep)
-    "nautical": (SKY, LILAC, PINK),
-    "sky": (ICE, SKY, SKY_DEEP),
-    "lilac": (ICE, LILAC, PURPLE),
-    "pink": (ICE, PINK, PINK_DEEP),
-    "gold": (rgba("#FEF9C3"), GOLD, AMBER),
-    "mint": (rgba("#CCFBF1"), MINT, TEAL),
-    "rose": (rgba("#FFE4E6"), ROSE, ROSE_DEEP),
-    "slate": (rgba("#94A3B8"), SLATE, rgba("#1E293B")),
-}
-
-
-@dataclass(frozen=True)
-class CardPanel:
-    """Decorative multi-slot card spanning cols c0..c1 and rows r0..r1 (inclusive)."""
-
-    c0: int
-    r0: int
-    c1: int
-    r1: int
-    accent: str = "lilac"
-    banner: bool = False
-    # Slots inside the card that hold real items (others can be invisible fillers).
-    open_slots: tuple[tuple[int, int], ...] = ()
-
-
-@dataclass(frozen=True)
-class GuiSpec:
-    key: str
-    rows: int
-    title: str
-    accent: str = "nautical"
-    plaque_accent: str = "gold"
-    finial: str = "anchor"  # anchor | coin | pearl | star | none
-    bottom_bar: bool = True
-    bar_wells: dict[tuple[int, int], str] = field(default_factory=dict)
-    slot_accents: dict[tuple[int, int], str] = field(default_factory=dict)
-    flat_slots: frozenset[tuple[int, int]] = frozenset()
-    cards: tuple[CardPanel, ...] = ()
-    divider_rows: frozenset[int] = frozenset()
-
-    @property
-    def width(self) -> int:
-        return 182
-
-    @property
-    def height(self) -> int:
-        return 32 + 18 * self.rows
-
-    def card_at(self, col: int, row: int) -> CardPanel | None:
-        for card in self.cards:
-            if card.c0 <= col <= card.c1 and card.r0 <= row <= card.r1:
-                return card
-        return None
-
-
-def slot_cell_origin(col: int, row: int) -> tuple[int, int]:
-    return 11 + 18 * col, 23 + 18 * row
-
-
-def slot_item_origin(col: int, row: int) -> tuple[int, int]:
-    return 12 + 18 * col, 24 + 18 * row
-
-
-def text_pixel_width(text: str) -> int:
-    if not text:
-        return 0
-    return sum(char_width(ch) for ch in text) - 1
-
+# ---------------------------------------------------------------------------
+# Text (flat fill + hard 1px drop shadow; optional 4-way outline for dark bg)
+# ---------------------------------------------------------------------------
 
 EXTRA_GLYPHS: dict[str, tuple[str, ...]] = {
     "$": ("00100", "01111", "10100", "01110", "00101", "11110", "00100"),
@@ -158,6 +53,7 @@ EXTRA_GLYPHS: dict[str, tuple[str, ...]] = {
     "?": ("01110", "10001", "00001", "00010", "00100", "00000", "00100"),
     "'": ("1", "1", "0", "0", "0", "0", "0"),
     "_": ("00000", "00000", "00000", "00000", "00000", "00000", "11111"),
+    "%": ("11001", "11010", "00010", "00100", "01000", "01011", "10011"),
 }
 
 
@@ -170,9 +66,7 @@ def _glyph_advance(ch: str) -> int:
     if ch == " ":
         return 4
     rows = _glyph_rows(ch)
-    if not rows:
-        return 6
-    return len(rows[0]) + 1
+    return (len(rows[0]) + 1) if rows else 6
 
 
 def text_pixel_width(text: str) -> int:
@@ -186,21 +80,22 @@ def draw_pixel_text_left(
     x0: int,
     y: int,
     text: str,
-    top: RGBA = ICE,
-    bottom: RGBA = SKY,
-    outline: RGBA | None = INK,
-    shadow: RGBA | None = None,
+    top: RGBA = WHITE,
+    bottom: RGBA | None = None,
+    outline: RGBA | None = None,
+    shadow: RGBA | None = INK,
 ) -> tuple[int, int]:
-    """Draw 5x7 text with LEFT edge at x0 + vertical 2-tone gradient + outline."""
+    """Draw 5x7 pixel text. If `bottom` is None, uses flat `top` color (no gradient)."""
     px = img.load()
     W, H = img.size
+    bottom = top if bottom is None else bottom
 
     def put(xx: int, yy: int, col: RGBA) -> None:
         if 0 <= xx < W and 0 <= yy < H:
             px[xx, yy] = col
 
     if outline is not None:
-        cx_cur = x0
+        cur = x0
         for ch in text:
             rows = _glyph_rows(ch)
             if rows:
@@ -208,28 +103,30 @@ def draw_pixel_text_left(
                     for rx, bit in enumerate(row):
                         if bit == "1":
                             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                                put(cx_cur + rx + dx, y + ry + dy, outline)
-            cx_cur += _glyph_advance(ch)
+                                put(cur + rx + dx, y + ry + dy, outline)
+            cur += _glyph_advance(ch)
     if shadow is not None:
-        cx_cur = x0
+        cur = x0
         for ch in text:
             rows = _glyph_rows(ch)
             if rows:
                 for ry, row in enumerate(rows):
                     for rx, bit in enumerate(row):
                         if bit == "1":
-                            put(cx_cur + rx + 1, y + ry + 1, shadow)
-            cx_cur += _glyph_advance(ch)
-    cx_cur = x0
+                            put(cur + rx + 1, y + ry + 1, shadow)
+            cur += _glyph_advance(ch)
+    cur = x0
     for ch in text:
         rows = _glyph_rows(ch)
         if rows:
             for ry, row in enumerate(rows):
-                col = lerp(top, bottom, ry / 6.0)
+                col = top if bottom == top else (
+                    top if ry < 3 else bottom
+                )
                 for rx, bit in enumerate(row):
                     if bit == "1":
-                        put(cx_cur + rx, y + ry, col)
-        cx_cur += _glyph_advance(ch)
+                        put(cur + rx, y + ry, col)
+        cur += _glyph_advance(ch)
     return x0, x0 + text_pixel_width(text) - 1
 
 
@@ -238,562 +135,606 @@ def draw_pixel_text(
     cx: int,
     y: int,
     text: str,
-    top: RGBA = ICE,
-    bottom: RGBA = SKY,
-    outline: RGBA | None = INK,
-    shadow: RGBA | None = None,
+    top: RGBA = WHITE,
+    bottom: RGBA | None = None,
+    outline: RGBA | None = None,
+    shadow: RGBA | None = INK,
 ) -> tuple[int, int]:
-    """Draw 5x7 text centered at cx with vertical 2-tone gradient + outline."""
     w = text_pixel_width(text)
     return draw_pixel_text_left(img, cx - w // 2, y, text, top=top, bottom=bottom, outline=outline, shadow=shadow)
 
 
 # ---------------------------------------------------------------------------
-# Pixel primitives
+# Slot & frame geometry
 # ---------------------------------------------------------------------------
 
 
-def chamfer_rect(
-    draw: ImageDraw.ImageDraw,
-    x0: int,
-    y0: int,
-    x1: int,
-    y1: int,
-    cut: int,
-    fill: RGBA,
-) -> None:
-    if x1 < x0 or y1 < y0:
+def slot_cell_origin(col: int, row: int) -> tuple[int, int]:
+    return 11 + 18 * col, 23 + 18 * row
+
+
+def slot_item_origin(col: int, row: int) -> tuple[int, int]:
+    return 12 + 18 * col, 24 + 18 * row
+
+
+def shelf_png_y(rows: int) -> int:
+    return 18 * rows + 22
+
+
+@dataclass(frozen=True)
+class SceneCard:
+    box: tuple[int, int, int, int]  # x0, y0, x1, y1 in PNG coords
+    scene: str
+    label: str
+    label_pos: str = "top"
+    rim: str = "sky"
+    raised: bool = False
+
+
+@dataclass(frozen=True)
+class GuiSpec:
+    key: str
+    rows: int
+    title: str
+    theme: str = "scroll"  # scroll | kraken
+    accent: str = "wood"
+    plaque_accent: str = "wood"
+    finial: str = "ball"
+    bottom_bar: bool = False
+    bar_wells: dict[tuple[int, int], str] = field(default_factory=dict)
+    slot_accents: dict[tuple[int, int], str] = field(default_factory=dict)
+    flat_slots: frozenset[tuple[int, int]] = frozenset()
+    scenes: tuple[SceneCard, ...] = ()
+
+    @property
+    def width(self) -> int:
+        return 182
+
+    @property
+    def height(self) -> int:
+        return 32 + 18 * self.rows
+
+
+# ---------------------------------------------------------------------------
+# Studio pixel-art components
+# ---------------------------------------------------------------------------
+
+
+def draw_wood_post(img: Image.Image, x0: int, x1: int, y0: int, y1: int, seam_step: int = 18) -> None:
+    d = ImageDraw.Draw(img)
+    d.rectangle((x0, y0, x1, y1), fill=WOOD_OUTLINE)
+    if x1 - x0 < 3:
         return
-    pts = [
-        (x0 + cut, y0),
-        (x1 - cut, y0),
-        (x1, y0 + cut),
-        (x1, y1 - cut),
-        (x1 - cut, y1),
-        (x0 + cut, y1),
-        (x0, y1 - cut),
-        (x0, y0 + cut),
-    ]
-    draw.polygon(pts, fill=fill)
+    d.rectangle((x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill=WOOD_MID)
+    d.line((x0 + 1, y0 + 1, x0 + 1, y1 - 1), fill=WOOD_HI)
+    d.line((x0 + 2, y0 + 1, x0 + 2, y1 - 1), fill=WOOD_HI)
+    d.line((x1 - 2, y0 + 1, x1 - 2, y1 - 1), fill=WOOD_DARK)
+    d.line((x1 - 1, y0 + 1, x1 - 1, y1 - 1), fill=WOOD_DARK)
+    for sy in range(y0 + seam_step - 1, y1 - 1, seam_step):
+        d.line((x0 + 1, sy, x1 - 1, sy), fill=WOOD_DEEP)
+        d.line((x0 + 1, sy + 1, x1 - 1, sy + 1), fill=WOOD_HI)
 
 
-def draw_rivet(draw: ImageDraw.ImageDraw, x: int, y: int, glint: bool = False) -> None:
-    draw.point((x, y), fill=INK)
-    draw.point((x + 1, y), fill=INK)
-    draw.point((x, y + 1), fill=INK)
-    draw.point((x + 1, y + 1), fill=INK)
-    draw.point((x, y + 1), fill=AMBER)
-    draw.point((x + 1, y + 1), fill=BRONZE)
-    draw.point((x + 1, y), fill=GOLD)
-    draw.point((x, y), fill=ICE if glint else GOLD)
+def draw_wood_shelf(d: ImageDraw.ImageDraw, x0: int, x1: int, y: int, height: int = 5) -> None:
+    """Horizontal wooden beam with overhang & vertical plank seams."""
+    d.line((x0 + 2, y, x1 - 2, y), fill=WOOD_OUTLINE)
+    d.line((x0 + 1, y + 1, x1 - 1, y + 1), fill=WOOD_HI)
+    if height >= 4:
+        d.rectangle((x0, y + 2, x1, y + height - 2), fill=WOOD_MID)
+        for sx in range(x0 + 14, x1 - 4, 18):
+            d.line((sx, y + 2, sx, y + height - 2), fill=WOOD_DARK)
+            if sx + 1 < x1:
+                d.point((sx + 1, y + 2), fill=WOOD_HI)
+        d.line((x0, y + height - 2, x1, y + height - 2), fill=WOOD_DARK)
+    d.line((x0 + 1, y + height - 1, x1 - 1, y + height - 1), fill=WOOD_OUTLINE)
+    d.point((x0, y + 1), fill=WOOD_OUTLINE)
+    d.point((x1, y + 1), fill=WOOD_OUTLINE)
+    d.point((x0, y + height - 1), fill=WOOD_OUTLINE)
+    d.point((x1, y + height - 1), fill=WOOD_OUTLINE)
 
 
-def draw_sparkle(draw: ImageDraw.ImageDraw, x: int, y: int, col: RGBA = ICE, big: bool = False) -> None:
-    r = 2 if big else 1
-    draw.point((x, y), fill=ICE)
-    for d in range(1, r + 1):
-        c = col if d == 1 else lerp(col, TRANSPARENT, 0.35)
-        draw.point((x - d, y), fill=c)
-        draw.point((x + d, y), fill=c)
-        draw.point((x, y - d), fill=c)
-        draw.point((x, y + d), fill=c)
+GOLD_BALL_ROWS = (
+    "...OOO...",
+    ".OHHHMMO.",
+    ".OHHHMMM.",
+    "OHHHHMMML",
+    "OHHHMMMML",
+    "OHMMMMMLL",
+    ".OMMMMLL.",
+    ".OMMMLLD.",
+    "...OOO...",
+)
 
 
-def draw_wave_band(
-    img: Image.Image,
-    x0: int,
-    x1: int,
-    y_base: int,
-    phase: int,
-    c1: RGBA = MINT,
-    c2: RGBA = SKY,
-) -> None:
-    """1px cresting pixel wave with 8px horizontal period (4-phase loop)."""
+def draw_gold_ball(img: Image.Image, x: int, y: int, frame: int = 0) -> None:
     px = img.load()
-    W, H = img.size
-    offsets = (0, -1, -1, 0, 0, 1, 1, 0)
-    for x in range(max(0, x0), min(W - 1, x1) + 1):
-        idx = (x + phase * 2) % 8
-        y = y_base + offsets[idx]
-        t = ((x + phase * 2) % 16) / 15.0
-        col = lerp(c1, c2, t)
-        if 0 <= y < H:
-            px[x, y] = col
-        if offsets[idx] == -1 and 0 <= y + 1 < H:
-            px[x, y + 1] = lerp(col, HULL_DARK, 0.45)
+    cmap = {"O": WOOD_OUTLINE, "H": GOLD_HI, "M": GOLD_MID, "L": GOLD_LO, "D": GOLD_DEEP}
+    for ry, row in enumerate(GOLD_BALL_ROWS):
+        for rx, ch in enumerate(row):
+            if ch != ".":
+                px[x + rx, y + ry] = cmap[ch]
+    # 1px crisp white glint shifts around upper-left highlight per frame
+    glints = ((3, 2), (4, 1), (5, 2), (4, 3))
+    gx, gy = glints[frame % 4]
+    px[x + gx, y + gy] = WHITE
 
 
-def draw_rope(draw: ImageDraw.ImageDraw, x0: int, x1: int, y: int, sag: int = 2) -> None:
-    """Draped nautical rope between x0..x1."""
-    span = max(1, x1 - x0)
-    for x in range(x0, x1 + 1):
-        t = (x - x0) / span
-        yy = y + round(sag * sin(pi * t))
-        col = GOLD if (x // 2) % 2 == 0 else AMBER
-        draw.point((x, yy), fill=col)
-        draw.point((x, yy + 1), fill=BRONZE)
+def draw_wood_sign(img: Image.Image, cx: int, y0: int, title: str, metal: bool = False) -> None:
+    d = ImageDraw.Draw(img)
+    tw = text_pixel_width(title)
+    pw = max(62, tw + 16)
+    x0, x1 = cx - pw // 2, cx - pw // 2 + pw
+    y1 = y0 + 13
+    if metal:
+        out, hi, fill, lo, sh = KRAKEN_OUTLINE, METAL_HI, rgba("#2A213D"), METAL_LO, INK
+    else:
+        out, hi, fill, lo, sh = WOOD_OUTLINE, SIGN_HI, SIGN_FILL, SIGN_LO, WOOD_OUTLINE
+    d.rectangle((x0, y0, x1, y1), fill=out)
+    d.rectangle((x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill=fill)
+    d.line((x0 + 1, y0 + 1, x1 - 1, y0 + 1), fill=hi)
+    d.line((x0 + 1, y0 + 1, x0 + 1, y1 - 1), fill=hi)
+    d.line((x0 + 1, y1 - 1, x1 - 1, y1 - 1), fill=lo)
+    d.line((x1 - 1, y0 + 1, x1 - 1, y1 - 1), fill=lo)
+    # 2 small nails at far left/right of sign
+    nail_hi = GOLD_MID if not metal else METAL_HI
+    nail_lo = GOLD_DEEP if not metal else METAL_LO
+    for nx in (x0 + 3, x1 - 4):
+        d.point((nx, y0 + 6), fill=nail_hi)
+        d.point((nx + 1, y0 + 7), fill=nail_lo)
+        d.point((nx + 1, y0 + 6), fill=nail_lo)
+        d.point((nx, y0 + 7), fill=nail_lo)
+    draw_pixel_text(img, cx, y0 + 3, title, top=WHITE, bottom=None, outline=None, shadow=sh)
+
+
+def draw_scroll_header(img: Image.Image, title: str, frame: int = 0) -> None:
+    d = ImageDraw.Draw(img)
+    W = img.width
+    # Roller cylinder
+    rx0, rx1 = 9, W - 10
+    d.rectangle((rx0, 6, rx1, 12), fill=ROLL_OUTLINE)
+    d.line((rx0 + 1, 7, rx1 - 1, 7), fill=ROLL_HI)
+    d.line((rx0 + 1, 8, rx1 - 1, 8), fill=ROLL_HI)
+    d.line((rx0 + 1, 9, rx1 - 1, 9), fill=ROLL_MID)
+    d.line((rx0 + 1, 10, rx1 - 1, 10), fill=ROLL_LO)
+    d.line((rx0 + 1, 11, rx1 - 1, 11), fill=ROLL_LO)
+    # End caps
+    for cap_x in (rx0, rx1 - 1):
+        d.line((cap_x, 7, cap_x, 11), fill=PARCH_SHADE)
+    # Gold finial balls on both ends
+    draw_gold_ball(img, 2, 5, frame)
+    draw_gold_ball(img, W - 11, 5, (frame + 2) % 4)
+    # Centered wooden title sign sits on top of roller
+    draw_wood_sign(img, W // 2, 1, title)
+
+
+def draw_parchment_cell(d: ImageDraw.ImageDraw, cx: int, cy: int) -> None:
+    """Quilted cream parchment tile (Island Missions style)."""
+    d.rectangle((cx, cy, cx + 17, cy + 17), fill=PARCH_SLOT)
+    d.line((cx, cy, cx + 16, cy), fill=PARCH_GRID)
+    d.line((cx, cy, cx, cy + 16), fill=PARCH_GRID)
+    d.line((cx + 1, cy + 17, cx + 17, cy + 17), fill=PARCH_HI)
+    d.line((cx + 17, cy + 1, cx + 17, cy + 17), fill=PARCH_HI)
+
+
+def draw_framed_well(d: ImageDraw.ImageDraw, cx: int, cy: int, accent: str = "wood") -> None:
+    """Button well with restrained colored rim (NO neon corner brackets)."""
+    hi, mid, deep = RAMP.get(accent, RAMP["wood"])
+    d.rectangle((cx, cy, cx + 17, cy + 17), fill=PARCH_SLOT)
+    d.line((cx, cy, cx + 17, cy), fill=deep)
+    d.line((cx, cy, cx, cy + 17), fill=deep)
+    d.line((cx, cy + 17, cx + 17, cy + 17), fill=mid)
+    d.line((cx + 17, cy, cx + 17, cy + 17), fill=mid)
+    d.point((cx + 1, cy + 1), fill=hi if accent != "wood" else WOOD_HI)
+
+
+def draw_aqua_cell(d: ImageDraw.ImageDraw, cx: int, cy: int, hotbar: bool = False, variant: int = 0) -> None:
+    """18x18 cyan water-glass slot (item occupies cx+1..cx+16, cy+1..cy+16)."""
+    fill = rgba("#1C89C6") if hotbar else AQUA_FILL
+    line = rgba("#0E9BC7") if hotbar else AQUA_LINE
+    d.rectangle((cx, cy, cx + 17, cy + 17), fill=fill)
+    d.line((cx, cy, cx + 17, cy), fill=line)
+    d.line((cx, cy, cx, cy + 17), fill=line)
+    # 1px inner bevel around 16x16 item area
+    d.line((cx + 1, cy + 1, cx + 15, cy + 1), fill=AQUA_BEVEL)
+    d.line((cx + 1, cy + 1, cx + 1, cy + 15), fill=AQUA_BEVEL)
+    d.line((cx + 2, cy + 16, cx + 16, cy + 16), fill=AQUA_LO)
+    d.line((cx + 16, cy + 2, cx + 16, cy + 16), fill=AQUA_LO)
+    # Varied water caustics (not stamped identically on every slot)
+    v = variant % 4
+    if v == 0:
+        d.point((cx + 3, cy + 12), fill=AQUA_CAUSTIC)
+        d.point((cx + 4, cy + 11), fill=AQUA_CAUSTIC)
+        d.point((cx + 12, cy + 4), fill=AQUA_CAUSTIC)
+    elif v == 1:
+        d.line((cx + 10, cy + 12, cx + 12, cy + 12), fill=AQUA_CAUSTIC)
+        d.point((cx + 4, cy + 5), fill=AQUA_CAUSTIC)
+    elif v == 2:
+        d.point((cx + 11, cy + 6), fill=AQUA_CAUSTIC)
+        d.point((cx + 12, cy + 5), fill=AQUA_CAUSTIC)
 
 
 # ---------------------------------------------------------------------------
-# Chest GUI frame renderer
+# Chest title-glyph renderer
 # ---------------------------------------------------------------------------
 
 
-WELL_FILL = rgba("#0B1324")
-CARD_WELL_FILL = rgba("#0D172D")
-
-
-def fill_slot_interiors(img: Image.Image, spec: GuiSpec) -> None:
-    """Paint opaque Nautical interiors inside all 16x16 slot rects.
-
-    Verified against CraftEngine 26.11 `internal:item_browser.png` (whose slot
-    interiors are 100% opaque RGBA=255): on modern Java `renderLabels` draws OVER
-    vanilla gray `generic_54` while item stacks, counts & slot highlight render on
-    a higher stratum; on Bedrock CE swaps `container_<rows>.png` for a transparent
-    layer and draws this `ui_image` at `bedrock.title.layer: 1` beneath items.
-    Transparent pixels are kept ONLY outside the chest hull (top finial margin,
-    chamfered corners, and below the keel) so player inventory is never covered.
-    """
-    draw = ImageDraw.Draw(img)
-    for r in range(spec.rows):
-        for c in range(9):
-            ix, iy = slot_item_origin(c, r)
-            x1, y1 = ix + 15, iy + 15
-            card = spec.card_at(c, r)
-            if card is not None:
-                if (c, r) in card.open_slots:
-                    draw.rectangle((ix, iy, x1, y1), fill=CARD_WELL_FILL)
-                    draw.line((ix, iy, x1, iy), fill=INK)
-                    draw.line((ix, iy, ix, y1), fill=INK)
-                    draw.line((ix, y1, x1, y1), fill=WELL_RIM_HI)
-                else:
-                    # Continue smooth card sheen inside non-clickable card cells
-                    cell_top = slot_cell_origin(card.c0, card.r0)[1]
-                    cell_bot = slot_cell_origin(card.c1, card.r1)[1] + 17
-                    for yy in range(iy, y1 + 1):
-                        t = (yy - cell_top) / max(1, cell_bot - cell_top)
-                        draw.line((ix, yy, x1, yy), fill=lerp(PANEL_LIGHT, HULL, t))
-            elif spec.bottom_bar and r == spec.rows - 1 and (c, r) not in spec.bar_wells:
-                draw.rectangle((ix, iy, x1, y1), fill=HULL)
-            elif (c, r) in spec.flat_slots:
-                draw.rectangle((ix, iy, x1, y1), fill=HULL_DARK)
-            else:
-                draw.rectangle((ix, iy, x1, y1), fill=WELL_FILL)
-                # Inner recessed shadow on top & left, faint rim light on bottom/right
-                draw.line((ix, iy, x1, iy), fill=WELL_RIM_LO)
-                draw.line((ix, iy, ix, y1), fill=WELL_RIM_LO)
-                draw.point((x1, y1), fill=rgba("#1C2C4C"))
-
-    # Clear only the outer margins outside the chamfered hull silhouette.
-    px = img.load()
-    W, H = img.size
-    grid_bot = 23 + 18 * spec.rows + 1
-    # Top margin y=0..2: keep only the centered finial (x in [cx-5 .. cx+5])
-    cx = W // 2
-    for y in range(0, 3):
-        for x in range(W):
-            if abs(x - cx) > 5 or spec.finial == "none":
-                px[x, y] = TRANSPARENT
-    # Below keel (leave 1px keel rope + shadow, clear rest above player inventory)
-    for y in range(grid_bot + 4, H):
-        for x in range(W):
-            px[x, y] = TRANSPARENT
-
-
-def _draw_finial(img: Image.Image, kind: str, frame: int) -> None:
-    draw = ImageDraw.Draw(img)
-    cx = 91
-    pulse = (frame % 4) / 3.0
-    if kind == "anchor":
-        # Tiny gold anchor crest rising above plaque (y=0..4)
-        draw.point((cx, 0), fill=GOLD)
-        draw.line((cx, 1, cx, 4), fill=AMBER)
-        draw.line((cx - 2, 2, cx + 2, 2), fill=GOLD)
-        draw.point((cx - 3, 3), fill=GOLD)
-        draw.point((cx + 3, 3), fill=GOLD)
-        draw.point((cx - 2, 4), fill=AMBER)
-        draw.point((cx + 2, 4), fill=AMBER)
-    elif kind == "pearl":
-        glow = lerp(SKY_DEEP, ICE, pulse)
-        draw.point((cx - 1, 1), fill=SKY_DEEP)
-        draw.point((cx, 0), fill=glow)
-        draw.point((cx + 1, 1), fill=SKY_DEEP)
-        draw.point((cx, 1), fill=ICE)
-        draw.point((cx, 2), fill=LILAC)
-    elif kind == "coin":
-        chamfer_rect(draw, cx - 2, 0, cx + 2, 3, 1, AMBER)
-        draw.line((cx - 1, 0, cx + 1, 0), fill=GOLD)
-        draw.point((cx, 1), fill=ICE if frame in (0, 1) else GOLD)
-    elif kind == "star":
-        draw_sparkle(draw, cx, 2, GOLD, big=True)
-
-
-def _draw_header(img: Image.Image, spec: GuiSpec, frame: int) -> None:
-    draw = ImageDraw.Draw(img)
+def _render_scroll(spec: GuiSpec, img: Image.Image, frame: int) -> None:
+    d = ImageDraw.Draw(img)
     W = spec.width
-    hi, mid, deep = ACCENTS[spec.plaque_accent]
-    n_hi, n_mid, n_deep = ACCENTS[spec.accent]
+    bot = shelf_png_y(spec.rows)  # 18*rows + 22
 
-    # Back header rail (connects frame to raised plaque)
-    chamfer_rect(draw, 2, 8, W - 3, 22, 2, OUTLINE)
-    chamfer_rect(draw, 3, 9, W - 4, 21, 2, HULL_DARK)
-    draw.line((5, 9, W - 6, 9), fill=WELL_RIM_HI)
+    # Parchment body (opaque so vanilla gray generic_54 & title never bleed)
+    d.rectangle((8, 12, W - 9, bot), fill=PARCH_MID)
+    d.line((8, 12, W - 9, 12), fill=PARCH_SHADE)
+    d.line((W - 10, 13, W - 10, bot - 1), fill=PARCH_SHADE)
+    d.line((9, bot - 1, W - 10, bot - 1), fill=PARCH_SHADE)
+    # Sparse deliberate parchment grain in left/right margins
+    for gy in range(20, bot - 6, 22):
+        d.point((9, gy), fill=PARCH_GRAIN)
+        d.point((W - 12, gy + 7), fill=PARCH_GRAIN)
 
-    # Animated sea lanterns at left/right header pods
-    for side_x in (8, W - 13):
-        chamfer_rect(draw, side_x - 3, 10, side_x + 6, 19, 1, INDIGO)
-        chamfer_rect(draw, side_x - 2, 11, side_x + 5, 18, 1, HULL)
-        glow_t = 0.45 + 0.55 * (0.5 + 0.5 * sin((frame / 4.0) * 2 * pi + (0 if side_x < 90 else pi / 2)))
-        orb = lerp(TEAL, MINT, glow_t)
-        chamfer_rect(draw, side_x, 12, side_x + 3, 16, 1, orb)
-        draw.point((side_x + 1, 13), fill=ICE if glow_t > 0.75 else MINT)
-        draw.line((side_x, 17, side_x + 3, 17), fill=SKY_DEEP)
-        if frame in (1, 2):
-            draw.point((side_x - 1, 12), fill=lerp(MINT, TRANSPARENT, 0.4))
-            draw.point((side_x + 4, 16), fill=lerp(MINT, TRANSPARENT, 0.4))
-
-    # Rope swags from lanterns to plaque
-    draw_rope(draw, 17, 37, 11, sag=2)
-    draw_rope(draw, W - 38, W - 18, 11, sag=2)
-
-    # Raised title plaque (Ginko-style top sign)
-    pw = max(86, text_pixel_width(spec.title) + 24)
-    px0 = W // 2 - pw // 2
-    px1 = px0 + pw
-    chamfer_rect(draw, px0 - 2, 3, px1 + 2, 18, 2, OUTLINE)
-    chamfer_rect(draw, px0 - 1, 4, px1 + 1, 17, 2, deep)
-    chamfer_rect(draw, px0, 5, px1, 16, 1, HULL_DARK)
-    # Plaque bevel: gradient top edge -> gold/lilac rim
-    for x in range(px0 + 2, px1 - 1):
-        t = (x - px0) / max(1, pw)
-        draw.point((x, 4), fill=lerp(mid, hi, 1.0 - abs(t - 0.5) * 1.4))
-        draw.point((x, 5), fill=lerp(deep, mid, 0.5))
-        draw.point((x, 16), fill=deep)
-    draw_rivet(draw, px0 + 2, 6, glint=(frame == 0))
-    draw_rivet(draw, px1 - 3, 6, glint=(frame == 2))
-    _draw_finial(img, spec.finial, frame)
-
-    # Title text (2-tone ice -> plaque accent)
-    t_hi = ICE
-    t_lo = n_hi if spec.accent != "nautical" else SKY
-    if spec.plaque_accent == "gold":
-        t_lo = GOLD if spec.accent == "gold" else SKY
-    draw_pixel_text(img, W // 2, 7, spec.title, top=t_hi, bottom=t_lo, outline=INK)
-
-    # Animated wave trim under the plaque/rail
-    draw_wave_band(img, 6, W - 7, 20, phase=frame, c1=n_mid, c2=n_hi)
-
-
-def _draw_slot_well(
-    draw: ImageDraw.ImageDraw,
-    col: int,
-    row: int,
-    accent: str | None = None,
-    frame: int = 0,
-) -> None:
-    x, y = slot_cell_origin(col, row)
-    # Cell spans x..x+17, y..y+17; item cutout is x+1..x+16, y+1..y+16.
-    if accent is None:
-        # Recessed 1px bevel: light top/left, deep shadow bottom/right
-        draw.line((x, y, x + 16, y), fill=WELL_RIM_HI)
-        draw.line((x, y, x, y + 16), fill=WELL_RIM_HI)
-        draw.line((x + 1, y + 17, x + 17, y + 17), fill=WELL_RIM_LO)
-        draw.line((x + 17, y + 1, x + 17, y + 17), fill=WELL_RIM_LO)
-        # Subtle inner dark corner pixels for depth
-        draw.point((x, y + 17), fill=HULL_DARK)
-        draw.point((x + 17, y), fill=HULL_DARK)
-        return
-
-    hi, mid, deep = ACCENTS[accent]
-    # Accent button well: colored rim + corner brackets around the 16x16 cutout
-    draw.line((x, y, x + 17, y), fill=deep)
-    draw.line((x, y + 17, x + 17, y + 17), fill=INK)
-    draw.line((x, y, x, y + 17), fill=deep)
-    draw.line((x + 17, y, x + 17, y + 17), fill=INK)
-    # Corner L-brackets (3px) in mid/hi
-    pulse_hi = hi if (frame + col + row) % 4 in (0, 1) else mid
-    for sx, sy, dx, dy in (
-        (x, y, 1, 1),
-        (x + 17, y, -1, 1),
-        (x, y + 17, 1, -1),
-        (x + 17, y + 17, -1, -1),
-    ):
-        for k in range(3):
-            draw.point((sx + dx * k, sy), fill=pulse_hi if k == 0 else mid)
-            draw.point((sx, sy + dy * k), fill=pulse_hi if k == 0 else mid)
-
-
-def _draw_card_overlay(img: Image.Image, card: CardPanel, frame: int) -> None:
-    """Draw card frame, corner gems, wave banner & open-slot rims OVER opaque interiors."""
-    draw = ImageDraw.Draw(img)
-    x0, y0 = slot_cell_origin(card.c0, card.r0)
-    x1, y1 = slot_cell_origin(card.c1, card.r1)
-    x1 += 17
-    y1 += 17
-    hi, mid, deep = ACCENTS[card.accent]
-
-    for cx, cy in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
-        draw.point((cx, cy), fill=HULL_DARK)
-    draw.line((x0 + 1, y0, x1 - 1, y0), fill=hi)
-    draw.line((x0, y0 + 1, x0, y1 - 1), fill=mid)
-    draw.line((x1, y0 + 1, x1, y1 - 1), fill=deep)
-    draw.line((x0 + 1, y1, x1 - 1, y1), fill=INK)
-    draw.line((x0 + 1, y0 + 1, x1 - 1, y0 + 1), fill=mid)
-    draw.line((x0 + 1, y0 + 1, x0 + 1, y1 - 1), fill=deep)
-    draw.line((x1 - 1, y0 + 1, x1 - 1, y1 - 1), fill=INK)
-
-    gem = ICE if frame in (0, 1) else hi
-    for gx, gy in ((x0 + 2, y0 + 2), (x1 - 2, y0 + 2), (x0 + 2, y1 - 2), (x1 - 2, y1 - 2)):
-        draw.point((gx, gy), fill=gem)
-
-    if card.banner:
-        # Notched ribbon banner across top row of the card
-        bx0, bx1 = x0 + 5, x1 - 5
-        by0, by1 = y0 + 4, y0 + 15
-        chamfer_rect(draw, bx0, by0, bx1, by1, 1, INK)
-        draw.rectangle((bx0 + 1, by0 + 1, bx1 - 1, by1 - 1), fill=deep)
-        draw.line((bx0 + 2, by0 + 1, bx1 - 2, by0 + 1), fill=mid)
-        # Ribbon tails on left/right
-        draw.line((bx0 - 2, by0 + 2, bx0 - 1, by1 - 2), fill=deep)
-        draw.line((bx1 + 1, by0 + 2, bx1 + 2, by1 - 2), fill=deep)
-        draw_wave_band(img, bx0 + 3, bx1 - 3, by0 + 6, phase=frame + card.c0, c1=hi, c2=ICE)
-        # Hanging gold studs on banner
-        draw.point((bx0 + 3, by0 + 2), fill=GOLD)
-        draw.point((bx1 - 3, by0 + 2), fill=GOLD)
-
-    for sc, sr in card.open_slots:
-        sx, sy = slot_cell_origin(sc, sr)
-        draw.line((sx, sy, sx + 17, sy), fill=mid)
-        draw.line((sx, sy, sx, sy + 17), fill=mid)
-        draw.line((sx, sy + 17, sx + 17, sy + 17), fill=hi)
-        draw.line((sx + 17, sy, sx + 17, sy + 17), fill=hi)
-        # Corner ticks around icon pedestal
-        for tx, ty in ((sx + 2, sy), (sx + 15, sy), (sx + 2, sy + 17), (sx + 15, sy + 17)):
-            draw.point((tx, ty), fill=ICE if frame in (0, 1) else GOLD)
-
-
-def render_gui_frame(spec: GuiSpec, frame: int = 0) -> Image.Image:
-    W, H = spec.width, spec.height
-    img = Image.new("RGBA", (W, H), TRANSPARENT)
-    draw = ImageDraw.Draw(img)
-    hi, mid, deep = ACCENTS[spec.accent if spec.accent != "nautical" else "lilac"]
-
-    grid_top = 21
-    grid_bot = 23 + 18 * spec.rows + 1  # 1px below last cell bottom
-
-    # 1. Main chest hull body behind slots
-    chamfer_rect(draw, 0, grid_top, W - 1, grid_bot + 2, 3, OUTLINE)
-    chamfer_rect(draw, 1, grid_top + 1, W - 2, grid_bot + 1, 2, mid)
-    chamfer_rect(draw, 2, grid_top + 2, W - 3, grid_bot, 2, HULL_DARK)
-    # Fill grid interior
-    draw.rectangle((9, 23, W - 10, 23 + 18 * spec.rows), fill=HULL_DARK)
-    # Top highlight bevel along hull
-    for x in range(5, W - 5):
-        t = (x - 5) / (W - 11)
-        col = lerp(SKY if spec.accent == "nautical" else hi, PINK if spec.accent == "nautical" else mid, t)
-        draw.point((x, grid_top + 1), fill=col)
-
-    # 2. Bottom action bar divider & backdrop
+    # Bottom action bar: warm wooden rail with framed buttons & recessed dark-wood gaps
     if spec.bottom_bar:
-        bar_row = spec.rows - 1
-        by = 23 + 18 * bar_row
-        draw.rectangle((4, by - 2, W - 5, grid_bot - 1), fill=HULL)
-        draw.line((4, by - 2, W - 5, by - 2), fill=INK)
-        for x in range(6, W - 7):
-            t = (x - 6) / (W - 13)
-            draw.point((x, by - 1), fill=lerp(AMBER, GOLD, 0.5 + 0.5 * sin(t * pi)))
-        draw_wave_band(img, 16, W - 17, grid_bot - 2, phase=frame + 1, c1=SKY_DEEP, c2=LILAC)
+        bar_y = 23 + 18 * (spec.rows - 1) - 1
+        d.rectangle((10, bar_y, W - 11, bot - 2), fill=WOOD_OUTLINE)
+        d.rectangle((11, bar_y + 1, W - 12, bot - 3), fill=WOOD_MID)
+        d.line((11, bar_y + 1, W - 12, bar_y + 1), fill=WOOD_HI)
+        d.line((11, bot - 3, W - 12, bot - 3), fill=WOOD_DARK)
+        for c in range(9):
+            cx, cy = slot_cell_origin(c, spec.rows - 1)
+            acc = spec.bar_wells.get((c, spec.rows - 1))
+            if acc:
+                draw_framed_well(d, cx, cy, acc)
+            else:
+                # Inset 16x16 dark-wood recess so wooden rail stays visible between cells
+                d.rectangle((cx + 1, cy + 1, cx + 16, cy + 16), fill=WOOD_DEEP)
+                d.line((cx + 1, cy + 16, cx + 16, cy + 16), fill=WOOD_DARK)
 
-    # Extra row dividers (e.g. shop product grid vs bottom bar)
-    for r in spec.divider_rows:
-        dy = 23 + 18 * r - 1
-        draw.line((5, dy, W - 6, dy), fill=INK)
-
-    # 3. Individual non-card slot wells
+    # Regular quilted parchment grid cells
     for r in range(spec.rows):
         for c in range(9):
-            if spec.card_at(c, r) is not None:
-                continue
             if (c, r) in spec.flat_slots:
                 continue
             if spec.bottom_bar and r == spec.rows - 1:
-                if (c, r) not in spec.bar_wells:
-                    continue
-                _draw_slot_well(draw, c, r, spec.bar_wells[(c, r)], frame)
+                continue
+            cx, cy = slot_cell_origin(c, r)
+            acc = spec.slot_accents.get((c, r))
+            if acc:
+                draw_framed_well(d, cx, cy, acc)
             else:
-                _draw_slot_well(draw, c, r, spec.slot_accents.get((c, r)), frame)
+                draw_parchment_cell(d, cx, cy)
 
-    # 4. Opaque Nautical slot interiors (hides vanilla gray generic_54 beneath items)
-    fill_slot_interiors(img, spec)
+    # Illustrated scene cards
+    for sc in spec.scenes:
+        draw_scene_card(img, sc.box, sc.scene, sc.label, sc.label_pos, sc.rim, frame, sc.raised)
 
-    # 5. Card overlays (borders, gems, wave banners, pedestal rims) on top of interiors
-    for card in spec.cards:
-        _draw_card_overlay(img, card, frame)
+    # Wooden side posts flush with generic_54 posts (container 0..6 & 169..175)
+    draw_wood_post(img, 3, 9, 11, bot)
+    draw_wood_post(img, W - 10, W - 4, 11, bot)
+    d.line((3, bot, W - 4, bot), fill=WOOD_OUTLINE)
+    d.line((4, bot - 1, W - 5, bot - 1), fill=WOOD_HI)
 
-    # 6. Header & plaque on top (finial preserved because margin clear ran in step 4)
-    _draw_header(img, spec, frame)
+    # Roller + gold finial balls + wooden sign plaque
+    draw_scroll_header(img, spec.title, frame)
 
-    # 7. Bottom keel ornament + corner rivets
-    keel_y = grid_bot + 2
-    if keel_y < H:
-        draw.line((14, keel_y, W - 15, keel_y), fill=OUTLINE)
-        if keel_y + 1 < H:
-            for x in range(24, W - 24):
-                draw.point((x, keel_y + 1), fill=AMBER if (x + frame * 2) % 8 < 4 else BRONZE)
-    draw_rivet(draw, 2, grid_top + 3, glint=(frame == 1))
-    draw_rivet(draw, W - 4, grid_top + 3, glint=(frame == 3))
-    draw_rivet(draw, 2, grid_bot - 3, glint=(frame == 2))
-    draw_rivet(draw, W - 4, grid_bot - 3, glint=(frame == 0))
+
+def _render_kraken(spec: GuiSpec, img: Image.Image, frame: int) -> None:
+    d = ImageDraw.Draw(img)
+    W = spec.width
+    bot = shelf_png_y(spec.rows)
+    # Dark plum interior panel (covers full width from y=4 so zero vanilla cream peeks)
+    d.rectangle((3, 4, W - 4, bot), fill=KRAKEN_OUTLINE)
+    d.rectangle((4, 5, W - 5, bot - 1), fill=KRAKEN_BG)
+    d.line((5, 12, W - 6, 12), fill=KRAKEN_OUTLINE)
+    d.line((5, 14, W - 6, 14), fill=KRAKEN_BG_HI)
+    d.line((6, 16, W - 7, 16), fill=rgba("#282136"))
+    d.line((6, 17, W - 7, 17), fill=rgba("#221C30"))
+
+    # Tentacles, kelp, coral & rising animated bubbles
+    draw_kraken_decor(img, spec.rows, frame)
+
+    # Center feature wells (crate / key / open button)
+    for (c, r), acc in spec.slot_accents.items():
+        cx, cy = slot_cell_origin(c, r)
+        hi, mid, deep = RAMP[acc]
+        d.rectangle((cx - 1, cy - 1, cx + 18, cy + 18), fill=KRAKEN_OUTLINE)
+        d.rectangle((cx, cy, cx + 17, cy + 17), fill=KRAKEN_SLOT)
+        d.line((cx, cy, cx + 17, cy), fill=mid)
+        d.line((cx, cy, cx, cy + 17), fill=mid)
+        d.line((cx, cy + 17, cx + 17, cy + 17), fill=deep)
+        d.line((cx + 17, cy, cx + 17, cy + 17), fill=deep)
+
+    # Purple 'OPEN' button plaque at bottom-center slot (used with transparent clickable filler)
+    if spec.bottom_bar:
+        cx, cy = slot_cell_origin(4, spec.rows - 1)
+        bx0, bx1 = cx - 10, cx + 27
+        by0, by1 = cy + 3, cy + 13
+        d.rectangle((bx0, by0, bx1, by1), fill=KRAKEN_OUTLINE)
+        d.rectangle((bx0 + 1, by0 + 1, bx1 - 1, by1 - 1), fill=LILAC_DEEP)
+        d.line((bx0 + 1, by0 + 1, bx1 - 1, by0 + 1), fill=LILAC)
+        d.line((bx0 + 1, by1 - 1, bx1 - 1, by1 - 1), fill=rgba("#4C1D95"))
+        draw_text_5x5(img, (bx0 + bx1) // 2, by0 + 3, "OPEN", fill=WHITE, shadow=KRAKEN_OUTLINE, center=True)
+
+    # Bottom wooden lip joining shelf
+    d.line((4, bot - 1, W - 5, bot - 1), fill=WOOD_HI)
+    d.line((3, bot, W - 4, bot), fill=WOOD_OUTLINE)
+
+    # Purple metal top rail + centered dark-lilac sign (Kraken Crate style)
+    d.rectangle((6, 5, W - 7, 11), fill=KRAKEN_OUTLINE)
+    d.line((7, 6, W - 8, 6), fill=METAL_HI)
+    d.line((7, 7, W - 8, 7), fill=METAL_MID)
+    d.line((7, 8, W - 8, 8), fill=METAL_LO)
+    d.line((7, 9, W - 8, 9), fill=METAL_LO)
+    d.line((7, 10, W - 8, 10), fill=KRAKEN_OUTLINE)
+    for rx in (11, W - 14):
+        d.rectangle((rx, 5, rx + 2, 11), fill=METAL_LO)
+        d.line((rx, 6, rx, 10), fill=METAL_HI)
+    draw_wood_sign(img, W // 2, 2, spec.title, metal=True)
+
+
+def render_gui_frame(spec: GuiSpec, frame: int = 0) -> Image.Image:
+    img = Image.new("RGBA", (spec.width, spec.height), TRANSPARENT)
+    if spec.theme == "kraken":
+        _render_kraken(spec, img, frame)
+    else:
+        _render_scroll(spec, img, frame)
+    # Clear everything below chest bottom edge: wooden shelf & cyan player
+    # inventory come from generic_54.png so there is zero double-draw seam.
+    d = ImageDraw.Draw(img)
+    sy = shelf_png_y(spec.rows) + 1
+    if sy < spec.height:
+        d.rectangle((0, sy, spec.width - 1, spec.height - 1), fill=TRANSPARENT)
     return img
 
 
 # ---------------------------------------------------------------------------
-# Layout catalog (DeluxeMenus + EconomyShopGUI ready)
+# Layout catalog (14 layouts: DeluxeMenus + EconomyShopGUI + Crates)
 # ---------------------------------------------------------------------------
+
+
+def _flat(c0: int, r0: int, c1: int, r1: int) -> frozenset[tuple[int, int]]:
+    return frozenset((c, r) for r in range(r0, r1 + 1) for c in range(c0, c1 + 1))
 
 
 def build_layouts() -> dict[str, GuiSpec]:
     layouts: dict[str, GuiSpec] = {}
 
-    # 1. Main /menu (6 rows): 3 hero cards (3x3) + top profile + utility row + bottom bar
+    # 1. /cipimenu (6 rows) — Server Selector: 4 large illustrated cards + compact raised STORE
     layouts["menu_main"] = GuiSpec(
         key="menu_main",
         rows=6,
         title="CIPI SMP MENU",
-        accent="nautical",
-        plaque_accent="gold",
-        finial="anchor",
+        theme="scroll",
         bottom_bar=True,
-        slot_accents={(4, 0): "gold", (2, 4): "mint", (4, 4): "pink", (6, 4): "sky"},
-        cards=(
-            CardPanel(0, 1, 2, 3, accent="sky", banner=True, open_slots=((1, 2),)),
-            CardPanel(3, 1, 5, 3, accent="lilac", banner=True, open_slots=((4, 2),)),
-            CardPanel(6, 1, 8, 3, accent="pink", banner=True, open_slots=((7, 2),)),
+        flat_slots=_flat(0, 0, 8, 4),
+        scenes=(
+            SceneCard((12, 18, 81, 62), "survival", "WARPS", "top", "mint"),
+            SceneCard((100, 18, 169, 62), "island", "RTP", "top", "sky"),
+            SceneCard((12, 65, 81, 109), "parkour", "VOTE", "bottom", "gold"),
+            SceneCard((100, 65, 169, 109), "dungeon", "SPAWNER", "bottom", "slate"),
+            SceneCard((63, 47, 118, 81), "store", "STORE", "top", "rose", raised=True),
         ),
-        bar_wells={(0, 5): "lilac", (1, 5): "gold", (4, 5): "sky", (8, 5): "rose"},
+        bar_wells={(0, 5): "gold", (2, 5): "gold", (4, 5): "lilac", (6, 5): "sky", (8, 5): "rose"},
     )
 
-    # 2. Sub-menu (4 rows): /warps, /vote, /discord, /shopneth, /shopspawner, /shopkey
+    # 2. Sub-menu (4 rows) — Island Missions parchment grid + bottom bar
     layouts["menu_sub"] = GuiSpec(
         key="menu_sub",
         rows=4,
         title="NAVIGASI CIPI",
-        accent="sky",
-        plaque_accent="lilac",
-        finial="pearl",
+        theme="scroll",
         bottom_bar=True,
         bar_wells={(0, 3): "gold", (4, 3): "sky", (8, 3): "rose"},
     )
 
-    # 3. Store / crates (4 rows): 3 hero cards + bottom bar
+    # 3. Store (4 rows) — 3 illustrated product cards + buy wells + bottom bar
     layouts["menu_store"] = GuiSpec(
         key="menu_store",
         rows=4,
         title="CIPI STORE",
-        accent="gold",
-        plaque_accent="gold",
-        finial="star",
+        theme="scroll",
         bottom_bar=True,
-        cards=(
-            CardPanel(0, 0, 2, 2, accent="gold", banner=True, open_slots=((1, 1),)),
-            CardPanel(3, 0, 5, 2, accent="pink", banner=True, open_slots=((4, 1),)),
-            CardPanel(6, 0, 8, 2, accent="sky", banner=True, open_slots=((7, 1),)),
+        flat_slots=_flat(0, 0, 8, 1),
+        scenes=(
+            SceneCard((12, 19, 63, 55), "ranks", "RANKS", "bottom", "pink"),
+            SceneCard((66, 19, 117, 55), "keys", "KEYS", "bottom", "gold"),
+            SceneCard((120, 19, 171, 55), "spawner", "SPAWNER", "bottom", "lilac"),
         ),
+        slot_accents={(1, 2): "pink", (4, 2): "gold", (7, 2): "lilac"},
         bar_wells={(0, 3): "gold", (4, 3): "lilac", (8, 3): "rose"},
     )
 
-    # 4. EconomyShopGUI: sections list (4 rows)
-    sec_accents = {
-        (1, 1): "sky",
-        (2, 1): "mint",
-        (3, 1): "gold",
-        (4, 1): "lilac",
-        (5, 1): "pink",
-        (6, 1): "mint",
-        (7, 1): "sky",
-        (2, 2): "gold",
-        (4, 2): "lilac",
-        (6, 2): "pink",
-    }
+    # 4. EconomyShopGUI sections (4 rows & 3 rows)
     layouts["shop_sections"] = GuiSpec(
         key="shop_sections",
         rows=4,
         title="KATEGORI SHOP",
-        accent="mint",
-        plaque_accent="gold",
-        finial="coin",
+        theme="scroll",
         bottom_bar=True,
-        slot_accents=sec_accents,
         bar_wells={(0, 3): "gold", (4, 3): "mint", (8, 3): "rose"},
     )
-
-    # 4b. EconomyShopGUI: compact sections list (3 rows / size 27)
     layouts["shop_sections_3"] = GuiSpec(
         key="shop_sections_3",
         rows=3,
         title="KATEGORI SHOP",
-        accent="mint",
-        plaque_accent="gold",
-        finial="coin",
+        theme="scroll",
         bottom_bar=True,
-        slot_accents={(c, 0): acc for c, acc in zip(range(1, 8), ("sky", "mint", "gold", "lilac", "pink", "mint", "sky"))},
         bar_wells={(0, 2): "gold", (4, 2): "mint", (8, 2): "rose"},
     )
 
-    # 5. EconomyShopGUI: product page (6 rows: 45 products + bottom nav bar)
+    # 5. EconomyShopGUI product page (6 rows: 45 cream product tiles + wooden nav bar)
     layouts["shop_section"] = GuiSpec(
         key="shop_section",
         rows=6,
         title="SERVER SHOP",
-        accent="mint",
-        plaque_accent="gold",
-        finial="coin",
+        theme="scroll",
         bottom_bar=True,
-        bar_wells={
-            (0, 5): "sky",
-            (1, 5): "mint",
-            (2, 5): "gold",
-            (4, 5): "gold",
-            (6, 5): "rose",
-            (7, 5): "mint",
-            (8, 5): "sky",
-        },
+        bar_wells={(0, 5): "sky", (2, 5): "gold", (4, 5): "gold", (6, 5): "rose", (8, 5): "sky"},
     )
 
-    # 6. Buy/Sell confirmation dialog (3 rows)
+    # 6. Buy/Sell confirmation (3 rows)
     layouts["confirm"] = GuiSpec(
         key="confirm",
         rows=3,
         title="KONFIRMASI",
-        accent="lilac",
-        plaque_accent="gold",
-        finial="pearl",
+        theme="scroll",
         bottom_bar=False,
-        slot_accents={(3, 1): "rose", (4, 1): "gold", (5, 1): "mint", (2, 0): "sky", (6, 0): "sky"},
-        cards=(
-            CardPanel(0, 1, 2, 2, accent="rose", banner=False, open_slots=((1, 1),)),
-            CardPanel(6, 1, 8, 2, accent="mint", banner=False, open_slots=((7, 1),)),
-        ),
+        slot_accents={(4, 0): "gold", (1, 1): "rose", (7, 1): "mint", (1, 2): "rose", (7, 2): "mint"},
     )
 
-    # 7. Generic grids for 1..6 rows (drop-in for any chest menu size 9..54)
+    # 7. Kraken Crate (3 rows / size 27) — dark panel + animated bubbles
+    layouts["menu_crate"] = GuiSpec(
+        key="menu_crate",
+        rows=3,
+        title="CIPI CRATES",
+        theme="kraken",
+        bottom_bar=True,
+        slot_accents={(4, 1): "gold", (2, 1): "lilac", (6, 1): "lilac"},
+    )
+
+    # 8. Generic parchment grids 1..6 rows (uniform Island Missions tiles, zero slot assumptions)
     for rows in (1, 2, 3, 4, 5, 6):
         layouts[f"generic_{rows}"] = GuiSpec(
             key=f"generic_{rows}",
             rows=rows,
             title="CIPI SMP",
-            accent="nautical",
-            plaque_accent="lilac",
-            finial="anchor",
-            bottom_bar=(rows >= 4),
-            bar_wells=({(0, rows - 1): "gold", (4, rows - 1): "sky", (8, rows - 1): "rose"} if rows >= 4 else {}),
+            theme="scroll",
+            bottom_bar=False,
         )
-
     return layouts
 
 
 # ---------------------------------------------------------------------------
-# Animated 16x16 pixel-art GUI item icons (8 frames)
+# Vanilla container reskins (Java + CraftEngine BedrockGuiGenerator)
+# ---------------------------------------------------------------------------
+
+
+def render_generic_54() -> Image.Image:
+    """256x256 replacement for assets/minecraft/textures/gui/container/generic_54.png.
+
+    Top 0..125: default parchment/wood chest for any uncustomized chest size 1..6
+    (shelf drawn above every split = 17 + 18*rows). Bottom 126..221: shared wooden
+    shelf + cyan water-glass 9x3 player inventory + glowing cyan hotbar tray.
+    """
+    img = Image.new("RGBA", (256, 256), TRANSPARENT)
+    d = ImageDraw.Draw(img)
+    W = 176
+    # --- Top default chest area (0..125) ---
+    d.rectangle((0, 0, W - 1, 125), fill=PARCH_MID)
+    # Top edge: roller + finials so vanilla chests also match
+    d.rectangle((0, 0, W - 1, 4), fill=ROLL_OUTLINE)
+    d.line((1, 1, W - 2, 1), fill=ROLL_HI)
+    d.line((1, 2, W - 2, 2), fill=ROLL_MID)
+    d.line((1, 3, W - 2, 3), fill=ROLL_LO)
+    # Side wooden posts
+    draw_wood_post(img, 0, 6, 0, 125)
+    draw_wood_post(img, W - 7, W - 1, 0, 125)
+    # Quilted slot grid for all 6 possible rows (each chest height crops it)
+    for r in range(6):
+        for c in range(9):
+            draw_parchment_cell(d, 7 + 18 * c, 17 + 18 * r)
+    # Bottom lip right above each possible split (single shelf comes from 126..130)
+    for rows in range(1, 7):
+        split = 17 + 18 * rows
+        if split <= 125:
+            d.rectangle((7, split - 2, W - 8, split - 1), fill=WOOD_HI)
+            d.line((0, split - 1, W - 1, split - 1), fill=WOOD_OUTLINE)
+            d.line((0, split, W - 1, split), fill=TRANSPARENT)
+
+    # --- Shared player inventory + hotbar (126..221) ---
+    # Wooden shelf (5px: 126..130) aligns with custom title glyphs at PNG 18*rows+22
+    d.rectangle((0, 126, W - 1, 221), fill=WOOD_MID)
+    draw_wood_shelf(d, 0, W - 1, 126, height=5)
+    # Warm wooden gap band (131..139) behind where vanilla 'Inventory' label used to be
+    d.rectangle((7, 131, W - 8, 139), fill=WOOD_MID)
+    d.line((7, 131, W - 8, 131), fill=WOOD_DEEP)
+    d.line((7, 132, W - 8, 132), fill=WOOD_DARK)
+    d.line((7, 138, W - 8, 138), fill=WOOD_HI)
+    # Side wooden posts flanking cyan grid
+    draw_wood_post(img, 0, 6, 131, 195)
+    draw_wood_post(img, W - 7, W - 1, 131, 195)
+    # Cyan water-glass 9x3 inventory cells: item rect = (8+18c, 141+18r)
+    d.rectangle((6, 139, W - 7, 195), fill=AQUA_OUTLINE)
+    for r in range(3):
+        for c in range(9):
+            draw_aqua_cell(d, 7 + 18 * c, 140 + 18 * r, hotbar=False, variant=c + r * 2)
+    # Glowing cyan hotbar tray: item rect = (8+18c, 199); overhangs posts slightly
+    chamfer_rect(d, 0, 196, W - 1, 219, 2, AQUA_OUTLINE)
+    chamfer_rect(d, 1, 197, W - 2, 218, 1, AQUA_TRAY)
+    d.line((3, 197, W - 4, 197), fill=AQUA_HI)
+    d.line((3, 218, W - 4, 218), fill=AQUA_HI)
+    for c in range(9):
+        draw_aqua_cell(d, 7 + 18 * c, 198, hotbar=True, variant=c + 1)
+    # Fully clear below tray & chamfered corners (no stray wood pixels!)
+    d.rectangle((0, 220, 255, 255), fill=TRANSPARENT)
+    for nx, ny in ((0, 218), (1, 218), (0, 219), (1, 219), (W - 1, 218), (W - 2, 218), (W - 1, 219), (W - 2, 219)):
+        img.putpixel((nx, ny), TRANSPARENT)
+    return img
+
+
+def crop_generic_54(gen: Image.Image, rows: int) -> Image.Image:
+    """Exact crop Java ChestScreen & CE BedrockGuiGenerator produce for `rows`."""
+    split = 17 + 18 * rows
+    out = Image.new("RGBA", (176, 114 + 18 * rows), TRANSPARENT)
+    out.paste(gen.crop((0, 0, 176, split)), (0, 0))
+    out.paste(gen.crop((0, 126, 176, 222)), (0, split))
+    return out
+
+
+def render_survival_inventory() -> Image.Image:
+    """256x256 replacement for assets/minecraft/textures/gui/container/inventory.png."""
+    img = Image.new("RGBA", (256, 256), TRANSPARENT)
+    d = ImageDraw.Draw(img)
+    W, H = 176, 166
+    d.rectangle((0, 0, W - 1, H - 1), fill=PARCH_MID)
+    # Top roller + wood frame
+    d.rectangle((0, 0, W - 1, 4), fill=ROLL_OUTLINE)
+    d.line((1, 1, W - 2, 1), fill=ROLL_HI)
+    d.line((1, 2, W - 2, 2), fill=ROLL_MID)
+    d.line((1, 3, W - 2, 3), fill=ROLL_LO)
+    draw_wood_post(img, 0, 5, 0, 78)
+    draw_wood_post(img, W - 6, W - 1, 0, 78)
+    # Player doll alcove (x=26..74, y=8..74): recessed warm parchment
+    d.rectangle((25, 7, 75, 75), fill=PARCH_GRID)
+    d.rectangle((26, 8, 74, 74), fill=rgba("#E8D5A4"))
+    # Armor, crafting, result, offhand slots (parchment cells at item-1)
+    for i in range(4):
+        draw_parchment_cell(d, 7, 7 + 18 * i)
+    for cx, cy in ((97, 17), (115, 17), (97, 35), (115, 35)):
+        draw_parchment_cell(d, cx, cy)
+    draw_framed_well(d, 153, 27, "gold")
+    draw_parchment_cell(d, 79, 61)
+    # Crisp 2px wooden crafting arrow
+    for k in range(7):
+        d.point((137 + k, 25 + k), fill=WOOD_DARK)
+        d.point((138 + k, 25 + k), fill=WOOD_MID)
+        d.point((137 + k, 37 - k), fill=WOOD_DARK)
+        d.point((138 + k, 37 - k), fill=WOOD_MID)
+    # Wooden shelf above main inventory (y=77..81)
+    draw_wood_shelf(d, 0, W - 1, 77, height=5)
+    # Wooden band + cyan 9x3 main inventory (items at 8+18c, 84+18r)
+    d.rectangle((0, 82, W - 1, 138), fill=WOOD_MID)
+    draw_wood_post(img, 0, 5, 82, 139)
+    draw_wood_post(img, W - 6, W - 1, 82, 139)
+    d.rectangle((6, 82, W - 7, 139), fill=AQUA_OUTLINE)
+    for r in range(3):
+        for c in range(9):
+            draw_aqua_cell(d, 7 + 18 * c, 83 + 18 * r, hotbar=False, variant=c + r * 2)
+    # Glowing cyan hotbar tray (items at 8+18c, 142)
+    chamfer_rect(d, 0, 139, W - 1, H - 1, 2, AQUA_OUTLINE)
+    chamfer_rect(d, 1, 140, W - 2, H - 2, 1, AQUA_TRAY)
+    d.line((3, 140, W - 4, 140), fill=AQUA_HI)
+    d.line((3, H - 2, W - 4, H - 2), fill=AQUA_HI)
+    for c in range(9):
+        draw_aqua_cell(d, 7 + 18 * c, 141, hotbar=True, variant=c + 1)
+    # Clean chamfered bottom corners (cut=2 triangle)
+    for nx, ny in ((0, H - 2), (0, H - 1), (1, H - 1), (W - 1, H - 2), (W - 1, H - 1), (W - 2, H - 1)):
+        img.putpixel((nx, ny), TRANSPARENT)
+    return img
+
+
+# ---------------------------------------------------------------------------
+# Animated 16x16 GUI item icons (flat ramps + 1px hard outline, alpha 0/255)
 # ---------------------------------------------------------------------------
 
 
@@ -808,27 +749,27 @@ class ItemSpec:
 
 
 ITEM_SPECS: dict[str, ItemSpec] = {
-    "pearl": ItemSpec("pearl", "heart_of_the_sea", "&#F472B6&lᴄɪᴘɪ ꜱᴛᴏʀᴇ", ("&#94A3B8Rank, key & perk eksklusif", "", "&#FDE047Klik untuk membuka!")),
-    "compass": ItemSpec("compass", "compass", "&#7DD3FC&lᴡᴀʀᴘꜱ & ᴛᴇʟᴇᴘᴏʀᴛ", ("&#94A3B8Jelajahi dunia CipiSMP", "", "&#FDE047Klik untuk memilih lokasi!")),
-    "rtp": ItemSpec("rtp", "ender_pearl", "&#5EEAD4&lʀᴀɴᴅᴏᴍ ᴛᴇʟᴇᴘᴏʀᴛ", ("&#94A3B8Cari lokasi survival baru", "", "&#5EEAD4Klik untuk teleport!")),
-    "crate": ItemSpec("crate", "barrel", "&#FDE047&lᴄʀᴀᴛᴇꜱ & ᴋᴇʏꜱ", ("&#94A3B8Buka peti harta laut", "", "&#FDE047Klik untuk melihat crate!")),
-    "key": ItemSpec("key", "tripwire_hook", "&#FDE047&lᴋᴜɴᴄɪ ɴᴀᴜᴛɪᴄᴀʟ", ("&#94A3B8Kunci spesial CipiSMP", "", "&#FDE047Klik untuk membeli!")),
-    "nether": ItemSpec("nether", "magma_cream", "&#FB7185&lɴᴇᴛʜᴇʀ ꜱʜᴏᴘ", ("&#94A3B8Barang langka dari Nether", "", "&#FDE047Klik untuk belanja!")),
-    "spawner": ItemSpec("spawner", "iron_bars", "&#C084FC&lꜱᴘᴀᴡɴᴇʀ ꜱʜᴏᴘ", ("&#94A3B8Spawner mob & farm otomatis", "", "&#FDE047Klik untuk belanja!")),
-    "vote": ItemSpec("vote", "nether_star", "&#FDE047&lᴠᴏᴛᴇ ʀᴇᴡᴀʀᴅꜱ", ("&#94A3B8Dukung server & dapatkan hadiah", "", "&#FDE047Klik untuk link vote!")),
-    "discord": ItemSpec("discord", "feather", "&#7DD3FC&lᴅɪꜱᴄᴏʀᴅ ᴄɪᴘɪ", ("&#94A3B8Gabung komunitas & giveaway", "", "&#7DD3FCKlik untuk undangan!")),
-    "coin": ItemSpec("coin", "gold_ingot", "&#FDE047&lʙᴀʟᴀɴᴄᴇ", ("&#94A3B8Saldo: &#FDE047$%vault_eco_balance_formatted%",)),
-    "shard": ItemSpec("shard", "amethyst_shard", "&#C084FC&lꜱʜᴀʀᴅꜱ", ("&#94A3B8Kumpulkan & tukar shards",)),
-    "profile": ItemSpec("profile", "golden_helmet", "&#F5F3FF&lᴘʀᴏꜰɪʟ ᴘᴇʟᴀʏᴀʀ", ("&#94A3B8Pemain: &#F5F3FF%player_name%", "&#94A3B8Rank: %luckperms_prefix%")),
-    "shop": ItemSpec("shop", "emerald", "&#5EEAD4&lꜱᴇʀᴠᴇʀ ꜱʜᴏᴘ", ("&#94A3B8Beli & jual kebutuhan survival", "", "&#5EEAD4Klik untuk belanja!")),
-    "next": ItemSpec("next", "arrow", "&#7DD3FC&lʜᴀʟᴀᴍᴀɴ ʙᴇʀɪᴋᴜᴛ", ("&#94A3B8Klik untuk lanjut",)),
-    "prev": ItemSpec("prev", "arrow", "&#7DD3FC&lʜᴀʟᴀᴍᴀɴ ꜱᴇʙᴇʟᴜᴍɴʏᴀ", ("&#94A3B8Klik untuk kembali",)),
-    "next_off": ItemSpec("next_off", "arrow", "&#475569ʜᴀʟᴀᴍᴀɴ ᴀᴋʜɪʀ", (), animated=False),
-    "prev_off": ItemSpec("prev_off", "arrow", "&#475569ʜᴀʟᴀᴍᴀɴ ᴘᴇʀᴛᴀᴍᴀ", (), animated=False),
-    "back": ItemSpec("back", "spectral_arrow", "&#FDE047&lᴋᴇᴍʙᴀʟɪ", ("&#94A3B8Kembali ke menu sebelumnya",)),
-    "close": ItemSpec("close", "barrier", "&#FB7185&lᴛᴜᴛᴜᴘ", ("&#94A3B8Tutup menu ini",)),
-    "confirm_yes": ItemSpec("confirm_yes", "lime_dye", "&#5EEAD4&lᴋᴏɴꜰɪʀᴍᴀꜱɪ", ("&#94A3B8Klik untuk setuju",)),
-    "confirm_no": ItemSpec("confirm_no", "red_dye", "&#FB7185&lʙᴀᴛᴀʟ", ("&#94A3B8Klik untuk batal",)),
+    "pearl": ItemSpec("pearl", "heart_of_the_sea", "&#F472B6&lᴄɪᴘɪ ꜱᴛᴏʀᴇ", ("&#64748BRank, key & perk eksklusif", "", "&#D97706Klik untuk membuka!")),
+    "compass": ItemSpec("compass", "compass", "&#0284C7&lᴡᴀʀᴘꜱ & ᴛᴇʟᴇᴘᴏʀᴛ", ("&#64748BJelajahi dunia CipiSMP", "", "&#D97706Klik untuk memilih lokasi!")),
+    "rtp": ItemSpec("rtp", "ender_pearl", "&#0F766E&lʀᴀɴᴅᴏᴍ ᴛᴇʟᴇᴘᴏʀᴛ", ("&#64748BCari lokasi survival baru", "", "&#0F766EKlik untuk teleport!")),
+    "crate": ItemSpec("crate", "barrel", "&#D97706&lᴄʀᴀᴛᴇꜱ & ᴋᴇʏꜱ", ("&#64748BBuka peti harta laut", "", "&#D97706Klik untuk melihat crate!")),
+    "key": ItemSpec("key", "tripwire_hook", "&#D97706&lᴋᴜɴᴄɪ ɴᴀᴜᴛɪᴄᴀʟ", ("&#64748BKunci spesial CipiSMP", "", "&#D97706Klik untuk membeli!")),
+    "nether": ItemSpec("nether", "magma_cream", "&#E11D48&lɴᴇᴛʜᴇʀ ꜱʜᴏᴘ", ("&#64748BBarang langka dari Nether", "", "&#D97706Klik untuk belanja!")),
+    "spawner": ItemSpec("spawner", "iron_bars", "&#7C3AED&lꜱᴘᴀᴡɴᴇʀ ꜱʜᴏᴘ", ("&#64748BSpawner mob & farm otomatis", "", "&#D97706Klik untuk belanja!")),
+    "vote": ItemSpec("vote", "nether_star", "&#D97706&lᴠᴏᴛᴇ ʀᴇᴡᴀʀᴅꜱ", ("&#64748BDukung server & dapatkan hadiah", "", "&#D97706Klik untuk link vote!")),
+    "discord": ItemSpec("discord", "feather", "&#0284C7&lᴅɪꜱᴄᴏʀᴅ ᴄɪᴘɪ", ("&#64748BGabung komunitas & giveaway", "", "&#0284C7Klik untuk undangan!")),
+    "coin": ItemSpec("coin", "gold_ingot", "&#D97706&lʙᴀʟᴀɴᴄᴇ", ("&#64748BSaldo: &#D97706$%vault_eco_balance_formatted%",)),
+    "shard": ItemSpec("shard", "amethyst_shard", "&#7C3AED&lꜱʜᴀʀᴅꜱ", ("&#64748BKumpulkan & tukar shards",)),
+    "profile": ItemSpec("profile", "golden_helmet", "&#334155&lᴘʀᴏꜰɪʟ ᴘᴇʟᴀʏᴀʀ", ("&#64748BPemain: &#334155%player_name%", "&#64748BRank: %luckperms_prefix%")),
+    "shop": ItemSpec("shop", "emerald", "&#0F766E&lꜱᴇʀᴠᴇʀ ꜱʜᴏᴘ", ("&#64748BBeli & jual kebutuhan survival", "", "&#0F766EKlik untuk belanja!")),
+    "next": ItemSpec("next", "arrow", "&#0284C7&lʜᴀʟᴀᴍᴀɴ ʙᴇʀɪᴋᴜᴛ", ("&#64748BKlik untuk lanjut",)),
+    "prev": ItemSpec("prev", "arrow", "&#0284C7&lʜᴀʟᴀᴍᴀɴ ꜱᴇʙᴇʟᴜᴍɴʏᴀ", ("&#64748BKlik untuk kembali",)),
+    "next_off": ItemSpec("next_off", "arrow", "&#94A3B8ʜᴀʟᴀᴍᴀɴ ᴀᴋʜɪʀ", (), animated=False),
+    "prev_off": ItemSpec("prev_off", "arrow", "&#94A3B8ʜᴀʟᴀᴍᴀɴ ᴘᴇʀᴛᴀᴍᴀ", (), animated=False),
+    "back": ItemSpec("back", "spectral_arrow", "&#D97706&lᴋᴇᴍʙᴀʟɪ", ("&#64748BKembali ke menu sebelumnya",)),
+    "close": ItemSpec("close", "barrier", "&#E11D48&lᴛᴜᴛᴜᴘ", ("&#64748BTutup menu ini",)),
+    "confirm_yes": ItemSpec("confirm_yes", "lime_dye", "&#0F766E&lᴋᴏɴꜰɪʀᴍᴀꜱɪ", ("&#64748BKlik untuk setuju",)),
+    "confirm_no": ItemSpec("confirm_no", "red_dye", "&#E11D48&lʙᴀᴛᴀʟ", ("&#64748BKlik untuk batal",)),
     "filler": ItemSpec("filler", "gray_stained_glass_pane", " ", (), animated=False, hidden_tooltip=True),
     "wave_filler": ItemSpec("wave_filler", "blue_stained_glass_pane", " ", (), animated=True, hidden_tooltip=True),
 }
@@ -839,301 +780,272 @@ def _blank16() -> tuple[Image.Image, ImageDraw.ImageDraw]:
     return im, ImageDraw.Draw(im)
 
 
+def _finish_icon(im: Image.Image, outline: RGBA = INK) -> Image.Image:
+    """Wrap all non-transparent icon pixels in a hard 1px dark outline."""
+    px = im.load()
+    pts = {(x, y) for y in range(16) for x in range(16) if px[x, y][3] > 0}
+    outline_points(im, pts, outline=outline)
+    return im
+
+
+def _glint(d: ImageDraw.ImageDraw, x: int, y: int, col: RGBA = WHITE) -> None:
+    """Crisp 4px hard-edged sparkle (alpha 255 only)."""
+    d.point((x, y), fill=col)
+    d.point((x - 1, y), fill=col)
+    d.point((x + 1, y), fill=col)
+    d.point((x, y - 1), fill=col)
+    d.point((x, y + 1), fill=col)
+
+
 def _icon_pearl(f: int) -> Image.Image:
     im, d = _blank16()
-    t = 0.5 + 0.5 * sin(f / 8 * 2 * pi)
-    # Open shell base
-    chamfer_rect(d, 2, 9, 13, 14, 1, PINK_DEEP)
-    d.line((3, 9, 12, 9), fill=PINK)
-    for x in (4, 7, 10):
-        d.line((x, 10, x + (1 if x < 7 else -1 if x > 7 else 0), 13), fill=LILAC)
-    d.line((3, 14, 12, 14), fill=INDIGO)
-    # Glow halo behind pearl
-    halo = lerp(SKY_DEEP, ICE, t * 0.6)
-    for gx, gy in ((5, 5), (10, 5), (4, 7), (11, 7)):
-        d.point((gx, gy), fill=lerp(halo, TRANSPARENT, 0.55))
-    # Pearl sphere (6x6)
-    d.ellipse((5, 4, 10, 9), fill=lerp(LILAC, SKY, t))
-    d.ellipse((5, 4, 9, 8), fill=ICE)
-    d.point((6, 5), fill=(255, 255, 255, 255))
-    d.point((7, 5), fill=(255, 255, 255, 255))
-    d.line((6, 9, 9, 9), fill=PURPLE)
-    # Twinkle orbiting pearl
-    ang = f / 8 * 2 * pi
-    sx = round(7.5 + 5.5 * cos(ang))
-    sy = round(6.5 + 4.0 * sin(ang))
-    draw_sparkle(d, max(1, min(14, sx)), max(1, min(12, sy)), GOLD if f % 2 == 0 else SKY)
-    return im
+    # Shell base
+    chamfer_rect(d, 3, 9, 12, 13, 1, PINK_DEEP)
+    d.line((4, 9, 11, 9), fill=PINK)
+    for x in (5, 8, 10):
+        d.point((x, 11), fill=LILAC)
+        d.point((x, 12), fill=LILAC_MID)
+    # Pearl (flat 3-tone sphere)
+    d.rectangle((6, 3, 9, 8), fill=SKY)
+    d.rectangle((5, 4, 10, 7), fill=SKY)
+    d.rectangle((5, 4, 9, 6), fill=ICE)
+    d.point((6, 4), fill=WHITE)
+    d.point((7, 4), fill=WHITE)
+    d.line((6, 8, 9, 8), fill=LILAC_MID)
+    if f in (1, 2, 3):
+        _glint(d, 11, 3, GOLD_HI)
+    elif f in (5, 6):
+        _glint(d, 4, 6, WHITE)
+    return _finish_icon(im)
 
 
 def _icon_compass(f: int) -> Image.Image:
     im, d = _blank16()
-    # Outer brass bezel
-    d.ellipse((1, 1, 14, 14), fill=BRONZE)
-    d.ellipse((2, 2, 13, 13), fill=AMBER)
-    d.ellipse((3, 3, 12, 12), fill=HULL_DARK)
-    d.arc((2, 2, 13, 13), 200, 320, fill=GOLD)
-    # Tick marks
-    for tx, ty in ((7, 3), (7, 12), (3, 7), (12, 7)):
-        d.point((tx, ty), fill=SKY)
-    # Needle swings +/- 38 degrees
-    ang = -pi / 2 + 0.65 * sin(f / 8 * 2 * pi)
+    d.ellipse((2, 2, 13, 13), fill=GOLD_LO)
+    d.ellipse((3, 3, 12, 12), fill=GOLD_MID)
+    d.arc((2, 2, 13, 13), 180, 300, fill=GOLD_HI)
+    d.ellipse((4, 4, 11, 11), fill=rgba("#FEF9E6"))
+    d.ellipse((5, 5, 10, 10), fill=WHITE)
+    ang = -pi / 2 + 0.6 * sin(f / 8 * 2 * pi)
     cx, cy = 7.5, 7.5
-    for k in range(1, 6):
-        nx = round(cx + k * cos(ang))
-        ny = round(cy + k * sin(ang))
-        d.point((nx, ny), fill=ROSE if k < 5 else ICE)
-        bx = round(cx - k * cos(ang))
-        by = round(cy - k * sin(ang))
-        d.point((bx, by), fill=ICE if k < 5 else SKY)
-    d.point((7, 7), fill=GOLD)
-    d.point((8, 8), fill=AMBER)
-    if f in (0, 1):
-        draw_sparkle(d, 12, 3, GOLD)
-    return im
+    for k in range(1, 4):
+        nx, ny = round(cx + k * cos(ang)), round(cy + k * sin(ang))
+        bx, by = round(cx - k * cos(ang)), round(cy - k * sin(ang))
+        d.point((nx, ny), fill=ROSE_MID)
+        d.point((bx, by), fill=SKY_DEEP)
+    d.point((7, 7), fill=GOLD_LO)
+    d.point((8, 8), fill=GOLD_DEEP)
+    return _finish_icon(im, WOOD_OUTLINE)
 
 
 def _icon_rtp(f: int) -> Image.Image:
     im, d = _blank16()
-    cx, cy = 7.5, 7.5
-    for y in range(16):
-        for x in range(16):
-            dx, dy = x - cx, y - cy
-            r2 = dx * dx + dy * dy
-            if r2 <= 42 and r2 >= 5:
-                from math import atan2
-
-                a = atan2(dy, dx) + f * (pi / 4)
-                band = int((a + r2 * 0.12) * 2.2) % 3
-                col = (MINT, SKY_DEEP, INDIGO)[band]
-                if r2 > 34:
-                    col = lerp(col, INK, 0.35)
-                im.putpixel((x, y), col)
-    d.ellipse((5, 5, 10, 10), fill=INK)
-    d.point((7, 7), fill=MINT)
-    d.point((8, 7), fill=ICE if f % 2 == 0 else TEAL)
-    return im
+    # Crisp swirling water/ender orb (hard bands, no per-pixel noise)
+    d.ellipse((2, 2, 13, 13), fill=SKY_DEEP)
+    d.ellipse((3, 3, 12, 12), fill=SKY_MID)
+    d.ellipse((5, 5, 10, 10), fill=MINT_DEEP)
+    d.ellipse((6, 6, 9, 9), fill=MINT)
+    arms = [
+        [(5, 3), (4, 4), (3, 6)],
+        [(12, 5), (12, 7), (11, 9)],
+        [(10, 12), (8, 12), (6, 11)],
+        [(3, 10), (3, 8), (4, 6)],
+    ]
+    for i in range(4):
+        for x, y in arms[(i + f // 2) % 4]:
+            d.point((x, y), fill=MINT if i % 2 == 0 else ICE)
+    d.point((7, 6), fill=WHITE)
+    return _finish_icon(im)
 
 
 def _icon_crate(f: int) -> Image.Image:
     im, d = _blank16()
-    open_px = (0, 1, 2, 2, 2, 1, 0, 0)[f]
-    # Glow leaking from chest
-    glow = lerp(AMBER, GOLD, f / 7)
-    d.rectangle((3, 6, 12, 9), fill=lerp(glow, HULL_DARK, 0.3))
-    # Base chest wood (nautical dark teak + brass straps)
-    chamfer_rect(d, 2, 8, 13, 14, 1, BRONZE)
-    d.rectangle((3, 9, 12, 13), fill=rgba("#B45309"))
-    d.line((3, 9, 12, 9), fill=rgba("#F59E0B"))
-    d.line((2, 14, 13, 14), fill=INK)
-    # Lid lifts with frame
-    ly = 7 - open_px
-    chamfer_rect(d, 2, ly - 3, 13, ly + 1, 1, AMBER)
-    d.line((3, ly - 2, 12, ly - 2), fill=GOLD)
-    # Brass lock
-    d.rectangle((7, 7, 8, 10), fill=GOLD)
-    d.point((7, 9), fill=INK)
+    lift = (0, 1, 2, 2, 2, 1, 0, 0)[f]
+    if lift > 0:
+        d.rectangle((4, 7, 11, 9), fill=GOLD_MID)
+        d.line((5, 7, 10, 7), fill=GOLD_HI)
+    # Chest base
+    d.rectangle((2, 8, 13, 14), fill=WOOD_DARK)
+    d.rectangle((3, 9, 12, 13), fill=WOOD_MID)
+    d.line((3, 9, 12, 9), fill=WOOD_HI)
+    d.line((3, 13, 12, 13), fill=WOOD_DARK)
+    for sx in (3, 12):
+        d.line((sx, 9, sx, 13), fill=GOLD_LO)
+    # Lid
+    ly = 7 - lift
+    d.rectangle((2, ly - 3, 13, ly + 1), fill=WOOD_DARK)
+    d.rectangle((3, ly - 2, 12, ly), fill=WOOD_MID)
+    d.line((3, ly - 2, 12, ly - 2), fill=WOOD_HI)
+    d.line((2, ly + 1, 13, ly + 1), fill=GOLD_LO)
+    # Lock
+    d.rectangle((7, 7, 8, 10), fill=GOLD_MID)
+    d.point((7, 8), fill=GOLD_HI)
+    d.point((8, 9), fill=WOOD_OUTLINE)
     if f in (2, 3, 4):
-        draw_sparkle(d, 11, 4 - open_px, GOLD, big=(f == 3))
-    return im
+        _glint(d, 11, 3, GOLD_HI)
+    return _finish_icon(im, WOOD_OUTLINE)
 
 
 def _icon_key(f: int) -> Image.Image:
     im, d = _blank16()
-    # Ornate bow (top-left ring)
-    d.ellipse((2, 2, 8, 8), fill=AMBER)
-    d.ellipse((3, 3, 7, 7), fill=GOLD)
+    d.ellipse((2, 2, 8, 8), fill=GOLD_MID)
+    d.ellipse((3, 3, 7, 7), fill=GOLD_HI)
     d.rectangle((4, 4, 6, 6), fill=TRANSPARENT)
-    d.point((5, 3), fill=ICE)
-    # Shaft diagonal to bottom-right
     for k in range(6):
         x, y = 7 + k, 7 + k
-        d.point((x, y), fill=GOLD if k < 4 else AMBER)
-        d.point((x + 1, y), fill=BRONZE)
-    # Teeth
-    d.point((10, 12), fill=GOLD)
-    d.point((11, 12), fill=GOLD)
-    d.point((12, 14), fill=GOLD)
-    # Travelling sparkle along shaft
-    pos = f % 6
-    draw_sparkle(d, min(13, 4 + pos + (0 if pos < 3 else 2)), min(13, 3 + pos + (0 if pos < 3 else 2)), ICE)
-    return im
+        d.point((x, y), fill=GOLD_MID)
+        if k < 4:
+            d.point((x, y - 1), fill=GOLD_HI)
+    d.line((10, 12, 10, 14), fill=GOLD_MID)
+    d.line((12, 12, 12, 14), fill=GOLD_MID)
+    if f % 2 == 0:
+        pos = min(12, 4 + (f // 2) * 2)
+        d.point((pos, pos - 1), fill=WHITE)
+    return _finish_icon(im, WOOD_OUTLINE)
 
 
 def _icon_nether(f: int) -> Image.Image:
     im, d = _blank16()
-    # Brazier / magma base
-    chamfer_rect(d, 3, 11, 12, 14, 1, INK)
+    d.rectangle((3, 11, 12, 14), fill=rgba("#7C2D12"))
     d.line((4, 11, 11, 11), fill=ROSE_DEEP)
-    d.line((4, 12, 11, 12), fill=AMBER)
-    # Animated flame tongues
-    heights = [(7, 9, 5, 8, 6), (8, 6, 7, 9, 5), (6, 8, 4, 7, 8), (9, 5, 6, 8, 7)]
-    hset = heights[f % 4]
+    d.line((4, 13, 11, 13), fill=GOLD_LO)
+    hset = [(6, 8, 5, 7), (7, 5, 8, 6), (5, 7, 6, 8), (8, 6, 7, 5)][f % 4]
     for i, h in enumerate(hset):
         x = 4 + i * 2
-        top = 11 - h - (1 if (f // 4 + i) % 2 == 0 else 0)
-        for y in range(max(2, top), 11):
-            t = (y - top) / max(1, 10 - top)
-            col = lerp(GOLD if (i + f) % 2 == 0 else ROSE, rgba("#EA580C"), t)
-            d.point((x, y), fill=col)
-            if t > 0.35:
-                d.point((x + 1, y), fill=lerp(col, rgba("#7C2D12"), 0.4))
-    d.point((7 + (f % 2), 8), fill=GOLD)
-    return im
+        top = 11 - h - (1 if (f // 4 + i) % 2 else 0)
+        d.line((x, max(2, top), x, 10), fill=rgba("#EA580C"))
+        d.line((x + 1, max(3, top + 2), x + 1, 10), fill=ROSE_MID)
+        d.point((x, 9), fill=GOLD_MID)
+        if i == 1:
+            d.point((x, max(2, top)), fill=GOLD_HI)
+    return _finish_icon(im)
 
 
 def _icon_spawner(f: int) -> Image.Image:
     im, d = _blank16()
-    # Dark cage
-    chamfer_rect(d, 2, 2, 13, 13, 1, INK)
-    d.rectangle((3, 3, 12, 12), fill=HULL_DARK)
-    # Orbiting soul wisp
+    d.rectangle((2, 2, 13, 13), fill=SLATE_DEEP)
+    d.rectangle((3, 3, 12, 12), fill=rgba("#0F0B1E"))
     ang = f / 8 * 2 * pi
-    wx = round(7.5 + 2.6 * cos(ang))
-    wy = round(7.5 + 2.6 * sin(ang))
-    d.ellipse((6, 6, 9, 9), fill=PURPLE)
-    d.point((wx, wy), fill=ICE)
-    d.point((wx, wy + 1), fill=LILAC)
-    # Iron bars in front
-    for bx in (2, 5, 8, 11, 13):
-        d.line((bx, 2, bx, 13), fill=SLATE)
-        if bx < 13:
-            d.point((bx, 3), fill=rgba("#94A3B8"))
+    wx = round(7.5 + 2.2 * cos(ang))
+    wy = round(7.5 + 2.2 * sin(ang))
+    d.rectangle((6, 6, 9, 9), fill=LILAC_DEEP)
+    d.point((wx, wy), fill=LILAC)
+    d.point((wx, wy - 1), fill=ICE)
+    for bx in (3, 6, 9, 12):
+        d.line((bx, 2, bx, 13), fill=SLATE_HI)
     for by in (2, 7, 13):
-        d.line((2, by, 13, by), fill=rgba("#334155"))
-    return im
+        d.line((2, by, 13, by), fill=SLATE)
+    return _finish_icon(im)
 
 
 def _icon_vote(f: int) -> Image.Image:
     im, d = _blank16()
     bob = -1 if f in (1, 2, 3) else (1 if f in (5, 6, 7) else 0)
-    cy = 8 + bob
-    # 8-point nautical star medal
-    pts = [(7, 1 + bob), (9, 5 + bob), (13, 3 + bob), (11, 7 + bob), (14, cy + 1), (10, cy + 2), (11, 13 + bob), (7, 10 + bob), (4, 13 + bob), (5, 9 + bob), (1, 8 + bob), (5, 6 + bob), (3, 3 + bob)]
-    # Simpler crisp pixel star
-    d.polygon([(7, 2 + bob), (9, 6 + bob), (13, 6 + bob), (10, 9 + bob), (11, 13 + bob), (7, 11 + bob), (4, 13 + bob), (5, 9 + bob), (2, 6 + bob), (6, 6 + bob)], fill=AMBER)
-    d.polygon([(7, 3 + bob), (9, 6 + bob), (12, 7 + bob), (9, 9 + bob), (10, 12 + bob), (7, 10 + bob)], fill=GOLD)
-    d.point((6, 6 + bob), fill=ICE)
-    d.point((7, 7 + bob), fill=ICE)
-    draw_sparkle(d, 12 - (f % 3), 2 + (f % 4), SKY if f % 2 == 0 else ICE)
-    return im
+    outer = [(7, 2 + bob), (9, 6 + bob), (13, 6 + bob), (10, 9 + bob), (11, 13 + bob), (7, 11 + bob), (4, 13 + bob), (5, 9 + bob), (2, 6 + bob), (6, 6 + bob)]
+    d.polygon(outer, fill=GOLD_MID)
+    d.polygon([(7, 3 + bob), (8, 6 + bob), (11, 7 + bob), (9, 9 + bob), (7, 9 + bob), (5, 7 + bob)], fill=GOLD_HI)
+    d.line((8, 10 + bob, 10, 12 + bob), fill=GOLD_LO)
+    d.point((7, 6 + bob), fill=WHITE)
+    if f in (2, 3):
+        _glint(d, 12, 2, WHITE)
+    return _finish_icon(im, WOOD_OUTLINE)
 
 
 def _icon_discord(f: int) -> Image.Image:
     im, d = _blank16()
-    # Rounded chat bubble with nautical wave
-    chamfer_rect(d, 1, 2, 14, 11, 2, SKY_DEEP)
-    chamfer_rect(d, 2, 3, 13, 10, 1, ICE)
-    d.polygon([(4, 11), (4, 14), (8, 11)], fill=SKY_DEEP)
-    # Typing dots bounce in sequence
+    chamfer_rect(d, 1, 3, 14, 11, 2, SKY_MID)
+    d.line((4, 3, 11, 3), fill=SKY)
+    d.line((3, 10, 12, 10), fill=SKY_DEEP)
+    d.polygon([(4, 11), (4, 14), (8, 11)], fill=SKY_MID)
     for i in range(3):
         dx = 5 + i * 3
         dy = 6 - (1 if (f // 2) % 3 == i else 0)
-        d.point((dx, dy), fill=PURPLE if (f // 2) % 3 == i else SKY_DEEP)
-        d.point((dx, dy + 1), fill=SKY_DEEP)
-    d.line((4, 9, 11, 9), fill=SKY)
-    return im
+        d.rectangle((dx, dy, dx + 1, dy + 1), fill=WHITE)
+    return _finish_icon(im)
 
 
 def _icon_coin(f: int) -> Image.Image:
     im, d = _blank16()
-    # Spinning coin: widths 12, 10, 6, 2, 6, 10, 12, 10
     widths = (12, 10, 6, 3, 6, 10, 12, 10)
     w = widths[f]
-    x0 = 8 - w // 2
-    x1 = x0 + w - 1
-    chamfer_rect(d, x0, 2, x1, 13, 1, AMBER)
+    x0, x1 = 8 - w // 2, 8 - w // 2 + w - 1
+    chamfer_rect(d, x0, 2, x1, 13, 1, GOLD_LO)
     if w >= 6:
-        chamfer_rect(d, x0 + 1, 3, x1 - 1, 12, 1, GOLD)
-        d.line((x0 + 2, 3, x1 - 2, 3), fill=rgba("#FEF9C3"))
+        chamfer_rect(d, x0 + 1, 3, x1 - 1, 12, 1, GOLD_MID)
+        d.line((x0 + 2, 3, x1 - 2, 3), fill=GOLD_HI)
         if w >= 10:
-            # Anchor / C emblem
-            d.line((7, 5, 7, 10), fill=AMBER)
-            d.line((8, 5, 9, 5), fill=AMBER)
-            d.line((8, 10, 9, 10), fill=AMBER)
-            d.line((6, 7, 9, 7), fill=AMBER)
+            d.line((7, 5, 7, 10), fill=GOLD_LO)
+            d.line((8, 5, 9, 5), fill=GOLD_LO)
+            d.line((8, 10, 9, 10), fill=GOLD_LO)
     else:
-        d.line((x0, 3, x0, 12), fill=GOLD)
+        d.line((x0 + 1, 3, x0 + 1, 12), fill=GOLD_HI)
     if f in (0, 7):
-        draw_sparkle(d, 12, 3, ICE)
-    return im
+        _glint(d, 12, 3, WHITE)
+    return _finish_icon(im, WOOD_OUTLINE)
 
 
 def _icon_shard(f: int) -> Image.Image:
     im, d = _blank16()
-    bob = round(0.8 * sin(f / 8 * 2 * pi))
-    # Lilac crystal prism
-    pts = [(8, 1 + bob), (12, 6 + bob), (10, 14 + bob), (6, 14 + bob), (4, 6 + bob)]
-    d.polygon(pts, fill=PURPLE)
-    d.polygon([(8, 1 + bob), (12, 6 + bob), (8, 8 + bob)], fill=LILAC)
-    d.polygon([(8, 1 + bob), (4, 6 + bob), (8, 8 + bob), (8, 13 + bob)], fill=SKY)
-    d.polygon([(8, 8 + bob), (10, 13 + bob), (6, 13 + bob)], fill=lerp(PINK, LILAC, f / 7))
-    d.line((7, 4 + bob, 6, 6 + bob), fill=ICE)
-    sy = 12 - f
-    d.point((2 + (f % 2), max(1, sy)), fill=lerp(LILAC, TRANSPARENT, 0.25))
-    d.point((13 - (f % 2), max(1, (sy + 4) % 14 + 1)), fill=SKY)
-    return im
+    bob = -1 if f in (1, 2, 3) else (1 if f in (5, 6, 7) else 0)
+    pts = [(8, 1 + bob), (12, 6 + bob), (10, 13 + bob), (6, 13 + bob), (4, 6 + bob)]
+    d.polygon(pts, fill=LILAC_MID)
+    d.polygon([(8, 1 + bob), (12, 6 + bob), (8, 7 + bob)], fill=LILAC)
+    d.polygon([(8, 1 + bob), (4, 6 + bob), (8, 7 + bob), (8, 12 + bob)], fill=SKY)
+    d.polygon([(8, 7 + bob), (10, 12 + bob), (6, 12 + bob)], fill=PINK)
+    d.line((7, 3 + bob, 6, 5 + bob), fill=ICE)
+    return _finish_icon(im, KRAKEN_OUTLINE)
 
 
 def _icon_profile(f: int) -> Image.Image:
     im, d = _blank16()
-    # Diver / captain helm
-    chamfer_rect(d, 3, 2, 12, 13, 2, AMBER)
-    chamfer_rect(d, 4, 3, 11, 12, 2, GOLD)
-    # Glass porthole
-    d.ellipse((4, 5, 11, 12), fill=BRONZE)
-    d.ellipse((5, 6, 10, 11), fill=HULL_DARK)
+    chamfer_rect(d, 3, 3, 12, 13, 2, GOLD_MID)
+    d.line((5, 3, 10, 3), fill=GOLD_HI)
+    d.line((4, 12, 11, 12), fill=GOLD_LO)
+    d.line((5, 2, 10, 2), fill=PINK)
+    d.point((7, 1), fill=PINK_MID)
+    d.ellipse((4, 5, 11, 12), fill=GOLD_DEEP)
+    d.ellipse((5, 6, 10, 11), fill=SKY_DEEP)
     d.line((6, 7, 8, 7), fill=SKY)
     d.point((6, 8), fill=ICE)
-    # Top crest
-    d.line((5, 2, 10, 2), fill=PINK)
-    d.point((7, 1), fill=PINK)
-    # Rising bubble
-    by = 11 - (f % 6)
-    d.point((12, by), fill=SKY)
-    if f % 3 == 0:
-        d.point((13, max(1, by - 2)), fill=MINT)
-    return im
+    by = 10 - (f % 5)
+    d.point((13, by), fill=SKY_MID if f % 2 == 0 else SKY)
+    return _finish_icon(im, WOOD_OUTLINE)
 
 
 def _icon_shop(f: int) -> Image.Image:
     im, d = _blank16()
-    # Mint emerald gem with animated facet shimmer
-    d.polygon([(5, 2), (10, 2), (14, 7), (8, 14), (1, 7)], fill=TEAL)
-    d.polygon([(5, 3), (10, 3), (13, 7), (2, 7)], fill=MINT)
-    d.polygon([(2, 7), (8, 14), (6, 7)], fill=rgba("#0D9488"))
-    sweep = 3 + f
-    for k in range(3):
-        if 2 <= sweep + k <= 12:
-            d.point((sweep + k, 4 + k), fill=ICE)
+    d.polygon([(5, 2), (10, 2), (14, 7), (8, 14), (1, 7)], fill=MINT_MID)
+    d.polygon([(5, 3), (10, 3), (13, 6), (2, 6)], fill=MINT)
+    d.polygon([(2, 7), (7, 13), (6, 7)], fill=MINT_DEEP)
     d.line((5, 3, 9, 3), fill=ICE)
-    return im
+    sweep = 3 + f
+    if 3 <= sweep <= 11:
+        d.point((sweep, 4), fill=WHITE)
+        d.point((sweep - 1, 5), fill=WHITE)
+    return _finish_icon(im)
+
+
+ARROW_ROWS = (
+    ".....XX.....",
+    ".....XXX....",
+    "......XXX...",
+    "XXXXXXXXXX..",
+    "XXXXXXXXXXX.",
+    "XXXXXXXXXX..",
+    "......XXX...",
+    ".....XXX....",
+    ".....XX.....",
+)
 
 
 def _icon_arrow(direction: str, enabled: bool, f: int) -> Image.Image:
-    im, d = _blank16()
-    if not enabled:
-        hi, mid, deep = ACCENTS["slate"]
-        shift = 0
-    else:
-        hi, mid, deep = ACCENTS["gold" if direction == "back" else "sky"]
-        shift = (0, 0, 1, 1, 0, 0, -1, -1)[f]
-    # Bold 12x9 arrow pointing right with 3px shaft & dark 1px outline
-    rows = [
-        ".....XX.....",
-        ".....XXX....",
-        "......XXX...",
-        "XXXXXXXXXX..",
-        "XXXXXXXXXXX.",
-        "XXXXXXXXXX..",
-        "......XXX...",
-        ".....XXX....",
-        ".....XX.....",
-    ]
+    im = Image.new("RGBA", (16, 16), TRANSPARENT)
+    hi, mid, deep = RAMP["slate"] if not enabled else RAMP["gold" if direction == "back" else "sky"]
+    shift = 0 if not enabled else (0, 0, 1, 1, 0, 0, -1, -1)[f]
     ox = 2 + (shift if direction == "next" else -shift)
     oy = 3
     pts: set[tuple[int, int]] = set()
-    for ry, row in enumerate(rows):
+    for ry, row in enumerate(ARROW_ROWS):
         for rx, ch in enumerate(row):
             if ch == "X":
                 x = ox + rx
@@ -1141,80 +1053,50 @@ def _icon_arrow(direction: str, enabled: bool, f: int) -> Image.Image:
                     x = 15 - x
                 pts.add((x, oy + ry))
     for x, y in pts:
-        for dx, dy in ((0, 1), (1, 0), (-1, 0), (0, -1)):
-            nx, ny = x + dx, y + dy
-            if (nx, ny) not in pts and 0 <= nx < 16 and 0 <= ny < 16:
-                im.putpixel((nx, ny), INK)
-    for x, y in pts:
         ry = y - oy
         col = hi if ry <= 3 else (mid if ry <= 5 else deep)
         if 0 <= x < 16 and 0 <= y < 16:
             im.putpixel((x, y), col)
+    outline_points(im, pts, outline=INK if enabled else SLATE_DEEP)
     return im
 
 
 def _icon_button(kind: str, f: int) -> Image.Image:
     im, d = _blank16()
-    t = 0.5 + 0.5 * sin(f / 8 * 2 * pi)
-    if kind == "close" or kind == "confirm_no":
-        hi, mid, deep = ACCENTS["rose"]
-        glyph = [
-            "XX....XX",
-            ".XX..XX.",
-            "..XXXX..",
-            "...XX...",
-            "...XX...",
-            "..XXXX..",
-            ".XX..XX.",
-            "XX....XX",
-        ]
+    if kind in ("close", "confirm_no"):
+        hi, mid, deep = RAMP["rose"]
+        glyph = ("XX....XX", ".XX..XX.", "..XXXX..", "...XX...", "...XX...", "..XXXX..", ".XX..XX.", "XX....XX")
     else:
-        hi, mid, deep = ACCENTS["mint"]
-        glyph = [
-            ".......XX",
-            "......XXX",
-            ".....XXX.",
-            "XX..XXX..",
-            "XXXXXX...",
-            ".XXXX....",
-            "..XX.....",
-            ".........",
-        ]
-    # Chamfered button tile
-    chamfer_rect(d, 1, 1, 14, 14, 2, INK)
-    chamfer_rect(d, 2, 2, 13, 13, 2, lerp(deep, mid, t * 0.45))
-    d.line((4, 2, 11, 2), fill=lerp(mid, hi, t))
-    d.line((2, 4, 2, 11), fill=mid)
+        hi, mid, deep = RAMP["mint"]
+        glyph = (".......XX", "......XXX", ".....XXX.", "XX..XXX..", "XXXXXX...", ".XXXX....", "..XX.....", ".........")
+    chamfer_rect(d, 1, 1, 14, 14, 2, deep)
+    chamfer_rect(d, 2, 2, 13, 13, 2, mid)
+    d.line((4, 2, 11, 2), fill=hi if f % 4 < 2 else mid)
+    d.line((2, 4, 2, 11), fill=hi)
+    d.line((3, 13, 12, 13), fill=deep)
     for ry, row in enumerate(glyph):
         for rx, ch in enumerate(row):
             if ch == "X":
-                x, y = 4 + rx, 4 + ry
-                d.point((x, y), fill=INK if ry == 7 else (ICE if ry < 4 else hi))
+                d.point((4 + rx, 4 + ry), fill=WHITE if ry < 6 else ICE)
+    outline_points(im, {(x, y) for y in range(16) for x in range(16) if im.getpixel((x, y))[3] > 0}, outline=INK)
     return im
 
 
 def _icon_wave_filler(f: int) -> Image.Image:
-    """Very subtle animated deep-sea shimmer for empty slots (never distracts)."""
-    im = Image.new("RGBA", (16, 16), WELL_FILL)
-    px = im.load()
-    c_a = rgba("#0E192E")
-    c_b = rgba("#11213C")
-    c_c = rgba("#172D50")
-    for y in range(16):
-        for x in range(16):
-            v = sin((x + f * 2) * 0.5 + sin((y - f) * 0.55) * 1.3) + cos((y + x * 0.35 + f) * 0.65)
-            if v > 1.55:
-                px[x, y] = c_c
-            elif v > 1.10:
-                px[x, y] = c_b
-            elif v > 0.65:
-                px[x, y] = c_a
-    # Occasional tiny sea-glint drifting across the water
-    gx = (f * 2 + 3) % 14 + 1
-    gy = 4 + (f % 3) * 3
-    px[gx, gy] = rgba("#2A4E78")
-    if f % 2 == 0:
-        px[gx, max(0, gy - 1)] = rgba("#1D3659")
+    """Crisp animated cyan water tile matching the cyan player inventory."""
+    im = Image.new("RGBA", (16, 16), AQUA_FILL)
+    d = ImageDraw.Draw(im)
+    d.line((0, 0, 15, 0), fill=AQUA_BEVEL)
+    d.line((0, 0, 0, 15), fill=AQUA_BEVEL)
+    d.line((0, 15, 15, 15), fill=AQUA_LO)
+    d.line((15, 0, 15, 15), fill=AQUA_LO)
+    # Diagonal 3px caustic dashes drifting 1px per frame (16px wrap)
+    for base_x, base_y in ((2, 10), (8, 4), (11, 12)):
+        for k in range(3):
+            x = (base_x + f + k) % 14 + 1
+            y = base_y - k
+            if 1 <= y <= 14:
+                d.point((x, y), fill=AQUA_CAUSTIC)
     return im
 
 
@@ -1223,32 +1105,23 @@ def render_item_logical(key: str, frame: int) -> Image.Image:
         return Image.new("RGBA", (16, 16), TRANSPARENT)
     if key == "wave_filler":
         return _icon_wave_filler(frame)
-    if key == "pearl":
-        return _icon_pearl(frame)
-    if key == "compass":
-        return _icon_compass(frame)
-    if key == "rtp":
-        return _icon_rtp(frame)
-    if key == "crate":
-        return _icon_crate(frame)
-    if key == "key":
-        return _icon_key(frame)
-    if key == "nether":
-        return _icon_nether(frame)
-    if key == "spawner":
-        return _icon_spawner(frame)
-    if key == "vote":
-        return _icon_vote(frame)
-    if key == "discord":
-        return _icon_discord(frame)
-    if key == "coin":
-        return _icon_coin(frame)
-    if key == "shard":
-        return _icon_shard(frame)
-    if key == "profile":
-        return _icon_profile(frame)
-    if key == "shop":
-        return _icon_shop(frame)
+    table = {
+        "pearl": _icon_pearl,
+        "compass": _icon_compass,
+        "rtp": _icon_rtp,
+        "crate": _icon_crate,
+        "key": _icon_key,
+        "nether": _icon_nether,
+        "spawner": _icon_spawner,
+        "vote": _icon_vote,
+        "discord": _icon_discord,
+        "coin": _icon_coin,
+        "shard": _icon_shard,
+        "profile": _icon_profile,
+        "shop": _icon_shop,
+    }
+    if key in table:
+        return table[key](frame)
     if key in ("next", "next_off"):
         return _icon_arrow("next", key == "next", frame)
     if key in ("prev", "prev_off"):
@@ -1261,7 +1134,6 @@ def render_item_logical(key: str, frame: int) -> Image.Image:
 
 
 def render_item_texture(key: str, upscale: int = 4, frames: int = 8) -> tuple[Image.Image, dict | None]:
-    """Return (texture_png, mcmeta_or_None). Animated items are vertical strips."""
     spec = ITEM_SPECS[key]
     count = frames if spec.animated else 1
     strip = Image.new("RGBA", (16 * upscale, 16 * upscale * count), TRANSPARENT)

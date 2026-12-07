@@ -96,6 +96,30 @@ class PatchReport:
         self.item_swaps[kind] = self.item_swaps.get(kind, 0) + 1
 
 
+def _entry_is_filler(entry: dict) -> bool:
+    if classify_dm_item(entry) == "filler":
+        return True
+    mat = str(entry.get("material", "")).upper()
+    return mat in FILLER_MATERIALS and not item_commands(entry)
+
+
+def _scene_art_fits(menu: dict, art_rows: int = 5, max_buttons: int = 10) -> bool:
+    """True when live buttons won't bury the painted scene cards of menu_main."""
+    items = menu.get("items")
+    if not isinstance(items, dict):
+        return True
+    occupied: set[int] = set()
+    for entry in items.values():
+        if not isinstance(entry, dict) or _entry_is_filler(entry):
+            continue
+        raw = entry.get("slots", [entry.get("slot", -1)])
+        slots = [raw] if isinstance(raw, int) else raw if isinstance(raw, list) else []
+        for s in slots:
+            if isinstance(s, int) and 0 <= s < art_rows * 9:
+                occupied.add(s)
+    return len(occupied) <= max_buttons
+
+
 def pick_dm_layout(filename: str, menu: dict) -> str | None:
     inv_type = str(menu.get("type", "CHEST")).upper()
     if inv_type not in ("CHEST", "GENERIC_9X1", "GENERIC_9X2", "GENERIC_9X3", "GENERIC_9X4", "GENERIC_9X5", "GENERIC_9X6"):
@@ -110,7 +134,7 @@ def pick_dm_layout(filename: str, menu: dict) -> str | None:
 
     if rows == 6:
         if re.search(r"(^|\s)(menu|main|utama)(\s|$)", tokens):
-            return f"{NS}:menu_main"
+            return f"{NS}:menu_main" if _scene_art_fits(menu) else f"{NS}:generic_6"
         if "shop" in tokens:
             return f"{NS}:shop_section"
         return f"{NS}:generic_6"
@@ -123,7 +147,11 @@ def pick_dm_layout(filename: str, menu: dict) -> str | None:
             return f"{NS}:shop_sections"
         return f"{NS}:menu_sub"
     if rows == 3:
-        if any(k in tokens for k in ("confirm", "konfirmasi", "buy", "sell")):
+        if any(k in tokens for k in ("confirm", "konfirmasi")):
+            return f"{NS}:confirm"
+        if any(k in tokens for k in ("crate", "crates", "gacha", "hades")):
+            return f"{NS}:menu_crate"
+        if any(k in tokens for k in ("buy", "sell")):
             return f"{NS}:confirm"
         if "shop" in tokens:
             return f"{NS}:shop_sections_3"

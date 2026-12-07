@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Build CipiSMP Nautical Animated GUI Kit v3.9 (CraftEngine 26.11 + DeluxeMenus + EconomyShopGUI).
+"""Build CipiSMP Nautical Animated GUI Kit v3.9 (Jinno/Ginko studio pixel-art spec).
 
 Outputs:
   dist/CipiSMP-Nautical-GUI-Pack-v3.9.zip   (drop-in ke folder plugins/)
   dist/CipiSMP-CE-GUI-Only-v3.9.zip         (drop-in ke plugins/CraftEngine/resources/)
-  dist/preview-gui-main-menu.png            (mockup /menu 3x)
-  dist/preview-gui-shop.png                 (mockup EconomyShopGUI 3x)
-  dist/preview-gui-animated.gif             (animasi gabungan frame + item .mcmeta)
-  dist/gui-codepoints.md                    (tabel U+F000..F01E + contoh title)
+  dist/preview-gui-main-menu.png            (mockup /cipimenu — Server Selector style)
+  dist/preview-gui-crate.png                (mockup /cipicrate — Kraken Crate style)
+  dist/preview-gui-shop.png                 (mockup EconomyShopGUI — parchment 45 slots)
+  dist/preview-gui-store.png                (mockup /shopkey — 3 illustrated cards)
+  dist/preview-gui-animated.gif             (animasi gelembung Kraken + item .mcmeta)
+  dist/gui-codepoints.md                    (tabel U+F000..F022 + contoh title)
 """
 from __future__ import annotations
 
@@ -22,48 +24,57 @@ import yaml
 from PIL import Image, ImageDraw
 
 from generate import ROOT, write_deterministic_zip
-from tools.font_5x7 import FONT_5X7, char_width
-from tools.nautical_gui import (
-    ACCENTS,
+from tools.gui_palette import (
     GOLD,
-    HULL,
-    HULL_DARK,
     ICE,
     INK,
-    ITEM_SPECS,
     LILAC,
     MINT,
-    OUTLINE,
     PINK,
     ROSE,
     ROSE_DEEP,
     SKY,
-    SKY_DEEP,
     SLATE,
     TRANSPARENT,
-    WELL_RIM_HI,
-    WELL_RIM_LO,
+    WOOD_DARK,
+    WOOD_MID,
+    WOOD_OUTLINE,
+    rgba,
+)
+from tools.nautical_gui import (
+    ITEM_SPECS,
     GuiSpec,
     build_layouts,
+    crop_generic_54,
     draw_pixel_text,
     draw_pixel_text_left,
-    text_pixel_width,
+    render_generic_54,
     render_gui_frame,
     render_item_logical,
     render_item_texture,
-    rgba,
-    slot_cell_origin,
+    render_survival_inventory,
     slot_item_origin,
+    text_pixel_width,
 )
 
 BUILD = ROOT / "build" / "cipi-gui-pack"
 DIST = ROOT / "dist"
 NS = "cipi_gui"
-GUI_TEX_REL = "font/gui_v39"
+GUI_TEX_REL = "font/gui_v39b"  # bumped from gui_v39 so old client/proxy caches never stick
 BASE_CODEPOINT = 0xF000
 SHIFT_NEG_11_RAW = "\uf808\uf802"  # CraftEngine <shift:-11> = -8 (\uf808) + -3 (\uf802)
 
-ANIMATED_LAYOUTS = ("menu_main", "menu_sub", "menu_store", "shop_sections", "shop_section", "confirm")
+ANIMATED_LAYOUTS = (
+    "menu_main",
+    "menu_crate",
+    "menu_sub",
+    "menu_store",
+    "shop_sections",
+    "shop_section",
+    "confirm",
+)
+
+CODEPOINTS: dict[str, int] = {}
 
 
 def make_pack_mcmeta() -> dict:
@@ -73,24 +84,16 @@ def make_pack_mcmeta() -> dict:
             "min_format": 46,
             "max_format": 97,
             "supported_formats": {"min_inclusive": 46, "max_inclusive": 97},
-            "description": "CipiSMP Nautical Animated GUI v3.9 - Java 1.21.4 s/d 26.3+ & Geyser",
+            "description": "CipiSMP Nautical GUI v3.9 (Jinno-style flat pixel art) - Java 1.21.4 s/d 26.3+ & Geyser",
         }
     }
 
 
 def title_for(image_id: str, papi: bool = False) -> str:
-    """DeluxeMenus & EconomyShopGUI parse legacy '&' + PAPI, NOT MiniMessage.
-
-    Raw form works even without PAPI title support; PAPI form is human-readable.
-    Both rely on `minecraft:default` font (no <font:...> tag needed).
-    """
+    """DeluxeMenus & EconomyShopGUI parse legacy '&' + PAPI, NOT MiniMessage."""
     if papi:
         return f"&f%shift_raw_-11%%image_raw_{image_id}%"
-    cp = CODEPOINTS[image_id]
-    return f"&f{SHIFT_NEG_11_RAW}{chr(cp)}"
-
-
-CODEPOINTS: dict[str, int] = {}
+    return f"&f{SHIFT_NEG_11_RAW}{chr(CODEPOINTS[image_id])}"
 
 
 def build_codepoint_table(layouts: dict[str, GuiSpec]) -> dict[str, int]:
@@ -119,26 +122,36 @@ def write_craftengine_pack(layouts: dict[str, GuiSpec]) -> Path:
     rp_dir = pack_root / "resourcepack"
     gui_tex_dir = rp_dir / "assets" / NS / "textures" / GUI_TEX_REL
     item_tex_dir = rp_dir / "assets" / NS / "textures" / "item" / "gui"
-    cfg_dir.mkdir(parents=True, exist_ok=True)
-    gui_tex_dir.mkdir(parents=True, exist_ok=True)
-    item_tex_dir.mkdir(parents=True, exist_ok=True)
+    mc_container_dir = rp_dir / "assets" / "minecraft" / "textures" / "gui" / "container"
+    mc_lang_dir = rp_dir / "assets" / "minecraft" / "lang"
+    for d in (cfg_dir, gui_tex_dir, item_tex_dir, mc_container_dir, mc_lang_dir):
+        d.mkdir(parents=True, exist_ok=True)
 
     (rp_dir / "pack.mcmeta").write_text(json.dumps(make_pack_mcmeta(), indent=2) + "\n", encoding="utf-8")
 
-    # images.yml — fixed U+F000.. in minecraft:default so legacy '&' menus + TAB/PAPI work
+    # Vanilla container reskins (wooden shelf + cyan water player inventory & hotbar).
+    # CE BedrockGuiGenerator reads generic_54.png -> Bedrock container_1..6.png!
+    render_generic_54().save(mc_container_dir / "generic_54.png", optimize=True)
+    render_survival_inventory().save(mc_container_dir / "inventory.png", optimize=True)
+    # Single-key lang merge (MC 1.13+): hides gray 'Inventory' caption only.
+    lang_json = json.dumps({"container.inventory": ""}, indent=2) + "\n"
+    (mc_lang_dir / "en_us.json").write_text(lang_json, encoding="utf-8")
+    (mc_lang_dir / "id_id.json").write_text(lang_json, encoding="utf-8")
+
+    last_cp = max(CODEPOINTS.values())
     lines = [
-        "# CipiSMP Nautical Animated GUI v3.9 — CraftEngine 26.11 images",
-        "# DIPATENKAN di U+F000..U+F01B (bebas dari rank E700..E720, spacer E200,",
+        "# CipiSMP Nautical GUI v3.9 (Jinno/Ginko flat pixel-art spec) — CraftEngine 26.11",
+        f"# DIPATENKAN di U+F000..U+{last_cp:04X} (bebas dari rank E700..E720, spacer E200,",
         "# emoji default E000+, dan offset-characters F800..F81D).",
         "#",
         "# Title SIAP PAKAI (DeluxeMenus / EconomyShopGUI — tanpa MiniMessage):",
         "#   &f%shift_raw_-11%%image_raw_cipi_gui:menu_main%",
-        "#   atau raw: '&f\\uf808\\uf802" + chr(CODEPOINTS[f"{NS}:menu_main"]) + "'",
+        "#   &f%shift_raw_-11%%image_raw_cipi_gui:menu_crate%",
         "# Versi MiniMessage (untuk plugin berbasis Adventure):",
         "#   <white><shift:-11><image:cipi_gui:menu_main>",
         "#",
-        "# bedrock.ui_image: true -> CraftEngine Geyser extension menggambar panel",
-        "# yang sama di HP/Bedrock lewat textures/ce_gui_glyphs (pocket-layout: classic).",
+        "# bedrock.ui_image: true + generic_54.png override -> panel atas & inventory",
+        "# air cyan tampil di Java & Bedrock (pocket-layout: classic + CE Geyser ext).",
         "images:",
     ]
     for img_id, cp in CODEPOINTS.items():
@@ -160,7 +173,6 @@ def write_craftengine_pack(layouts: dict[str, GuiSpec]) -> Path:
         ]
     (cfg_dir / "images.yml").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    # items.yml + animated item textures (.png.mcmeta)
     tpl_lines = [
         "templates:",
         f"  {NS}:gui_icon:",
@@ -187,7 +199,7 @@ def write_craftengine_pack(layouts: dict[str, GuiSpec]) -> Path:
         tex.save(item_tex_dir / f"{key}.png", optimize=True)
         if mcmeta is not None:
             (item_tex_dir / f"{key}.png.mcmeta").write_text(json.dumps(mcmeta, indent=2) + "\n", encoding="utf-8")
-        lore_yaml = "[" + ", ".join("'" + ("<!i>" + line if line else "") .replace("'", "''") + "'" for line in spec.lore) + "]"
+        lore_yaml = "[" + ", ".join("'" + ("<!i>" + line if line else "").replace("'", "''") + "'" for line in spec.lore) + "]"
         model_path = f"{NS}:item/gui/{key}"
         item_lines += [
             f"  {NS}:{key}:",
@@ -203,130 +215,101 @@ def write_craftengine_pack(layouts: dict[str, GuiSpec]) -> Path:
     return pack_root
 
 
-def filler_entries(slots: list[int], wave: bool = False) -> dict:
-    item_key = "wave_filler" if wave else "filler"
+# ---------------------------------------------------------------------------
+# DeluxeMenus demos (safe commands: /cipimenu & /cipicrate, never hijack live /menu)
+# ---------------------------------------------------------------------------
+
+
+def _ce_entry(key: str, name: str, lore: list[str], commands: list[str] | None = None, prio: int = 3) -> dict:
+    entry: dict = {
+        "material": f"craftengine-{NS}:{key}",
+        "display_name": name,
+        "lore": lore,
+        "priority": prio,
+    }
+    if commands:
+        entry["left_click_commands"] = commands
+    return entry
+
+
+def _overlay_entry(slots: list[int], commands: list[str], prio: int = 2) -> dict:
+    """Invisible clickable overlay over background-painted scene art."""
     return {
-        str(s): {
-            "material": f"craftengine-{NS}:{item_key}",
-            "display_name": " ",
-            "hide_tooltip": True,
-        }
-        for s in slots
+        "slots": sorted(slots),
+        "priority": prio,
+        "material": f"craftengine-{NS}:filler",
+        "display_name": " ",
+        "hide_tooltip": True,
+        "left_click_commands": commands,
     }
 
 
 def write_deluxemenus_demo() -> Path:
-    """Standalone /cipimenu demo so live /menu is NOT hijacked before live configs arrive."""
     dm_dir = BUILD / "DeluxeMenus" / "gui_menus"
     dm_dir.mkdir(parents=True, exist_ok=True)
-    used = {4, 19, 22, 25, 38, 40, 42, 45, 46, 49, 53}
-    fillers = filler_entries([s for s in range(54) if s not in used])
 
-    def ce_item(key: str, name: str, lore: list[str], commands: list[str] | None = None) -> dict:
-        entry: dict = {
-            "material": f"craftengine-{NS}:{key}",
-            "display_name": name,
-            "lore": lore,
-        }
-        if commands:
-            entry["left_click_commands"] = commands
-        return entry
-
-    items: dict = {
-        "profil": ce_item(
-            "profile",
-            "&#F5F3FF&lᴘʀᴏꜰɪʟ ᴘᴇʟᴀʏᴀʀ",
-            [
-                "&#94A3B8Nama: &#F5F3FF%player_name%",
-                "&#94A3B8Rank: %luckperms_prefix%",
-                "&#94A3B8Ping: &#7DD3FC%player_ping%ms",
-            ],
+    store_slots = {12, 13, 14, 21, 22, 23, 30, 31, 32}
+    warps_slots = ({0, 1, 2, 3, 9, 10, 11, 18, 19, 20}) - store_slots
+    rtp_slots = ({5, 6, 7, 8, 15, 16, 17, 24, 25, 26}) - store_slots
+    vote_slots = {27, 28, 29, 36, 37, 38, 39}
+    spawner_slots = {33, 34, 35, 41, 42, 43, 44}
+    bar_buttons = {
+        45: _ce_entry(
+            "profile", "&#334155&lᴘʀᴏꜰɪʟ ᴘᴇʟᴀʏᴀʀ",
+            ["&#64748BNama: &#334155%player_name%", "&#64748BRank: %luckperms_prefix%", "&#64748BPing: &#0284C7%player_ping%ms"],
         ),
-        "card_survival": ce_item(
-            "compass",
-            "&#7DD3FC&lꜱᴜʀᴠɪᴠᴀʟ & ᴡᴀʀᴘꜱ",
-            ["", "&#94A3B8Pindah ke spawn, warp publik,", "&#94A3B8claim, dan dunia resource.", "", "&#FDE047▶ Klik untuk membuka!"],
-            ["[player] warps", "[sound] UI_BUTTON_CLICK"],
+        47: _ce_entry(
+            "coin", "&#D97706&lʙᴀʟᴀɴᴄᴇ",
+            ["&#64748BSaldo kamu:", "&#D97706$%vault_eco_balance_formatted%"],
         ),
-        "card_shop": ce_item(
-            "shop",
-            "&#5EEAD4&lꜱᴇʀᴠᴇʀ ꜱʜᴏᴘ",
-            ["", "&#94A3B8Beli & jual blok, ore, makanan,", "&#94A3B8spawner, dan barang nether.", "", "&#5EEAD4▶ Klik untuk belanja!"],
-            ["[player] shop", "[sound] UI_BUTTON_CLICK"],
-        ),
-        "card_store": ce_item(
-            "crate",
-            "&#F472B6&lᴄʀᴀᴛᴇꜱ & ꜱᴛᴏʀᴇ",
-            ["", "&#94A3B8Beli kunci crate, rank Cipi,", "&#94A3B8dan perk pendukung server.", "", "&#FDE047▶ Klik untuk melihat!"],
-            ["[player] shopkey", "[sound] UI_BUTTON_CLICK"],
-        ),
-        "util_rtp": ce_item(
-            "rtp",
-            "&#5EEAD4&lʀᴀɴᴅᴏᴍ ᴛᴇʟᴇᴘᴏʀᴛ",
-            ["&#94A3B8Mulai petualangan di titik acak.", "", "&#5EEAD4▶ Klik untuk RTP!"],
-            ["[close]", "[player] rtp", "[sound] ENTITY_EXPERIENCE_ORB_PICKUP"],
-        ),
-        "util_vote": ce_item(
-            "vote",
-            "&#FDE047&lᴠᴏᴛᴇ & ʜᴀᴅɪᴀʜ",
-            ["&#94A3B8Vote harian untuk key & shards.", "", "&#FDE047▶ Klik untuk vote!"],
-            ["[player] vote", "[sound] UI_BUTTON_CLICK"],
-        ),
-        "util_discord": ce_item(
-            "discord",
-            "&#7DD3FC&lᴅɪꜱᴄᴏʀᴅ",
-            ["&#94A3B8Info update, event & giveaway.", "", "&#7DD3FC▶ Klik untuk link!"],
-            ["[player] discord", "[sound] UI_BUTTON_CLICK"],
-        ),
-        "bar_shards": ce_item(
-            "shard",
-            "&#C084FC&lꜱʜᴀʀᴅꜱ",
-            ["&#94A3B8Mata uang spesial event & store."],
+        49: _ce_entry(
+            "shard", "&#7C3AED&lꜱʜᴀʀᴅꜱ",
+            ["&#64748BMata uang spesial event & store.", "", "&#D97706▶ Klik untuk cek shards!"],
             ["[player] shards", "[sound] UI_BUTTON_CLICK"],
         ),
-        "bar_balance": ce_item(
-            "coin",
-            "&#FDE047&lʙᴀʟᴀɴᴄᴇ",
-            ["&#94A3B8Saldo kamu:", "&#FDE047$%vault_eco_balance_formatted%"],
+        51: _ce_entry(
+            "discord", "&#0284C7&lᴅɪꜱᴄᴏʀᴅ",
+            ["&#64748BInfo update, event & giveaway.", "", "&#0284C7▶ Klik untuk link!"],
+            ["[player] discord", "[sound] UI_BUTTON_CLICK"],
         ),
-        "bar_info": ce_item(
-            "pearl",
-            "&#F472B6&lᴄɪᴘɪꜱᴍᴘ.ᴍʏ.ɪᴅ",
-            ["&#94A3B8Online: &#F5F3FF%server_online%&#94A3B8/&#F5F3FF%server_max_players%", "&#94A3B8Store: &#F472B6store.cipismp.my.id"],
-        ),
-        "bar_close": ce_item(
-            "close",
-            "&#FB7185&lᴛᴜᴛᴜᴘ",
-            ["&#94A3B8Tutup menu utama."],
+        53: _ce_entry(
+            "close", "&#E11D48&lᴛᴜᴛᴜᴘ",
+            ["&#64748BTutup menu utama."],
             ["[close]", "[sound] UI_BUTTON_CLICK"],
         ),
     }
-    slot_map = {
-        "profil": 4,
-        "card_survival": 19,
-        "card_shop": 22,
-        "card_store": 25,
-        "util_rtp": 38,
-        "util_vote": 40,
-        "util_discord": 42,
-        "bar_shards": 45,
-        "bar_balance": 46,
-        "bar_info": 49,
-        "bar_close": 53,
+
+    placed: dict[str, dict] = {
+        "card_warps": _overlay_entry(
+            sorted(warps_slots),
+            ["[player] warps", "[sound] UI_BUTTON_CLICK"],
+        ),
+        "card_rtp": _overlay_entry(
+            sorted(rtp_slots),
+            ["[close]", "[player] rtp", "[sound] ENTITY_EXPERIENCE_ORB_PICKUP"],
+        ),
+        "card_vote": _overlay_entry(
+            sorted(vote_slots),
+            ["[player] vote", "[sound] UI_BUTTON_CLICK"],
+        ),
+        "card_spawner": _overlay_entry(
+            sorted(spawner_slots),
+            ["[player] shopspawner", "[sound] UI_BUTTON_CLICK"],
+        ),
+        "card_store": _overlay_entry(
+            sorted(store_slots),
+            ["[player] buy", "[sound] UI_BUTTON_CLICK"],
+            prio=3,
+        ),
     }
-    wave_slots = [36 + c for c in (0, 1, 3, 5, 7, 8)]  # utility row 4 water channel
-    placed = {f"{k}_{slot_map[k]}": {"slots": [slot_map[k]], "priority": 3, **v} for k, v in items.items()}
+    for slot, entry in bar_buttons.items():
+        placed[f"bar_{slot}"] = {"slot": slot, **entry}
+
+    used = set().union(warps_slots, rtp_slots, vote_slots, spawner_slots, store_slots, set(bar_buttons))
     placed["filler_background"] = {
-        "slots": sorted(int(s) for s in fillers if int(s) not in wave_slots),
+        "slots": [s for s in range(54) if s not in used],
         "priority": 1,
         "material": f"craftengine-{NS}:filler",
-        "display_name": " ",
-        "hide_tooltip": True,
-    }
-    placed["filler_water_channel"] = {
-        "slots": wave_slots,
-        "priority": 2,
-        "material": f"craftengine-{NS}:wave_filler",
         "display_name": " ",
         "hide_tooltip": True,
     }
@@ -341,8 +324,64 @@ def write_deluxemenus_demo() -> Path:
     }
     out = dm_dir / "cipi_nautical_menu.yml"
     out.write_text(
-        "# CipiSMP Nautical GUI v3.9 — Demo aman (/cipimenu), TIDAK menimpa /menu live.\n"
-        "# Ganti open_command ke [menu] setelah menu live lama dibackup/di-patch.\n"
+        "# CipiSMP Nautical GUI v3.9 (Jinno Server-Selector style) — Demo aman (/cipimenu).\n"
+        "# TIDAK menimpa /menu live. Keempat kartu ilustrasi + kartu STORE di tengah bisa diklik penuh.\n"
+        + yaml.safe_dump(menu, allow_unicode=True, sort_keys=False, width=140),
+        encoding="utf-8",
+    )
+    return out
+
+
+def write_deluxemenus_crate_demo() -> Path:
+    dm_dir = BUILD / "DeluxeMenus" / "gui_menus"
+    dm_dir.mkdir(parents=True, exist_ok=True)
+    buttons = {
+        11: _ce_entry(
+            "key", "&#D97706&lʙᴇʟɪ ᴋᴜɴᴄɪ ᴄʀᴀᴛᴇ",
+            ["&#94A3B8Beli kunci Nautical untuk membuka peti.", "", "&#FDE047▶ Klik untuk membeli!"],
+            ["[player] shopkey", "[sound] UI_BUTTON_CLICK"],
+        ),
+        13: _ce_entry(
+            "crate", "&#FDE047&lᴋʀᴀᴋᴇɴ ᴄʀᴀᴛᴇ",
+            ["&#94A3B8Peti harta laut dalam berisi rank,", "&#94A3B8shards, coin & perk langka.", "", "&#FDE047▶ Klik atau tekan OPEN!"],
+            ["[player] crates", "[sound] BLOCK_CHEST_OPEN"],
+        ),
+        15: _ce_entry(
+            "pearl", "&#F472B6&lᴄɪᴘɪ ꜱᴛᴏʀᴇ",
+            ["&#94A3B8Dapatkan rank & key bundle.", "", "&#FDE047▶ Klik untuk membuka store!"],
+            ["[player] buy", "[sound] UI_BUTTON_CLICK"],
+        ),
+        19: _ce_entry(
+            "back", "&#FDE047&lᴋᴇᴍʙᴀʟɪ",
+            ["&#94A3B8Kembali ke menu utama."],
+            ["[player] cipimenu", "[sound] UI_BUTTON_CLICK"],
+        ),
+        25: _ce_entry(
+            "close", "&#FB7185&lᴛᴜᴛᴜᴘ",
+            ["&#94A3B8Tutup menu crate."],
+            ["[close]", "[sound] UI_BUTTON_CLICK"],
+        ),
+    }
+    placed = {f"btn_{slot}": {"slot": slot, **entry} for slot, entry in buttons.items()}
+    placed["open_button"] = _overlay_entry([22], ["[player] crates", "[sound] BLOCK_CHEST_OPEN"], prio=3)
+    used = set(buttons) | {22}
+    placed["filler_background"] = {
+        "slots": [s for s in range(27) if s not in used],
+        "priority": 1,
+        "material": f"craftengine-{NS}:filler",
+        "display_name": " ",
+        "hide_tooltip": True,
+    }
+    menu = {
+        "menu_title": title_for(f"{NS}:menu_crate"),
+        "open_command": ["cipicrate"],
+        "size": 27,
+        "items": placed,
+    }
+    out = dm_dir / "cipi_nautical_crate.yml"
+    out.write_text(
+        "# CipiSMP Nautical GUI v3.9 (Jinno Kraken-Crate style) — Demo aman (/cipicrate).\n"
+        "# Tombol ungu OPEN di slot 22 memakai filler transparan yang bisa diklik.\n"
         + yaml.safe_dump(menu, allow_unicode=True, sort_keys=False, width=140),
         encoding="utf-8",
     )
@@ -356,9 +395,10 @@ def write_esgui_snippet() -> Path:
         "_PETUNJUK": [
             "EconomyShopGUI 7.x memakai legacy '&' + PlaceholderAPI (bukan MiniMessage).",
             "1) config.yml -> main-menu-title / shop-menu-title: pakai nilai 'title_papi' di bawah.",
-            "2) sections.yml -> setiap section 'title': pakai shop_sections (sesuaikan size=36).",
-            "3) shops/*.yml -> 'title': pakai shop_section (size=54).",
-            "4) Ikon nav bisa memakai item-model: cipi_gui:item/gui/<nama> pada base material yang sama.",
+            "2) sections.yml -> setiap section 'title': pakai shop_sections (size=36) / shop_sections_3 (size=27).",
+            "3) shops/*.yml -> 'title': pakai shop_section (size=54: 45 slot produk krem + bar nav kayu di baris 6).",
+            "4) Tombol nav default ESGUI: letakkan prev=45, info=47, back=49, close=51, next=53 agar pas dengan bingkai tombol.",
+            "5) Ikon nav memakai item-model: cipi_gui:item/gui/<nama> pada base material vanilla yang sama.",
         ],
         "title_papi": {
             "main_sections_27": f"&f%shift_raw_-11%%image_raw_{NS}:shop_sections_3%",
@@ -385,12 +425,11 @@ def write_esgui_snippet() -> Path:
 
 
 # ---------------------------------------------------------------------------
-# Studio-grade in-game mockups (3x nearest-neighbor) + animated GIF
+# Pixel-exact in-game mockups (uses the REAL generic_54.png from the pack!)
 # ---------------------------------------------------------------------------
 
 
 def _vanilla_item_placeholder(kind: str) -> Image.Image:
-    """Small recognizable 16x16 vanilla stand-in for shop/preview items."""
     im = Image.new("RGBA", (16, 16), TRANSPARENT)
     d = ImageDraw.Draw(im)
     if kind == "diamond":
@@ -399,8 +438,7 @@ def _vanilla_item_placeholder(kind: str) -> Image.Image:
         d.polygon([(2, 7), (8, 14), (14, 7)], fill=rgba("#22D3EE"))
         d.line((5, 4, 7, 4), fill=ICE)
     elif kind == "gold":
-        chamfer = [(3, 6), (11, 4), (14, 9), (6, 12)]
-        d.polygon(chamfer, fill=rgba("#B45309"))
+        d.polygon([(3, 6), (11, 4), (14, 9), (6, 12)], fill=rgba("#B45309"))
         d.polygon([(3, 5), (11, 3), (14, 8), (6, 11)], fill=GOLD)
         d.line((6, 6, 10, 5), fill=rgba("#FEF9C3"))
     elif kind == "iron":
@@ -413,8 +451,7 @@ def _vanilla_item_placeholder(kind: str) -> Image.Image:
             d.line((7, yy + 1, 4, yy - 1), fill=GOLD)
             d.line((8, yy + 1, 11, yy - 1), fill=GOLD)
     elif kind == "beef":
-        chamfer_pts = [(4, 4), (11, 3), (14, 8), (10, 13), (3, 11), (2, 6)]
-        d.polygon(chamfer_pts, fill=ROSE_DEEP)
+        d.polygon([(4, 4), (11, 3), (14, 8), (10, 13), (3, 11), (2, 6)], fill=ROSE_DEEP)
         d.polygon([(5, 5), (10, 4), (12, 8), (9, 11), (4, 10)], fill=ROSE)
         d.point((7, 7), fill=rgba("#FECDD3"))
     elif kind == "log":
@@ -435,83 +472,36 @@ def _vanilla_item_placeholder(kind: str) -> Image.Image:
     return im
 
 
-def _draw_player_inventory(canvas: Image.Image, ox: int, oy: int, rows: int) -> None:
-    d = ImageDraw.Draw(canvas)
-    cont_h = 114 + 18 * rows
-    # Vanilla generic_54 lower panel geometry: inv slots at 18*rows + 32, hotbar at +58
-    split = 17 + 18 * rows
-    d.rectangle((ox, oy + split, ox + 175, oy + cont_h - 1), fill=rgba("#161D2E"))
-    d.line((ox, oy + split, ox + 175, oy + split), fill=INK)
-    d.line((ox, oy + cont_h - 1, ox + 175, oy + cont_h - 1), fill=INK)
-    draw_pixel_text_left(canvas, ox + 8, oy + 18 * rows + 24, "INVENTORY", top=rgba("#94A3B8"), bottom=SLATE, outline=INK)
-    kinds = ["diamond", "iron", "log", "bread", "gold", None, None, None, None]
-    for r in range(4):
-        for c in range(9):
-            x = ox + 8 + 18 * c
-            y = oy + 18 * rows + 32 + 18 * r + (4 if r == 3 else 0)
-            d.rectangle((x, y, x + 17, y + 17), fill=WELL_RIM_LO)
-            d.line((x, y, x + 17, y), fill=WELL_RIM_HI)
-            d.line((x, y, x, y + 17), fill=WELL_RIM_HI)
-            if r == 3 and kinds[c]:
-                canvas.alpha_composite(_vanilla_item_placeholder(kinds[c]), (x + 1, y + 1))
-
-
-def _draw_tooltip(canvas: Image.Image, x: int, y: int, title: str, lines: list[str], title_col=SKY) -> None:
-    all_lines = [title] + lines
-    text_w = max(text_pixel_width(t) for t in all_lines if t)
-    w = text_w + 12
-    h = 6 + len(all_lines) * 10 + 2
-    d = ImageDraw.Draw(canvas)
-    x0, y0 = x, y
-    d.rectangle((x0 - 1, y0 - 1, x0 + w, y0 + h), fill=OUTLINE)
-    d.rectangle((x0, y0, x0 + w - 1, y0 + h - 1), fill=rgba("#100018", 250))
-    d.line((x0, y0, x0 + w - 1, y0), fill=rgba("#38007F"))
-    d.line((x0, y0 + 1, x0 + w - 1, y0 + 1), fill=rgba("#25005B"))
-    d.line((x0, y0, x0, y0 + h - 1), fill=rgba("#25005B"))
-    d.line((x0 + w - 1, y0, x0 + w - 1, y0 + h - 1), fill=rgba("#25005B"))
-    d.line((x0, y0 + h - 1, x0 + w - 1, y0 + h - 1), fill=rgba("#4B00B3"))
-    for i, line in enumerate(all_lines):
-        if not line:
-            continue
-        col = title_col if i == 0 else rgba("#B6C2E2")
-        draw_pixel_text_left(
-            canvas,
-            x0 + 6,
-            y0 + 5 + i * 10,
-            line,
-            top=col,
-            bottom=col if i == 0 else rgba("#94A3B8"),
-            outline=INK,
-        )
+HOTBAR_KINDS = ("diamond", "iron", "log", "bread", "gold")
 
 
 def _compose_menu_scene(
     spec: GuiSpec,
     frame: int,
     slot_items: dict[tuple[int, int], Image.Image],
+    gen54: Image.Image,
     hover: tuple[int, int] | None = None,
-    tooltip: tuple | None = None,
-    tooltip_mode: str = "above",
+    hotbar_frame: int | None = None,
 ) -> Image.Image:
-    cont_w = 176
-    cont_h = 114 + 18 * spec.rows
-    pad_x, pad_top, pad_bot = 30, 26, 22
-    W = cont_w + pad_x * 2
-    H = cont_h + pad_top + pad_bot
-    canvas = Image.new("RGBA", (W, H), rgba("#080E1C"))
+    cont = crop_generic_54(gen54, spec.rows)
+    pad_x, pad_top, pad_bot = 26, 22, 18
+    W = 176 + pad_x * 2
+    H = cont.height + pad_top + pad_bot
+    canvas = Image.new("RGBA", (W, H), rgba("#122036"))
+    # Subtle underwater backdrop bands (flat, not noisy)
     bg = ImageDraw.Draw(canvas)
-    for y in range(H):
-        t = y / max(1, H - 1)
-        bg.line((0, y, W - 1, y), fill=rgba("#0B1930") if t < 0.5 else rgba("#070D1A"))
-    for bx, by in ((18, 32), (W - 20, 52), (22, H - 40), (W - 16, H - 70), (12, 110)):
-        bg.point((bx, by), fill=rgba("#1E3A5F"))
-        bg.point((bx + 1, by), fill=rgba("#152C49"))
-
+    bg.rectangle((0, 0, W - 1, H // 2), fill=rgba("#152742"))
     ox, oy = pad_x, pad_top
-    _draw_player_inventory(canvas, ox, oy, spec.rows)
+    canvas.alpha_composite(cont, (ox, oy))
+    canvas.alpha_composite(render_gui_frame(spec, frame=frame), (ox - 3, oy - 5))
 
-    gui_img = render_gui_frame(spec, frame=frame)
-    canvas.alpha_composite(gui_img, (ox - 3, oy - 5))
+    # Player hotbar sample items at exact container coords (8+18c, 18*rows + 90)
+    hf = frame if hotbar_frame is not None else 0
+    for c, kind in enumerate(HOTBAR_KINDS):
+        canvas.alpha_composite(_vanilla_item_placeholder(kind), (ox + 8 + 18 * c, oy + 18 * spec.rows + 90))
+    if hotbar_frame is not None:
+        canvas.alpha_composite(render_item_logical("compass", hf), (ox + 8 + 18 * 6, oy + 18 * spec.rows + 90))
+        canvas.alpha_composite(render_item_logical("key", hf), (ox + 8 + 18 * 7, oy + 18 * spec.rows + 90))
 
     for (c, r), icon in slot_items.items():
         ix, iy = slot_item_origin(c, r)
@@ -521,62 +511,38 @@ def _compose_menu_scene(
         if count:
             tw = text_pixel_width(count)
             draw_pixel_text_left(
-                canvas,
-                px_x + 16 - tw,
-                px_y + 16 - 8,
-                count,
-                top=ICE,
-                bottom=ICE,
-                outline=None,
-                shadow=INK,
+                canvas, px_x + 16 - tw, px_y + 16 - 8, count,
+                top=ICE, bottom=None, outline=None, shadow=INK,
             )
-
     if hover is not None:
         hc, hr = hover
         ix, iy = slot_item_origin(hc, hr)
-        hl = Image.new("RGBA", (16, 16), (255, 255, 255, 95))
+        hl = Image.new("RGBA", (16, 16), (255, 255, 255, 80))
         canvas.alpha_composite(hl, (ox + ix - 3, oy + iy - 5))
-        if tooltip is not None:
-            title, lines = tooltip[0], tooltip[1]
-            tcol = tooltip[2] if len(tooltip) > 2 else SKY
-            tw = max(text_pixel_width(t) for t in [title] + lines if t) + 12
-            th = 6 + (1 + len(lines)) * 10 + 2
-            if tooltip_mode == "above":
-                tx = ox + ix - 3 + 8 - tw // 2
-                ty = oy + iy - 5 - th - 4
-            else:
-                tx = ox + ix - 3 + 22
-                ty = oy + iy - 5 - 10
-            tx = max(6, min(W - tw - 6, tx))
-            ty = max(6, min(H - th - 6, ty))
-            _draw_tooltip(canvas, tx, ty, title, lines, title_col=tcol)
     return canvas
 
 
 def _frame_card(scene: Image.Image, badge: str, subtitle: str, scale: int = 3) -> Image.Image:
+    """Clean studio presentation frame (flat borders, zero neon gradient clutter)."""
     up = scene.resize((scene.width * scale, scene.height * scale), Image.Resampling.NEAREST)
-    margin = 18
-    head_h = 78
-    foot_h = 34
-    card = Image.new("RGBA", (up.width + margin * 2, up.height + head_h + foot_h), rgba("#070B16"))
+    margin = 16
+    head_h = 74
+    card = Image.new("RGBA", (up.width + margin * 2, up.height + head_h + margin), rgba("#0B1322"))
     d = ImageDraw.Draw(card)
-    for x in range(card.width):
-        t = x / max(1, card.width - 1)
-        col = SKY if t < 0.5 else PINK if t > 0.8 else LILAC
-        d.line((x, 0, x, 2), fill=col)
-        d.line((x, card.height - 3, x, card.height - 1), fill=col)
-    d.rectangle((0, 0, 2, card.height - 1), fill=SKY_DEEP)
-    d.rectangle((card.width - 3, 0, card.width - 1, card.height - 1), fill=PINK)
+    d.rectangle((0, 0, card.width - 1, card.height - 1), outline=rgba("#1E3A5F"))
+    # Single restrained sky accent rule under header
+    d.line((margin, head_h - 8, margin + 72, head_h - 8), fill=SKY)
+    d.line((margin + 73, head_h - 8, margin + 100, head_h - 8), fill=LILAC)
 
     head_w = text_pixel_width(badge) + 4
     head_tmp = Image.new("RGBA", (head_w, 12), TRANSPARENT)
-    draw_pixel_text_left(head_tmp, 2, 2, badge, top=ICE, bottom=SKY, outline=INK)
-    card.alpha_composite(head_tmp.resize((head_w * 2, 24), Image.Resampling.NEAREST), (margin, 12))
+    draw_pixel_text_left(head_tmp, 2, 2, badge, top=ICE, bottom=None, outline=None, shadow=INK)
+    card.alpha_composite(head_tmp.resize((head_w * 2, 24), Image.Resampling.NEAREST), (margin, 10))
 
     sub_w = text_pixel_width(subtitle) + 4
     sub_tmp = Image.new("RGBA", (sub_w, 12), TRANSPARENT)
-    draw_pixel_text_left(sub_tmp, 2, 2, subtitle, top=rgba("#94A3B8"), bottom=SLATE, outline=INK)
-    card.alpha_composite(sub_tmp.resize((sub_w * 2, 24), Image.Resampling.NEAREST), (margin, 48))
+    draw_pixel_text_left(sub_tmp, 2, 2, subtitle, top=rgba("#94A3B8"), bottom=None, outline=None, shadow=None)
+    card.alpha_composite(sub_tmp.resize((sub_w * 2, 24), Image.Resampling.NEAREST), (margin, 40))
     card.alpha_composite(up, (margin, head_h))
     return card
 
@@ -586,39 +552,35 @@ STACK_COUNTS: dict[tuple[int, int], str] = {
     (6, 2): "64", (2, 3): "48", (7, 4): "12",
 }
 
+MAIN_BAR_CYCLE: dict[tuple[int, int], str] = {
+    (0, 5): "profile", (2, 5): "coin", (4, 5): "shard", (6, 5): "discord", (8, 5): "close",
+}
+CRATE_CYCLE: dict[tuple[int, int], str] = {
+    (2, 1): "key", (4, 1): "crate", (6, 1): "pearl", (1, 2): "back", (7, 2): "close",
+}
+STORE_CYCLE: dict[tuple[int, int], str] = {
+    (1, 2): "pearl", (4, 2): "key", (7, 2): "spawner", (0, 3): "back", (4, 3): "coin", (8, 3): "close",
+}
 
-def render_previews(layouts: dict[str, GuiSpec]) -> tuple[Path, Path, Path, Path]:
-    # --- Main menu mockup ---
+
+def render_previews(layouts: dict[str, GuiSpec]) -> tuple[Path, Path, Path, Path, Path]:
+    gen54 = render_generic_54()
+
+    # 1. Main menu (/cipimenu) — pure illustrated Server Selector scene
     main_spec = layouts["menu_main"]
-    main_icons = {
-        (4, 0): render_item_logical("profile", 1),
-        (1, 2): render_item_logical("compass", 1),
-        (4, 2): render_item_logical("shop", 1),
-        (7, 2): render_item_logical("crate", 3),
-        (2, 4): render_item_logical("rtp", 2),
-        (4, 4): render_item_logical("vote", 1),
-        (6, 4): render_item_logical("discord", 2),
-        (0, 5): render_item_logical("shard", 3),
-        (1, 5): render_item_logical("coin", 0),
-        (4, 5): render_item_logical("pearl", 2),
-        (8, 5): render_item_logical("close", 1),
-    }
-    # Subtle animated water channel along utility row 4 (row 0 stays clean navy)
-    for c in (0, 1, 3, 5, 7, 8):
-        main_icons[(c, 4)] = render_item_logical("wave_filler", 2)
-
-    scene_main = _compose_menu_scene(
-        main_spec,
-        frame=0,
-        slot_items=main_icons,
-        hover=(4, 2),
-    )
+    main_icons = {(c, r): render_item_logical(k, 1) for (c, r), k in MAIN_BAR_CYCLE.items()}
+    scene_main = _compose_menu_scene(main_spec, frame=0, slot_items=main_icons, gen54=gen54)
     main_path = DIST / "preview-gui-main-menu.png"
-    _frame_card(scene_main, "CIPI SMP - NAUTICAL GUI V3.9", "MAIN MENU / 6 ROWS / ANIMATED .MCMETA ITEMS / JAVA + BEDROCK").convert("RGB").save(
-        main_path, optimize=True
-    )
+    _frame_card(scene_main, "CIPI SMP /CIPIMENU - 6 BARIS", "KARTU ILUSTRASI BISA DIKLIK + INVENTORY AIR CYAN").convert("RGB").save(main_path, optimize=True)
 
-    # --- Shop mockup (EconomyShopGUI 6 rows) ---
+    # 2. Kraken Crate (/cipicrate) — tentacles, suckers, coral & OPEN plaque
+    crate_spec = layouts["menu_crate"]
+    crate_icons = {(c, r): render_item_logical(k, 2) for (c, r), k in CRATE_CYCLE.items()}
+    scene_crate = _compose_menu_scene(crate_spec, frame=0, slot_items=crate_icons, gen54=gen54)
+    crate_path = DIST / "preview-gui-crate.png"
+    _frame_card(scene_crate, "CIPI SMP /CIPICRATE - 3 BARIS", "TENTAKEL KRAKEN + GELEMBUNG NAIK + TOMBOL OPEN").convert("RGB").save(crate_path, optimize=True)
+
+    # 3. EconomyShopGUI product page (6 rows: 45 cream tiles + wooden nav rail)
     shop_spec = layouts["shop_section"]
     product_kinds = [
         "diamond", "gold", "iron", "emerald_ore", "log", "wheat", "beef", "bread", "diamond",
@@ -627,63 +589,32 @@ def render_previews(layouts: dict[str, GuiSpec]) -> tuple[Path, Path, Path, Path
         "gold", "iron", "log", "bread", "wheat", "beef", "emerald_ore", "diamond", "gold",
         "log", "wheat", "bread", "iron", "gold", "diamond", "emerald_ore", "beef", "log",
     ]
-    shop_icons: dict[tuple[int, int], Image.Image] = {}
-    for idx, kind in enumerate(product_kinds):
-        shop_icons[(idx % 9, idx // 9)] = _vanilla_item_placeholder(kind)
+    shop_icons: dict[tuple[int, int], Image.Image] = {
+        (idx % 9, idx // 9): _vanilla_item_placeholder(kind) for idx, kind in enumerate(product_kinds)
+    }
     shop_icons.update({
         (0, 5): render_item_logical("prev", 0),
-        (1, 5): render_item_logical("shop", 0),
         (2, 5): render_item_logical("coin", 0),
         (4, 5): render_item_logical("back", 0),
-        (6, 5): render_item_logical("close", 0),
-        (7, 5): render_item_logical("shop", 2),
+        (6, 5): render_item_logical("close", 1),
         (8, 5): render_item_logical("next", 2),
     })
-    scene_shop = _compose_menu_scene(
-        shop_spec,
-        frame=0,
-        slot_items=shop_icons,
-        hover=(0, 0),
-    )
+    scene_shop = _compose_menu_scene(shop_spec, frame=0, slot_items=shop_icons, gen54=gen54)
     shop_path = DIST / "preview-gui-shop.png"
-    _frame_card(scene_shop, "ECONOMYSHOPGUI - NAUTICAL RESKIN", "45 PRODUCT WELLS + ANIMATED NAV BAR / EXACT SLOT ALIGNMENT").convert("RGB").save(
-        shop_path, optimize=True
-    )
+    _frame_card(scene_shop, "ECONOMYSHOPGUI SERVER SHOP - 6 BARIS", "45 SLOT PRODUK PARCHMENT + REL NAVIGASI KAYU").convert("RGB").save(shop_path, optimize=True)
 
-    # --- Store mockup (4 rows) with compact tooltip on balance ---
+    # 4. Store submenu (4 rows: 3 illustrated cards + buy wells + nav rail)
     store_spec = layouts["menu_store"]
-    store_icons = {
-        (1, 1): render_item_logical("key", 2),
-        (4, 1): render_item_logical("pearl", 2),
-        (7, 1): render_item_logical("spawner", 2),
-        (0, 3): render_item_logical("coin", 0),
-        (4, 3): render_item_logical("shard", 2),
-        (8, 3): render_item_logical("back", 0),
-    }
-    scene_store = _compose_menu_scene(
-        store_spec,
-        frame=0,
-        slot_items=store_icons,
-        hover=(1, 1),
-    )
+    store_icons = {(c, r): render_item_logical(k, 0 if k == "coin" else 2) for (c, r), k in STORE_CYCLE.items()}
+    scene_store = _compose_menu_scene(store_spec, frame=0, slot_items=store_icons, gen54=gen54)
     store_path = DIST / "preview-gui-store.png"
-    _frame_card(scene_store, "CIPI STORE & SUBMENUS - 4 ROWS", "SHOPKEY / RANKS / SHOPSPAWNER / VOTE / DISCORD / WARPS").convert("RGB").save(
-        store_path, optimize=True
-    )
+    _frame_card(scene_store, "CIPI STORE & SUBMENUS - 4 BARIS", "RANKS / KEYS / SPAWNER + SLOT BELI BERBINGKAI").convert("RGB").save(store_path, optimize=True)
 
-    # --- Animated GIF (8 frames @ 100ms, matching frametime 2 = 0.8s loop) ---
+    # 5. Animated GIF — Kraken Crate (8 frames @ 100ms: bubbles rise 2px/frame + .mcmeta items)
     gif_frames: list[Image.Image] = []
-    gif_key_cycle = {
-        (4, 0): "profile", (1, 2): "compass", (4, 2): "shop", (7, 2): "crate",
-        (2, 4): "rtp", (4, 4): "vote", (6, 4): "discord", (0, 5): "shard",
-        (1, 5): "coin", (4, 5): "pearl", (8, 5): "close",
-    }
     for f in range(8):
-        icons = {(c, r): render_item_logical(k, f) for (c, r), k in gif_key_cycle.items()}
-        for c in (0, 1, 3, 5, 7, 8):
-            icons[(c, 4)] = render_item_logical("wave_filler", f)
-        sc = _compose_menu_scene(main_spec, frame=f % 4, slot_items=icons)
-        # 2x scale keeps GIF compact & smooth while preserving crisp pixels
+        icons = {(c, r): render_item_logical(k, f) for (c, r), k in CRATE_CYCLE.items()}
+        sc = _compose_menu_scene(crate_spec, frame=f % 4, slot_items=icons, gen54=gen54, hotbar_frame=f)
         up = sc.resize((sc.width * 2, sc.height * 2), Image.Resampling.NEAREST)
         gif_frames.append(up.convert("P", palette=Image.Palette.ADAPTIVE, colors=256))
     gif_path = DIST / "preview-gui-animated.gif"
@@ -696,93 +627,105 @@ def render_previews(layouts: dict[str, GuiSpec]) -> tuple[Path, Path, Path, Path
         disposal=2,
         optimize=False,
     )
-    return main_path, shop_path, store_path, gif_path
+    return main_path, crate_path, shop_path, store_path, gif_path
 
 
 def write_docs(layouts: dict[str, GuiSpec]) -> tuple[Path, Path]:
+    last_cp = max(CODEPOINTS.values())
     guide = BUILD / "CARA-PAKAI-GUI.txt"
     guide.write_text(
-        """================================================================
- CIPI SMP NAUTICAL ANIMATED GUI v3.9 — GINKO STUDIO STYLE
+        f"""================================================================
+ CIPI SMP NAUTICAL GUI v3.9 — JINNO / GINKO STUDIO PIXEL-ART SPEC
 ================================================================
-APA YANG ADA DI PAKET INI?
- 1. CraftEngine/resources/cipi_gui/
-    - 13 desain panel chest pixel-art (1 s/d 6 baris) dengan plaque judul,
-      rivet kuningan, kartu kategori, slot well cekung & gelombang laut.
-    - 6 desain utama punya 4 frame gelombang/lampu laut (U+F000..F017).
-    - Slot 16x16 dicat navy opaque (menutup chest abu-abu vanilla generic_54,
-      sama seperti GUI bawaan CE) -> item, jumlah stack & hover tetap di atasnya.
-    - 23 ikon GUI custom (16x16 HD 4x = 64x64), 21 di antaranya ANIMASI
-      .png.mcmeta 8 frame (0.8 detik loop, interpolate: false -> tajam, no blur).
-      Termasuk 'wave_filler': slot kosong berisi animasi riak air laut!
- 2. DeluxeMenus/gui_menus/cipi_nautical_menu.yml
-    - Demo aman: buka dengan /cipimenu (TIDAK menimpa /menu live kamu).
- 3. EconomyShopGUI/cipi-esgui-snippet.yml
-    - Title & item-model siap tempel ke config.yml / sections.yml / shops/*.yml.
-
-KENAPA ANIMASI MEMAKAI ITEM .MCMETA?
-  Font bitmap Minecraft dijahit ke atlas statis -> .mcmeta di textures/font TIDAK
-  beranimasi di Java. Menyalahkan/reopen inventory tiap 0.4 detik bikin hover lore
-  kedip & reset kursor. Karena itu animasi utama dipasang di atlas ITEM (.mcmeta)
-  + wave_filler: halus, 0 lag, 0 flicker, jalan di Java & Bedrock.
-  Frame border _f0.._f3 tetap disediakan jika ingin dipakai per halaman/state.
+DESAIN BARU (FLAT PIXEL ART, TANPA GRADASI / NEON BERANTAKAN):
+ 1. Panel Scroll Kayu + Parchment (gaya Server Selector & Island Missions):
+    - Papan nama kayu cokelat dengan teks putih pixel + drop-shadow 1px.
+    - Rol parchment krem dengan bola finial emas di kiri & kanan.
+    - Tiang kayu hangat sejajar presisi dengan tiang inventory di bawahnya.
+    - Grid slot parchment krem berlapis (Island Missions) — item sangat kontras.
+ 2. Panel Kraken Crate ('menu_crate', size 27):
+    - Interior plum gelap dibingkai 4 lengan tentakel lilac dengan sucker pink,
+      rumput laut hijau, karang tabung biru, tombol ungu 'OPEN' (bisa diklik),
+      dan gelembung yang NAIK 2px setiap fase (_f0.._f3).
+ 3. Reskin Inventory Pemain & Hotbar ASLI (Java + Bedrock):
+    - assets/minecraft/textures/gui/container/generic_54.png
+    - assets/minecraft/textures/gui/container/inventory.png  (inventory tombol E)
+    - assets/minecraft/lang/en_us.json & id_id.json ('container.inventory': '')
+      -> menghilangkan tulisan abu-abu 'Inventory' bawaan tanpa menimpa terjemahan lain.
+    - Rak kayu pemisah + grid inventory 9x3 kaca air cyan + tray hotbar cyan.
+    - CraftEngine BedrockGuiGenerator otomatis memakai generic_54.png ini untuk
+      membuat container_1..6.png di Bedrock/HP!
+ 4. 14 layout (35 glyph U+F000..U+{last_cp:04X}) + 23 ikon CraftEngine (64x64 HD 4x):
+    - 21 ikon ANIMASI .png.mcmeta 8 frame (0.8 detik loop, interpolate: false).
+    - Semua ikon memakai outline 1px tegas & ramp warna datar 3-nada (alpha 0/255).
 
 CARA PASANG (2 MENIT):
- A. Ekstrak isi ZIP ke folder 'plugins/' (CraftEngine/resources/cipi_gui akan
-    dibuat baru; TIDAK menimpa cipi_ranks, TAB, LuckPerms, atau Essentials).
+ A. Ekstrak isi ZIP ke folder 'plugins/' (membuat CraftEngine/resources/cipi_gui/;
+    TIDAK menimpa cipi_ranks, TAB, LuckPerms, Essentials, atau config DM/ESGUI live).
  B. Pastikan di plugins/CraftEngine/config.yml:
       resource-pack.cache-resource-files: false
       bedrock.container.pocket-layout: classic
- C. Hapus 'plugins/CraftEngine/cache/mcpacks_default.json' (opsional, disarankan).
- D. Start server -> tunggu 'Done' -> di KONSOL jalankan:
+ C. Hapus 'plugins/CraftEngine/cache/mcpacks_default.json' agar pack lama tidak nyangkut.
+ D. Di KONSOL server jalankan:
       ce reload all
-    Tunggu upload resource pack sukses, lalu jalankan:
       dm reload
- E. Disconnect -> masuk lagi -> Accept pack -> ketik: /cipimenu
+ E. Rejoin -> Accept resource pack -> coba:
+      /cipimenu   (menu utama 6 baris: Warps, RTP, Vote, Spawner, Store tengah)
+      /cipicrate  (menu Kraken Crate 3 baris dengan tombol OPEN)
+
+CATATAN OVERRIDE VANILLA:
+  Karena generic_54.png & inventory.png ikut di-reskin, chest biasa di dunia &
+  inventory pemain (tombol E) juga otomatis tampil Nautical kayu + air cyan.
+  Jika suatu saat kamu TIDAK ingin chest vanilla berubah, cukup hapus folder:
+    CraftEngine/resources/cipi_gui/resourcepack/assets/minecraft/
+  (panel custom DeluxeMenus/ESGUI lewat title glyph tetap berfungsi).
 
 BEDROCK / HP:
-  Agar panel background muncul juga di Bedrock (bukan hanya ikonnya), pastikan
-  CraftEngine Geyser Extension ada di:
+  Pastikan CraftEngine Geyser Extension ada di:
       plugins/Geyser-Spigot/extensions/craftengine*.jar
-  Tanpa extension itu, Java tetap full panel + animasi; Bedrock tetap rapi karena
-  semua ikon memakai base material vanilla yang tematik (bukan paper polos).
+  dan 'pocket-layout: classic' aktif (sudah aktif di config v148 CipiSMP).
 
-CARA MEMAKAI DI MENU LAIN (DeluxeMenus):
-  menu_title: '&f%shift_raw_-11%%image_raw_cipi_gui:menu_sub%'   (4 baris / size 36)
-  menu_title: '&f%shift_raw_-11%%image_raw_cipi_gui:menu_store%' (4 baris / size 36)
-  menu_title: '&f%shift_raw_-11%%image_raw_cipi_gui:generic_6%'  (6 baris / size 54)
+CARA MEMAKAI DI DELUXEMENUS LAIN:
+  menu_title: '&f%shift_raw_-11%%image_raw_cipi_gui:menu_sub%'   (size 36)
+  menu_title: '&f%shift_raw_-11%%image_raw_cipi_gui:menu_store%' (size 36)
+  menu_title: '&f%shift_raw_-11%%image_raw_cipi_gui:menu_crate%' (size 27)
   Ikon: material: craftengine-cipi_gui:<nama_ikon>
-        (contoh: craftengine-cipi_gui:pearl, compass, key, nether, spawner,
-         vote, discord, coin, shard, next, prev, back, close, filler, wave_filler)
   PENTING: DeluxeMenus memakai prefix 'craftengine-' (bukan 'craftengine:') dan
-  TIDAK membaca tag MiniMessage <shift:...> -> selalu pakai %shift_raw_-11%
-  atau karakter raw '\\uf808\\uf802' seperti pada contoh di atas!
+  TIDAK membaca MiniMessage <shift:...> -> selalu pakai %shift_raw_-11%.
 
-DAFTAR UKURAN YANG WAJIB COCOK DENGAN GAMBAR:
-  generic_1      -> size 9  (1 baris)
-  generic_2      -> size 18 (2 baris)
-  confirm        -> size 27 (3 baris)
-  generic_3      -> size 27 (3 baris)
-  menu_sub       -> size 36 (4 baris)
-  menu_store     -> size 36 (4 baris)
-  shop_sections_3-> size 27 (3 baris)
-  shop_sections  -> size 36 (4 baris)
-  generic_4      -> size 36 (4 baris)
-  generic_5      -> size 45 (5 baris)
-  menu_main      -> size 54 (6 baris)
-  shop_section   -> size 54 (6 baris)
-  generic_6      -> size 54 (6 baris)
+ECONOMYSHOPGUI (lihat EconomyShopGUI/cipi-esgui-snippet.yml):
+  sections size 27 -> shop_sections_3
+  sections size 36 -> shop_sections
+  halaman shop size 54 -> shop_section (45 produk baris 0..4, nav baris 5:
+    prev=45, info=47, back=49, close=51, next=53 agar pas di bingkai tombol).
+
+DAFTAR UKURAN:
+  generic_1       -> size 9  (1 baris)
+  generic_2       -> size 18 (2 baris)
+  confirm         -> size 27 (3 baris)
+  menu_crate      -> size 27 (3 baris, Kraken)
+  shop_sections_3 -> size 27 (3 baris)
+  generic_3       -> size 27 (3 baris)
+  menu_sub        -> size 36 (4 baris)
+  menu_store      -> size 36 (4 baris)
+  shop_sections   -> size 36 (4 baris)
+  generic_4       -> size 36 (4 baris)
+  generic_5       -> size 45 (5 baris)
+  menu_main       -> size 54 (6 baris)
+  shop_section    -> size 54 (6 baris)
+  generic_6       -> size 54 (6 baris)
 """,
         encoding="utf-8",
     )
 
     cp_doc = DIST / "gui-codepoints.md"
     rows = [
-        "# CipiSMP Nautical GUI v3.9 — Codepoint & Item Reference",
+        "# CipiSMP Nautical GUI v3.9 (Jinno-style) — Codepoint & Item Reference",
         "",
-        "Semua glyph GUI berada di `minecraft:default` font pada **U+F000..U+F01E**,",
+        f"Semua glyph GUI berada di `minecraft:default` font pada **U+F000..U+{last_cp:04X}** ({len(CODEPOINTS)} glyph, 14 layout),",
         "`ascent: 18`, `height: 32 + 18*rows`, offset **`<shift:-11>`** (`\\uf808\\uf802`).",
-        "Tidak bentrok dengan rank `E700..E720`, CE spacer `E200+`, emoji `E000+`, atau offset `F800+`.",
+        "Tekstur di `cipi_gui:font/gui_v39b/`. Inventory bawah & hotbar berasal dari override",
+        "`assets/minecraft/textures/gui/container/generic_54.png` (Java + CE BedrockGuiGenerator).",
         "",
         "| Image ID | Char | Rows | Frame | Title (DeluxeMenus / ESGUI) |",
         "|---|---|---:|---:|---|",
@@ -810,10 +753,7 @@ DAFTAR UKURAN YANG WAJIB COCOK DENGAN GAMBAR:
 
 
 def zip_subdir(src: Path, zip_path: Path, strip: Path) -> None:
-    entries = []
-    for f in sorted(src.rglob("*")):
-        if f.is_file():
-            entries.append((f, f.relative_to(strip).as_posix()))
+    entries = [(f, f.relative_to(strip).as_posix()) for f in sorted(src.rglob("*")) if f.is_file()]
     write_deterministic_zip(zip_path, entries)
 
 
@@ -833,9 +773,10 @@ def main() -> int:
 
     pack_root = write_craftengine_pack(layouts)
     write_deluxemenus_demo()
+    write_deluxemenus_crate_demo()
     write_esgui_snippet()
     guide, cp_doc = write_docs(layouts)
-    main_prev, shop_prev, store_prev, gif_prev = render_previews(layouts)
+    previews = render_previews(layouts)
 
     full_zip = DIST / "CipiSMP-Nautical-GUI-Pack-v3.9.zip"
     ce_zip = DIST / "CipiSMP-CE-GUI-Only-v3.9.zip"
@@ -844,7 +785,7 @@ def main() -> int:
     shutil.copyfile(guide, DIST / "CARA-PAKAI-GUI.txt")
     shutil.copyfile(ROOT / "tools" / "apply_cipi_gui.py", DIST / "apply-cipi-gui.py")
 
-    for p in (full_zip, ce_zip, main_prev, shop_prev, store_prev, gif_prev, cp_doc, DIST / "apply-cipi-gui.py"):
+    for p in (full_zip, ce_zip, *previews, cp_doc, DIST / "apply-cipi-gui.py"):
         print(f"{p.relative_to(ROOT)}  ({p.stat().st_size:,} bytes)  sha256={sha256(p)[:16]}")
     return 0
 

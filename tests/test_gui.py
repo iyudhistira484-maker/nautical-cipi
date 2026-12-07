@@ -12,13 +12,17 @@ import yaml
 from PIL import Image
 
 import generate_gui
-from tools.apply_cipi_gui import ascii_only
+from tools.apply_cipi_gui import ascii_only, pick_dm_layout
 from tools.nautical_gui import (
     ITEM_SPECS,
     build_layouts,
+    crop_generic_54,
+    render_generic_54,
     render_gui_frame,
     render_item_logical,
     render_item_texture,
+    render_survival_inventory,
+    shelf_png_y,
     slot_item_origin,
     text_pixel_width,
 )
@@ -38,19 +42,17 @@ class TestNauticalGuiV39(unittest.TestCase):
         cls.layouts = build_layouts()
 
     def test_01_canvas_dimensions_and_ascent(self) -> None:
-        self.assertEqual(len(self.layouts), 13)
+        self.assertEqual(len(self.layouts), 14)
         for key, spec in self.layouts.items():
             with self.subTest(layout=key):
                 self.assertEqual(spec.width, 182)
                 self.assertEqual(spec.height, 32 + 18 * spec.rows)
                 self.assertGreaterEqual(spec.height, 18)
-                self.assertLessEqual(spec.height, 256)  # vanilla bitmap height cap
+                self.assertLessEqual(spec.height, 256)
                 img = render_gui_frame(spec, 0)
                 self.assertEqual(img.size, (182, 32 + 18 * spec.rows))
 
     def test_02_all_slot_interiors_opaque_no_vanilla_gray_bleed(self) -> None:
-        # Verified against CE 26.11 internal:item_browser.png: slot interiors must be
-        # alpha=255 so vanilla gray generic_54 underneath never shows through.
         for key, spec in self.layouts.items():
             for frame in range(4):
                 img = render_gui_frame(spec, frame)
@@ -66,40 +68,37 @@ class TestNauticalGuiV39(unittest.TestCase):
         for key, spec in self.layouts.items():
             img = render_gui_frame(spec, 0)
             px = img.load()
-            grid_bot = 23 + 18 * spec.rows + 1
-            for y in range(grid_bot + 4, spec.height):
+            clear_from = shelf_png_y(spec.rows) + 1
+            for y in range(clear_from, spec.height):
                 for x in range(spec.width):
                     with self.subTest(layout=key, x=x, y=y):
                         self.assertEqual(px[x, y][3], 0)
-            # Top finial margin outside center +/-5px must be transparent
-            for y in range(3):
-                for x in list(range(0, 85)) + list(range(97, 182)):
-                    self.assertEqual(px[x, y][3], 0)
+            for x in range(spec.width):
+                self.assertEqual(px[x, 0][3], 0)
 
     def test_04_header_titles_fit_plaque(self) -> None:
         for key, spec in self.layouts.items():
             with self.subTest(layout=key):
-                self.assertLessEqual(text_pixel_width(spec.title) + 24, 170)
+                self.assertLessEqual(text_pixel_width(spec.title) + 16, 150)
 
     def test_05_codepoints_have_zero_collision(self) -> None:
         cps = sorted(generate_gui.CODEPOINTS.values())
+        self.assertEqual(len(cps), 35)
         self.assertEqual(len(cps), len(set(cps)))
         self.assertEqual(cps[0], 0xF000)
-        self.assertEqual(cps[-1], 0xF01E)
+        self.assertEqual(cps[-1], 0xF022)
         ranks = json.loads((ROOT / "ranks.json").read_text(encoding="utf-8"))
         base_cp = int(ranks["unicode_page"], 16) << 8
         total = len(ranks["ranks"]) + len(ranks.get("extras", []))
         used_existing = {base_cp + i for i in range(total)}
         self.assertIn(0xE720, used_existing)
         self.assertTrue(used_existing.isdisjoint(set(cps)))
-        # Must also avoid CE Bedrock spacers (E200+) and CE offset chars (F800..F81D)
         for cp in cps:
             self.assertFalse(0xE000 <= cp <= 0xEFFF)
             self.assertFalse(0xF800 <= cp <= 0xFFFF)
-        # Raw <shift:-11> == neg_8 (F808) + neg_3 (F802) from CE offset_chars.yml
         self.assertEqual(generate_gui.SHIFT_NEG_11_RAW, "\uf808\uf802")
 
-    def test_06_animated_item_strips_and_mcmeta(self) -> None:
+    def test_06_animated_item_strips_and_mcmeta_crisp_alpha(self) -> None:
         self.assertEqual(len(ITEM_SPECS), 23)
         for key, spec in ITEM_SPECS.items():
             tex, mcmeta = render_item_texture(key)
@@ -113,23 +112,28 @@ class TestNauticalGuiV39(unittest.TestCase):
                 else:
                     self.assertEqual(tex.size, (64, 64))
                     self.assertIsNone(mcmeta)
+                # Anti-slop crispness: zero semi-transparent glow pixels
+                self.assertTrue(set(tex.getchannel("A").tobytes()).issubset({0, 255}))
         filler = render_item_logical("filler", 0)
         self.assertEqual(set(filler.getchannel("A").tobytes()), {0})
-        # wave_filler stays subtle/dark so primary buttons pop
         wave = render_item_logical("wave_filler", 0)
         r_ch, g_ch, b_ch, a_ch = (ch.tobytes() for ch in wave.split())
         for r, g, b, a in zip(r_ch, g_ch, b_ch, a_ch):
             self.assertEqual(a, 255)
-            self.assertLess(max(r, g, b), 130)
+            self.assertGreater(b, r + 40)  # cyan water family
 
-    def test_07_gui_border_frames_animate(self) -> None:
-        spec = self.layouts["menu_main"]
-        frames = [render_gui_frame(spec, f).tobytes() for f in range(4)]
-        self.assertEqual(len(set(frames)), 4)
+    def test_07_gui_frames_animate_and_have_hard_edges(self) -> None:
+        for key in generate_gui.ANIMATED_LAYOUTS:
+            spec = self.layouts[key]
+            frames = [render_gui_frame(spec, f) for f in range(4)]
+            with self.subTest(layout=key):
+                self.assertEqual(len({im.tobytes() for im in frames}), 4)
+                for im in frames:
+                    self.assertTrue(set(im.getchannel("A").tobytes()).issubset({0, 255}))
 
     def test_08_generated_craftengine_yaml_and_textures(self) -> None:
         images = yaml.safe_load((CE_GUI / "configuration" / "images.yml").read_text(encoding="utf-8"))["images"]
-        self.assertEqual(len(images), 31)
+        self.assertEqual(len(images), 35)
         for img_id, cfg in images.items():
             with self.subTest(image=img_id):
                 self.assertEqual(cfg["font"], "minecraft:default")
@@ -137,7 +141,8 @@ class TestNauticalGuiV39(unittest.TestCase):
                 self.assertGreaterEqual(cfg["height"], cfg["ascent"])
                 self.assertTrue(cfg["bedrock"]["ui_image"])
                 rel = cfg["file"].split(":", 1)[1]
-                png = CE_GUI / "resourcepack" / "assets" / "cipi_gui" / "textures" / f"{rel}"
+                self.assertTrue(rel.startswith("font/gui_v39b/"))
+                png = CE_GUI / "resourcepack" / "assets" / "cipi_gui" / "textures" / rel
                 self.assertTrue(png.is_file())
                 with Image.open(png) as im:
                     self.assertEqual(im.size, (182, cfg["height"]))
@@ -149,38 +154,64 @@ class TestNauticalGuiV39(unittest.TestCase):
             mat = cfg["arguments"]["material"]
             self.assertRegex(mat, r"^[a-z0-9_]+$")
 
-    def test_09_deluxemenus_demo_prefix_no_minimessage_ascii_commands(self) -> None:
-        p = ROOT / "build" / "cipi-gui-pack" / "DeluxeMenus" / "gui_menus" / "cipi_nautical_menu.yml"
-        raw = p.read_text(encoding="utf-8")
+    def _assert_dm_menu(self, path: Path, commands: list[str], size: int, cp: str) -> None:
+        raw = path.read_text(encoding="utf-8")
         self.assertNotIn("<shift:", raw)
         self.assertNotIn("<image:", raw)
-        self.assertNotIn("craftengine:", raw)  # DeluxeMenus hook prefix is 'craftengine-'
+        self.assertNotIn("craftengine:", raw)
         doc = yaml.safe_load(raw)
-        self.assertEqual(doc["open_command"], ["cipimenu", "menum"])
-        self.assertNotIn("menu", doc["open_command"])  # must not hijack live /menu
-        self.assertEqual(doc["size"], 54)
-        self.assertTrue(doc["menu_title"].startswith("&f\uf808\uf802\uf000"))
-
-        claimed: dict[int, tuple[int, str]] = {}
+        self.assertEqual(doc["open_command"], commands)
+        self.assertNotIn("menu", commands)
+        self.assertEqual(doc["size"], size)
+        self.assertTrue(doc["menu_title"].startswith(f"&f\uf808\uf802{cp}"))
+        claimed: dict[int, str] = {}
         for item_id, entry in doc["items"].items():
             self.assertTrue(entry["material"].startswith("craftengine-cipi_gui:"))
             slots = entry.get("slots", [entry.get("slot")])
-            prio = entry.get("priority", 0)
             for s in slots:
                 self.assertIsInstance(s, int)
-                if s not in claimed or prio > claimed[s][0]:
-                    claimed[s] = (prio, item_id)
+                self.assertNotIn(s, claimed, f"Slot {s} dipakai ganda oleh {claimed.get(s)} & {item_id}")
+                claimed[s] = item_id
             for k, v in entry.items():
                 if k.endswith("_commands"):
                     for cmd in v:
                         self.assertTrue(ascii_only(cmd), f"Non-ASCII command di {item_id}: {cmd}")
-        self.assertEqual(set(claimed), set(range(54)))
-        # Real buttons (priority 3) must not overlap fillers
-        filler_slots = set(doc["items"]["filler_background"]["slots"]) | set(doc["items"]["filler_water_channel"]["slots"])
-        button_slots = {s for s, (prio, _) in claimed.items() if prio == 3}
-        self.assertTrue(filler_slots.isdisjoint(button_slots))
+        self.assertEqual(set(claimed), set(range(size)))
+        return doc
+
+    def test_09_deluxemenus_demos_disjoint_slots_ascii_commands(self) -> None:
+        p = ROOT / "build" / "cipi-gui-pack" / "DeluxeMenus" / "gui_menus" / "cipi_nautical_menu.yml"
+        doc = self._assert_dm_menu(p, ["cipimenu", "menum"], 54, "\uf000")
+        for card in ("card_warps", "card_rtp", "card_vote", "card_spawner", "card_store"):
+            self.assertEqual(doc["items"][card]["material"], "craftengine-cipi_gui:filler")
+            self.assertTrue(doc["items"][card]["hide_tooltip"])
+            self.assertTrue(doc["items"][card]["left_click_commands"])
+        self.assertIn("[player] buy", doc["items"]["card_store"]["left_click_commands"])
+
+        crate_p = ROOT / "build" / "cipi-gui-pack" / "DeluxeMenus" / "gui_menus" / "cipi_nautical_crate.yml"
+        crate = self._assert_dm_menu(crate_p, ["cipicrate"], 27, "\uf004")
+        self.assertEqual(crate["items"]["open_button"]["slots"], [22])
+        self.assertIn("[player] crates", crate["items"]["open_button"]["left_click_commands"])
 
     def test_10_apply_cipi_gui_preserves_logic_and_detects_esgui_overflow(self) -> None:
+        # Layout heuristics: 3-row crates -> Kraken; dense 6-row main -> generic_6
+        self.assertEqual(
+            pick_dm_layout("crates", {"size": 27, "open_command": ["crates"]}),
+            "cipi_gui:menu_crate",
+        )
+        dense_items = {
+            f"b{i}": {"material": "DIAMOND", "slot": i, "display_name": "&bBuy", "left_click_commands": ["[player] shop"]}
+            for i in range(14)
+        }
+        self.assertEqual(
+            pick_dm_layout("menu", {"size": 54, "open_command": ["menu"], "items": dense_items}),
+            "cipi_gui:generic_6",
+        )
+        self.assertEqual(
+            pick_dm_layout("menu", {"size": 54, "open_command": ["menu"], "items": {}}),
+            "cipi_gui:menu_main",
+        )
+
         with tempfile.TemporaryDirectory() as tmp:
             plugins = Path(tmp) / "plugins"
             out = Path(tmp) / "patched"
@@ -223,9 +254,7 @@ class TestNauticalGuiV39(unittest.TestCase):
                     },
                 },
             }
-            (dm_menus / "shopkey.yml").write_text(
-                yaml.safe_dump(dm_doc, sort_keys=False), encoding="utf-8"
-            )
+            (dm_menus / "shopkey.yml").write_text(yaml.safe_dump(dm_doc, sort_keys=False), encoding="utf-8")
             es_doc = {
                 "title": "&8Test Shop",
                 "size": 18,
@@ -238,26 +267,16 @@ class TestNauticalGuiV39(unittest.TestCase):
                     }
                 },
             }
-            (es_shops / "Test.yml").write_text(
-                yaml.safe_dump(es_doc, sort_keys=False), encoding="utf-8"
-            )
+            (es_shops / "Test.yml").write_text(yaml.safe_dump(es_doc, sort_keys=False), encoding="utf-8")
             original_dm = (dm_menus / "shopkey.yml").read_bytes()
 
             proc = subprocess.run(
-                [
-                    sys.executable,
-                    str(ROOT / "tools" / "apply_cipi_gui.py"),
-                    "--plugins",
-                    str(plugins),
-                    "--out",
-                    str(out),
-                ],
+                [sys.executable, str(ROOT / "tools" / "apply_cipi_gui.py"), "--plugins", str(plugins), "--out", str(out)],
                 capture_output=True,
                 text=True,
                 check=True,
             )
             summary = json.loads(proc.stdout)
-            # Input untouched (non-destructive default)
             self.assertEqual((dm_menus / "shopkey.yml").read_bytes(), original_dm)
 
             patched_dm = yaml.safe_load((out / "DeluxeMenus" / "gui_menus" / "shopkey.yml").read_text(encoding="utf-8"))
@@ -283,7 +302,7 @@ class TestNauticalGuiV39(unittest.TestCase):
             self.assertTrue(dm_cfg["suppress_default_italics"])
 
             patched_es = yaml.safe_load((out / "EconomyShopGUI" / "shops" / "Test.yml").read_text(encoding="utf-8"))
-            self.assertEqual(patched_es["pages"], es_doc["pages"])  # prices/slots 100% untouched
+            self.assertEqual(patched_es["pages"], es_doc["pages"])
             self.assertTrue(patched_es["title"].startswith("&f%shift_raw_-11%%image_raw_cipi_gui:"))
             self.assertTrue(any("Test.yml" in w for w in summary["warnings"]))
 
@@ -301,6 +320,7 @@ class TestNauticalGuiV39(unittest.TestCase):
             ROOT / "dist" / "CipiSMP-Nautical-GUI-Pack-v3.9.zip",
             ROOT / "dist" / "CipiSMP-CE-GUI-Only-v3.9.zip",
             ROOT / "dist" / "preview-gui-main-menu.png",
+            ROOT / "dist" / "preview-gui-crate.png",
             ROOT / "dist" / "preview-gui-shop.png",
             ROOT / "dist" / "preview-gui-store.png",
             ROOT / "dist" / "preview-gui-animated.gif",
@@ -310,6 +330,60 @@ class TestNauticalGuiV39(unittest.TestCase):
         generate_gui.main()
         after = {p.name: sha256(p) for p in artifacts}
         self.assertEqual(before, after)
+
+    def test_13_vanilla_container_reskins_java_and_bedrock_geometry(self) -> None:
+        mc_dir = CE_GUI / "resourcepack" / "assets" / "minecraft"
+        gen_path = mc_dir / "textures" / "gui" / "container" / "generic_54.png"
+        inv_path = mc_dir / "textures" / "gui" / "container" / "inventory.png"
+        self.assertTrue(gen_path.is_file())
+        self.assertTrue(inv_path.is_file())
+        for loc in ("en_us.json", "id_id.json"):
+            self.assertEqual(
+                json.loads((mc_dir / "lang" / loc).read_text(encoding="utf-8")),
+                {"container.inventory": ""},
+            )
+
+        gen = render_generic_54()
+        self.assertEqual(gen.size, (256, 256))
+        gpx = gen.load()
+        self.assertTrue(set(gen.getchannel("A").tobytes()).issubset({0, 255}))
+        for r in range(3):
+            for c in range(9):
+                for dx, dy in ((2, 2), (8, 8), (14, 14)):
+                    rr, gg, bb, aa = gpx[8 + 18 * c + dx, 141 + 18 * r + dy]
+                    self.assertEqual(aa, 255)
+                    self.assertGreater(bb, rr + 40)
+        for c in range(9):
+            rr, gg, bb, aa = gpx[8 + 18 * c + 8, 199 + 8]
+            self.assertEqual(aa, 255)
+            self.assertGreater(bb, rr + 40)
+        for nx, ny in ((0, 218), (1, 218), (0, 219), (1, 219), (175, 218), (174, 218), (10, 221)):
+            self.assertEqual(gpx[nx, ny][3], 0, f"Stray pixel at generic_54 {(nx, ny)}")
+
+        # Compositing each custom glyph over real generic_54 leaves zero vanilla bleed
+        for key, spec in self.layouts.items():
+            cont = crop_generic_54(gen, spec.rows)
+            self.assertEqual(cont.size, (176, 114 + 18 * spec.rows))
+            cont.alpha_composite(render_gui_frame(spec, 0), (-3, -5))
+            cpx = cont.load()
+            for y in range(2, 16):
+                for x in (0, 1, 2, 174, 175):
+                    with self.subTest(layout=key, corner=(x, y)):
+                        self.assertEqual(cpx[x, y][3], 255)
+
+        inv = render_survival_inventory()
+        self.assertEqual(inv.size, (256, 256))
+        ipx = inv.load()
+        points = (
+            [(8, 8 + 18 * i) for i in range(4)]
+            + [(98, 18), (116, 18), (98, 36), (116, 36), (154, 28), (80, 62)]
+            + [(8 + 18 * c, 84 + 18 * r) for r in range(3) for c in range(9)]
+            + [(8 + 18 * c, 142) for c in range(9)]
+        )
+        for x, y in points:
+            self.assertEqual(ipx[x + 7, y + 7][3], 255)
+        for nx, ny in ((0, 164), (0, 165), (1, 165), (175, 164), (175, 165), (174, 165)):
+            self.assertEqual(ipx[nx, ny][3], 0, f"Stray corner pixel at inventory {(nx, ny)}")
 
 
 if __name__ == "__main__":
