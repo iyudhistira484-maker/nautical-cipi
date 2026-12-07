@@ -1,8 +1,10 @@
 # CipiSMP Nautical GUI v3.9 (Jinno-style) — Codepoint & Item Reference
 
-Semua glyph GUI berada di `minecraft:default` font pada **U+F000..U+F022** (35 glyph, 14 layout),
-`ascent: 18`, `height: 32 + 18*rows`, offset **`<shift:-11>`** (`\uf808\uf802`).
-Tekstur di `cipi_gui:font/gui_v39c/`. Inventory bawah & hotbar berasal dari override
+Semua glyph GUI berada di `minecraft:default` font pada **U+F000..U+F02F** (48 glyph, 27 layout),
+`ascent: 18`, `height: 32 + 18*rows`, offset **`<shift:-11>`** = raw **`\uf80a`** (tepat -11px).
+Panel `menu_main`, `menu_store`, `missions_6` berlebar `214px` (karang keluar bingkai di container `x>=173`,
+di luar semua interior slot). Panel lain berlebar `182px`.
+Tekstur di `cipi_gui:font/gui_v39d/`. Inventory bawah & hotbar berasal dari override
 `assets/minecraft/textures/gui/container/generic_54.png` (Java + CE BedrockGuiGenerator).
 
 | Image ID | Char | Rows | Frame | Title (DeluxeMenus / ESGUI) |
@@ -41,13 +43,30 @@ Tekstur di `cipi_gui:font/gui_v39c/`. Inventory bawah & hotbar berasal dari over
 | `cipi_gui:generic_4` | `U+F01F` | 4 (size 36) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:generic_4%` |
 | `cipi_gui:generic_5` | `U+F020` | 5 (size 45) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:generic_5%` |
 | `cipi_gui:generic_6` | `U+F021` | 6 (size 54) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:generic_6%` |
-| `cipi_gui:shop_sections_3` | `U+F022` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_sections_3%` |
+| `cipi_gui:menu_guide` | `U+F022` | 4 (size 36) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_guide%` |
+| `cipi_gui:menu_rtp` | `U+F023` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_rtp%` |
+| `cipi_gui:menu_rules` | `U+F024` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_rules%` |
+| `cipi_gui:menu_settings` | `U+F025` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_settings%` |
+| `cipi_gui:menu_shopkey` | `U+F026` | 5 (size 45) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_shopkey%` |
+| `cipi_gui:menu_shopneth` | `U+F027` | 6 (size 54) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_shopneth%` |
+| `cipi_gui:menu_shopspawner` | `U+F028` | 6 (size 54) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_shopspawner%` |
+| `cipi_gui:menu_socials` | `U+F029` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_socials%` |
+| `cipi_gui:menu_stats` | `U+F02A` | 4 (size 36) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_stats%` |
+| `cipi_gui:menu_vote` | `U+F02B` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_vote%` |
+| `cipi_gui:menu_warps` | `U+F02C` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:menu_warps%` |
+| `cipi_gui:missions` | `U+F02D` | 4 (size 36) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:missions%` |
+| `cipi_gui:missions_6` | `U+F02E` | 6 (size 54) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:missions_6%` |
+| `cipi_gui:shop_sections_3` | `U+F02F` | 3 (size 27) | 0 | `&f%shift_raw_-11%%image_raw_cipi_gui:shop_sections_3%` |
 
 ## CraftEngine GUI Items (DeluxeMenus: `craftengine-cipi_gui:<id>`)
 
 | Item ID | Base Material (fallback Bedrock) | Animated |
 |---|---|---|
 | `cipi_gui:back` | `minecraft:spectral_arrow` | 8 frame .mcmeta |
+| `cipi_gui:bed` | `minecraft:light_blue_bed` | 8 frame .mcmeta |
+| `cipi_gui:book` | `minecraft:written_book` | 8 frame .mcmeta |
+| `cipi_gui:chat` | `minecraft:writable_book` | 8 frame .mcmeta |
+| `cipi_gui:clock` | `minecraft:clock` | 8 frame .mcmeta |
 | `cipi_gui:close` | `minecraft:barrier` | 8 frame .mcmeta |
 | `cipi_gui:coin` | `minecraft:gold_ingot` | 8 frame .mcmeta |
 | `cipi_gui:compass` | `minecraft:compass` | 8 frame .mcmeta |
@@ -55,7 +74,9 @@ Tekstur di `cipi_gui:font/gui_v39c/`. Inventory bawah & hotbar berasal dari over
 | `cipi_gui:confirm_yes` | `minecraft:lime_dye` | 8 frame .mcmeta |
 | `cipi_gui:crate` | `minecraft:barrel` | 8 frame .mcmeta |
 | `cipi_gui:discord` | `minecraft:feather` | 8 frame .mcmeta |
+| `cipi_gui:end_eye` | `minecraft:ender_eye` | 8 frame .mcmeta |
 | `cipi_gui:filler` | `minecraft:gray_stained_glass_pane` | static |
+| `cipi_gui:heart` | `minecraft:red_dye` | 8 frame .mcmeta |
 | `cipi_gui:key` | `minecraft:tripwire_hook` | 8 frame .mcmeta |
 | `cipi_gui:nether` | `minecraft:magma_cream` | 8 frame .mcmeta |
 | `cipi_gui:next` | `minecraft:arrow` | 8 frame .mcmeta |
@@ -65,8 +86,12 @@ Tekstur di `cipi_gui:font/gui_v39c/`. Inventory bawah & hotbar berasal dari over
 | `cipi_gui:prev_off` | `minecraft:arrow` | static |
 | `cipi_gui:profile` | `minecraft:golden_helmet` | 8 frame .mcmeta |
 | `cipi_gui:rtp` | `minecraft:ender_pearl` | 8 frame .mcmeta |
+| `cipi_gui:settings` | `minecraft:comparator` | 8 frame .mcmeta |
 | `cipi_gui:shard` | `minecraft:amethyst_shard` | 8 frame .mcmeta |
 | `cipi_gui:shop` | `minecraft:emerald` | 8 frame .mcmeta |
+| `cipi_gui:skull` | `minecraft:skeleton_skull` | 8 frame .mcmeta |
 | `cipi_gui:spawner` | `minecraft:iron_bars` | 8 frame .mcmeta |
+| `cipi_gui:sword` | `minecraft:netherite_sword` | 8 frame .mcmeta |
+| `cipi_gui:trophy` | `minecraft:bell` | 8 frame .mcmeta |
 | `cipi_gui:vote` | `minecraft:nether_star` | 8 frame .mcmeta |
 | `cipi_gui:wave_filler` | `minecraft:blue_stained_glass_pane` | 8 frame .mcmeta |

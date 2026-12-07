@@ -1,0 +1,174 @@
+menu_title: '&0☀ Panduan Server'
+open_command:
+- guide
+register_command: true
+size: 36
+items:
+  header:
+    material: KNOWLEDGE_BOOK
+    slot: 4
+    display_name: '&#fb8030&lPANDUAN SERVER'
+    lore:
+    - '&7Bingung mau ngapain?'
+    - '&7Cek semua fitur server di bawah ini!'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  border_black:
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' '
+    slots:
+    - 0
+    - 2
+    - 6
+    - 8
+    - 10
+    - 16
+    - 18
+    - 20
+    - 24
+    - 26
+    - 28
+    - 30
+    - 32
+    - 34
+  border_accent:
+    material: ORANGE_STAINED_GLASS_PANE
+    display_name: ' '
+    slots:
+    - 1
+    - 3
+    - 5
+    - 7
+    - 9
+    - 11
+    - 15
+    - 17
+    - 19
+    - 25
+    - 27
+    - 29
+    - 33
+    - 35
+  warps:
+    material: BARREL
+    slot: 12
+    display_name: '&#fb8030⛝ &lWARPS'
+    lore:
+    - '&8ᴘᴀɴᴅᴜᴀɴ'
+    - ''
+    - '&6Info:'
+    - '&fMau jalan-jalan? Cek semua'
+    - '&ftempat seru di server ini!'
+    - ''
+    - '&#fb8030⚡ &fAkses cepat: &#fb8030/warps'
+    - ''
+    - '&e➠ &l&nKLIK&e ᴜɴᴛᴜᴋ ʙᴜᴋᴀ'
+    left_click_commands:
+    - '[player] warps'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  rtp:
+    material: OAK_SAPLING
+    slot: 13
+    display_name: '&#00ff11⛏ &lWILDERNESS'
+    lore:
+    - '&8ᴘᴀɴᴅᴜᴀɴ'
+    - ''
+    - '&6Info:'
+    - '&fPengen cari spot baru?'
+    - '&fLangsung teleport ke wilderness!'
+    - ''
+    - '&#00ff11⚡ &fAkses cepat: &#00ff11/rtp'
+    - ''
+    - '&e➠ &l&nKLIK&e ᴜɴᴛᴜᴋ ᴛᴇʟᴇᴘᴏʀᴛ'
+    left_click_commands:
+    - '[player] rtp'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  discord:
+    material: BOOK
+    slot: 14
+    display_name: '&#00b1ff⚑ &lDISCORD'
+    lore:
+    - '&8ᴘᴀɴᴅᴜᴀɴ'
+    - ''
+    - '&6Info:'
+    - '&fGabung discord kita biar gak'
+    - '&fketinggalan info & update terbaru!'
+    - ''
+    - '&#00b1ff⚡ &fAkses cepat: &#00b1ff/discord'
+    - ''
+    - '&e➠ &l&nKLIK&e ᴜɴᴛᴜᴋ ʙᴜᴋᴀ'
+    left_click_commands:
+    - '[player] discord'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  rules:
+    material: FIREWORK_ROCKET
+    slot: 21
+    display_name: '&#ff0160🏹 &lPERATURAN SERVER'
+    lore:
+    - '&8ᴘᴀɴᴅᴜᴀɴ'
+    - ''
+    - '&6Info:'
+    - '&fBaca dulu peraturannya biar'
+    - '&fgak kena punishment ya!'
+    - ''
+    - '&#ff0160⚡ &fAkses cepat: &#ff0160/rules'
+    - ''
+    - '&e➠ &l&nKLIK&e ᴜɴᴛᴜᴋ ʙᴜᴋᴀ'
+    left_click_commands:
+    - '[openmenu] rules'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  auction:
+    material: OAK_SIGN
+    slot: 22
+    display_name: '&#FFAA00☄ &lAUCTION HOUSE'
+    lore:
+    - '&8ᴘᴀɴᴅᴜᴀɴ'
+    - ''
+    - '&6Info:'
+    - '&fJual beli barang aman'
+    - '&fdan gampang lewat auction house!'
+    - ''
+    - '&#ffaa00⚡ &fAkses cepat: &#ffaa00/ah'
+    - ''
+    - '&e➠ &l&nKLIK&e ᴜɴᴛᴜᴋ ʙᴜᴋᴀ'
+    left_click_commands:
+    - '[player] ah'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  shop:
+    material: EMERALD
+    slot: 23
+    display_name: '&#02FF04$ &lSHOP SERVER'
+    lore:
+    - '&8ᴘᴀɴᴅᴜᴀɴ'
+    - ''
+    - '&6Info:'
+    - '&fBeli & jual item buat'
+    - '&fnambah cuan di server ini!'
+    - ''
+    - '&#02ff04⚡ &fAkses cepat: &#02ff04/shop'
+    - ''
+    - '&e➠ &l&nKLIK&e ᴜɴᴛᴜᴋ ʙᴜᴋᴀ'
+    left_click_commands:
+    - '[player] shop'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  back:
+    material: BARRIER
+    slot: 31
+    display_name: '&c&lᴛᴜᴛᴜᴘ'
+    lore:
+    - '&7Klik buat nutup menu ini'
+    left_click_commands:
+    - '[close]'

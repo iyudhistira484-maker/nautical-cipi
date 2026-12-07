@@ -1,0 +1,79 @@
+open_command: rtp
+register_command: true
+size: 27
+menu_title: '&0☀ Teleport Acak'
+items:
+  header:
+    material: ENDER_EYE
+    slot: 4
+    display_name: '&#1fff5a&lTELEPORT ACAK'
+    lore:
+    - '&7Pengen suasana baru?'
+    - '&fLangsung meluncur ke tempat random!'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  border_black:
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' '
+    slots:
+    - 0
+    - 2
+    - 6
+    - 8
+    - 10
+    - 12
+    - 14
+    - 16
+    - 18
+    - 20
+    - 24
+    - 26
+  border_accent:
+    material: GREEN_STAINED_GLASS_PANE
+    display_name: ' '
+    slots:
+    - 1
+    - 3
+    - 5
+    - 7
+    - 9
+    - 11
+    - 15
+    - 17
+    - 19
+    - 21
+    - 23
+    - 25
+  overworld:
+    material: GRASS_BLOCK
+    slot: 13
+    display_name: '&#1fff5a&l🌍 OVERWORLD RTP'
+    lore:
+    - '&8ᴋᴇᴛᴇʀᴀɴɢᴀɴ'
+    - ''
+    - '&#1fff5aInfo'
+    - '&fLangsung teleport random'
+    - '&fke tempat baru di Overworld'
+    - ''
+    - '&#1fff5aPengaturan:'
+    - '&b⭐ &fDifficulty: &bHard'
+    - '&#ff0000🗡 &fPvP: &#ff0000Aktif'
+    - '&a⚓ &fKeep Inventory: &aNonaktif'
+    - '&e🔥 &fBorder: &e30k x 30k'
+    - ''
+    - '&e&l➥ &e&l&nKLIK &eᴜɴᴛᴜᴋ ᴛᴇʟᴇᴘᴏʀᴛ'
+    left_click_commands:
+    - '[player] betterrtp world world'
+    - '[close]'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  back:
+    material: BARRIER
+    slot: 22
+    display_name: '&c&lᴛᴜᴛᴜᴘ'
+    lore:
+    - '&7Klik buat nutup menu ini'
+    left_click_commands:
+    - '[close]'

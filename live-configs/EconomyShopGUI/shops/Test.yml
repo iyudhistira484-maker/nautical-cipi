@@ -1,0 +1,361 @@
+pages:
+  # ===== PAGE 1: STONE =====
+  page1:
+    items:
+      stone: {material: STONE, slot: 11, buy: 100, sell: 20, stack-size: 64, name: '&a&lꜱᴛᴏɴᴇ'}
+      smooth-stone: {material: SMOOTH_STONE, slot: 12, buy: 125, sell: 25, stack-size: 64, name: '&a&lꜱᴍᴏᴏᴛʜ ꜱᴛᴏɴᴇ'}
+      cobblestone: {material: COBBLESTONE, slot: 13, buy: 75, sell: 15, stack-size: 64, name: '&a&lᴄᴏʙʙʟᴇꜱᴛᴏɴᴇ'}
+      mossy-cobblestone: {material: MOSSY_COBBLESTONE, slot: 14, buy: 150, sell: 30, stack-size: 64, name: '&a&lᴍᴏꜱꜱʏ ᴄᴏʙʙʟᴇꜱᴛᴏɴᴇ'}
+      stone-bricks: {material: STONE_BRICKS, slot: 15, buy: 150, sell: 30, stack-size: 64, name: '&a&lꜱᴛᴏɴᴇ ʙʀɪᴄᴋꜱ'}
+      mossy-stone-bricks: {material: MOSSY_STONE_BRICKS, slot: 16, buy: 175, sell: 35, stack-size: 64, name: '&a&lᴍᴏꜱꜱʏ ꜱᴛᴏɴᴇ ʙʀɪᴄᴋꜱ'}
+      cracked-stone-bricks: {material: CRACKED_STONE_BRICKS, slot: 17, buy: 175, sell: 35, stack-size: 64, name: '&a&lᴄʀᴀᴄᴋᴇᴅ ꜱᴛᴏɴᴇ ʙʀɪᴄᴋꜱ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 2: GRANITE, DIORITE, ANDESITE =====
+  page2:
+    items:
+      chiseled-stone-bricks: {material: CHISELED_STONE_BRICKS, slot: 11, buy: 200, sell: 40, stack-size: 64, name: '&a&lᴄʜɪꜱᴇʟᴇᴅ ꜱᴛᴏɴᴇ ʙʀɪᴄᴋꜱ'}
+      granite: {material: GRANITE, slot: 12, buy: 125, sell: 25, stack-size: 64, name: '&a&lɢʀᴀɴɪᴛᴇ'}
+      polished-granite: {material: POLISHED_GRANITE, slot: 13, buy: 150, sell: 30, stack-size: 64, name: '&a&lᴘᴏʟɪꜱʜᴇᴅ ɢʀᴀɴɪᴛᴇ'}
+      diorite: {material: DIORITE, slot: 14, buy: 125, sell: 25, stack-size: 64, name: '&a&lᴅɪᴏʀɪᴛᴇ'}
+      polished-diorite: {material: POLISHED_DIORITE, slot: 15, buy: 150, sell: 30, stack-size: 64, name: '&a&lᴘᴏʟɪꜱʜᴇᴅ ᴅɪᴏʀɪᴛᴇ'}
+      andesite: {material: ANDESITE, slot: 16, buy: 125, sell: 25, stack-size: 64, name: '&a&lᴀɴᴅᴇꜱɪᴛᴇ'}
+      polished-andesite: {material: POLISHED_ANDESITE, slot: 17, buy: 150, sell: 30, stack-size: 64, name: '&a&lᴘᴏʟɪꜱʜᴇᴅ ᴀɴᴅᴇꜱɪᴛᴇ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 3: DEEPSLATE & BLACKSTONE =====
+  page3:
+    items:
+      deepslate: {material: DEEPSLATE, slot: 11, buy: 150, sell: 30, stack-size: 64, name: '&a&lᴅᴇᴇᴘꜱʟᴀᴛᴇ'}
+      cobbled-deepslate: {material: COBBLED_DEEPSLATE, slot: 12, buy: 150, sell: 30, stack-size: 64, name: '&a&lᴄᴏʙʙʟᴇᴅ ᴅᴇᴇᴘꜱʟᴀᴛᴇ'}
+      polished-deepslate: {material: POLISHED_DEEPSLATE, slot: 13, buy: 200, sell: 40, stack-size: 64, name: '&a&lᴘᴏʟɪꜱʜᴇᴅ ᴅᴇᴇᴘꜱʟᴀᴛᴇ'}
+      deepslate-bricks: {material: DEEPSLATE_BRICKS, slot: 14, buy: 225, sell: 45, stack-size: 64, name: '&a&lᴅᴇᴇᴘꜱʟᴀᴛᴇ ʙʀɪᴄᴋꜱ'}
+      deepslate-tiles: {material: DEEPSLATE_TILES, slot: 15, buy: 225, sell: 45, stack-size: 64, name: '&a&lᴅᴇᴇᴘꜱʟᴀᴛᴇ ᴛɪʟᴇꜱ'}
+      blackstone: {material: BLACKSTONE, slot: 16, buy: 175, sell: 35, stack-size: 64, name: '&a&lʙʟᴀᴄᴋꜱᴛᴏɴᴇ'}
+      polished-blackstone-bricks: {material: POLISHED_BLACKSTONE_BRICKS, slot: 17, buy: 250, sell: 50, stack-size: 64, name: '&a&lʙʟᴀᴄᴋꜱᴛᴏɴᴇ ʙʀɪᴄᴋꜱ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 4: BRICKS =====
+  page4:
+    items:
+      bricks: {material: BRICKS, slot: 11, buy: 200, sell: 40, stack-size: 64, name: '&a&lʙʀɪᴄᴋꜱ'}
+      mud-bricks: {material: MUD_BRICKS, slot: 12, buy: 175, sell: 35, stack-size: 64, name: '&a&lᴍᴜᴅ ʙʀɪᴄᴋꜱ'}
+      nether-bricks: {material: NETHER_BRICKS, slot: 13, buy: 250, sell: 50, stack-size: 64, name: '&a&lɴᴇᴛʜᴇʀ ʙʀɪᴄᴋꜱ'}
+      red-nether-bricks: {material: RED_NETHER_BRICKS, slot: 14, buy: 300, sell: 60, stack-size: 64, name: '&a&lʀᴇᴅ ɴᴇᴛʜᴇʀ ʙʀɪᴄᴋꜱ'}
+      end-stone-bricks: {material: END_STONE_BRICKS, slot: 15, buy: 400, sell: 80, stack-size: 64, name: '&a&lᴇɴᴅ ꜱᴛᴏɴᴇ ʙʀɪᴄᴋꜱ'}
+      prismarine-bricks: {material: PRISMARINE_BRICKS, slot: 16, buy: 350, sell: 70, stack-size: 64, name: '&a&lᴘʀɪꜱᴍᴀʀɪɴᴇ ʙʀɪᴄᴋꜱ'}
+      quartz-bricks: {material: QUARTZ_BRICKS, slot: 17, buy: 450, sell: 90, stack-size: 64, name: '&a&lǫᴜᴀʀᴛᴢ ʙʀɪᴄᴋꜱ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 5: QUARTZ, PURPUR, OBSIDIAN =====
+  page5:
+    items:
+      quartz-block: {material: QUARTZ_BLOCK, slot: 11, buy: , sell: , stack-size: 64, name: '&a&lǫᴜᴀʀᴛᴢ ʙʟᴏᴄᴋ'}
+      smooth-quartz: {material: SMOOTH_QUARTZ, slot: 12, buy: 425, sell: 85, stack-size: 64, name: '&a&lꜱᴍᴏᴏᴛʜ ǫᴜᴀʀᴛᴢ'}
+      chiseled-quartz: {material: CHISELED_QUARTZ_BLOCK, slot: 13, buy: 425, sell: 85, stack-size: 64, name: '&a&lᴄʜɪꜱᴇʟᴇᴅ ǫᴜᴀʀᴛᴢ'}
+      quartz-pillar: {material: QUARTZ_PILLAR, slot: 14, buy: 425, sell: 85, stack-size: 64, name: '&a&lǫᴜᴀʀᴛᴢ ᴘɪʟʟᴀʀ'}
+      purpur-block: {material: PURPUR_BLOCK, slot: 15, buy: 375, sell: 75, stack-size: 64, name: '&a&lᴘᴜʀᴘᴜʀ ʙʟᴏᴄᴋ'}
+      purpur-pillar: {material: PURPUR_PILLAR, slot: 16, buy: 400, sell: 80, stack-size: 64, name: '&a&lᴘᴜʀᴘᴜʀ ᴘɪʟʟᴀʀ'}
+      obsidian: {material: OBSIDIAN, slot: 17, buy: 1000, sell: 200, stack-size: 64, name: '&a&lᴏʙꜱɪᴅɪᴀɴ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 6: PLANKS 1 =====
+  page6:
+    items:
+      oak-planks: {material: OAK_PLANKS, slot: 11, buy: 100, sell: 20, stack-size: 64, name: '&a&lᴏᴀᴋ ᴘʟᴀɴᴋꜱ'}
+      spruce-planks: {material: SPRUCE_PLANKS, slot: 12, buy: 100, sell: 20, stack-size: 64, name: '&a&lꜱᴘʀᴜᴄᴇ ᴘʟᴀɴᴋꜱ'}
+      birch-planks: {material: BIRCH_PLANKS, slot: 13, buy: 100, sell: 20, stack-size: 64, name: '&a&lʙɪʀᴄʜ ᴘʟᴀɴᴋꜱ'}
+      jungle-planks: {material: JUNGLE_PLANKS, slot: 14, buy: 100, sell: 20, stack-size: 64, name: '&a&lᴊᴜɴɢʟᴇ ᴘʟᴀɴᴋꜱ'}
+      acacia-planks: {material: ACACIA_PLANKS, slot: 15, buy: 100, sell: 20, stack-size: 64, name: '&a&lᴀᴄᴀᴄɪᴀ ᴘʟᴀɴᴋꜱ'}
+      dark-oak-planks: {material: DARK_OAK_PLANKS, slot: 16, buy: 100, sell: 20, stack-size: 64, name: '&a&lᴅᴀʀᴋ ᴏᴀᴋ ᴘʟᴀɴᴋꜱ'}
+      mangrove-planks: {material: MANGROVE_PLANKS, slot: 17, buy: 100, sell: 20, stack-size: 64, name: '&a&lᴍᴀɴɢʀᴏᴠᴇ ᴘʟᴀɴᴋꜱ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 7: PLANKS 2 & LOGS 1 =====
+  page7:
+    items:
+      cherry-planks: {material: CHERRY_PLANKS, slot: 11, buy: 125, sell: 25, stack-size: 64, name: '&a&lᴄʜᴇʀʀʏ ᴘʟᴀɴᴋꜱ'}
+      bamboo-planks: {material: BAMBOO_PLANKS, slot: 12, buy: 125, sell: 25, stack-size: 64, name: '&a&lʙᴀᴍʙᴏᴏ ᴘʟᴀɴᴋꜱ'}
+      crimson-planks: {material: CRIMSON_PLANKS, slot: 13, buy: 200, sell: 40, stack-size: 64, name: '&a&lᴄʀɪᴍꜱᴏɴ ᴘʟᴀɴᴋꜱ'}
+      warped-planks: {material: WARPED_PLANKS, slot: 14, buy: 200, sell: 40, stack-size: 64, name: '&a&lᴡᴀʀᴘᴇᴅ ᴘʟᴀɴᴋꜱ'}
+      oak-log: {material: OAK_LOG, slot: 15, buy: 150, sell: 30, stack-size: 64, name: '&a&lᴏᴀᴋ ʟᴏɢ'}
+      spruce-log: {material: SPRUCE_LOG, slot: 16, buy: 150, sell: 30, stack-size: 64, name: '&a&lꜱᴘʀᴜᴄᴇ ʟᴏɢ'}
+      birch-log: {material: BIRCH_LOG, slot: 17, buy: 150, sell: 30, stack-size: 64, name: '&a&lʙɪʀᴄʜ ʟᴏɢ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 8: SANDSTONE & TERRACOTTA 1 =====
+  page8:
+    items:
+      sandstone: {material: SANDSTONE, slot: 11, buy: 150, sell: 30, stack-size: 64, name: '&a&lꜱᴀɴᴅꜱᴛᴏɴᴇ'}
+      smooth-sandstone: {material: SMOOTH_SANDSTONE, slot: 12, buy: 175, sell: 35, stack-size: 64, name: '&a&lꜱᴍᴏᴏᴛʜ ꜱᴀɴᴅꜱᴛᴏɴᴇ'}
+      cut-sandstone: {material: CUT_SANDSTONE, slot: 13, buy: 175, sell: 35, stack-size: 64, name: '&a&lᴄᴜᴛ ꜱᴀɴᴅꜱᴛᴏɴᴇ'}
+      red-sandstone: {material: RED_SANDSTONE, slot: 14, buy: 175, sell: 35, stack-size: 64, name: '&a&lʀᴇᴅ ꜱᴀɴᴅꜱᴛᴏɴᴇ'}
+      smooth-red-sandstone: {material: SMOOTH_RED_SANDSTONE, slot: 15, buy: 200, sell: 40, stack-size: 64, name: '&a&lꜱᴍᴏᴏᴛʜ ʀᴇᴅ ꜱᴀɴᴅꜱᴛᴏɴᴇ'}
+      terracotta: {material: TERRACOTTA, slot: 16, buy: 175, sell: 35, stack-size: 64, name: '&a&lᴛᴇʀʀᴀᴄᴏᴛᴛᴀ'}
+      white-terracotta: {material: WHITE_TERRACOTTA, slot: 17, buy: 200, sell: 40, stack-size: 64, name: '&a&lᴡʜɪᴛᴇ ᴛᴇʀʀᴀᴄᴏᴛᴛᴀ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 9: CONCRETE 1 =====
+  page9:
+    items:
+      white-concrete: {material: WHITE_CONCRETE, slot: 11, buy: 200, sell: 40, stack-size: 64, name: '&a&lᴡʜɪᴛᴇ ᴄᴏɴᴄʀᴇᴛᴇ'}
+      light-gray-concrete: {material: LIGHT_GRAY_CONCRETE, slot: 12, buy: 200, sell: 40, stack-size: 64, name: '&a&lʟɪɢʜᴛ ɢʀᴀʏ ᴄᴏɴᴄʀᴇᴛᴇ'}
+      gray-concrete: {material: GRAY_CONCRETE, slot: 13, buy: 200, sell: 40, stack-size: 64, name: '&a&lɢʀᴀʏ ᴄᴏɴᴄʀᴇᴛᴇ'}
+      black-concrete: {material: BLACK_CONCRETE, slot: 14, buy: 200, sell: 40, stack-size: 64, name: '&a&lʙʟᴀᴄᴋ ᴄᴏɴᴄʀᴇᴛᴇ'}
+      brown-concrete: {material: BROWN_CONCRETE, slot: 15, buy: 200, sell: 40, stack-size: 64, name: '&a&lʙʀᴏᴡɴ ᴄᴏɴᴄʀᴇᴛᴇ'}
+      red-concrete: {material: RED_CONCRETE, slot: 16, buy: 200, sell: 40, stack-size: 64, name: '&a&lʀᴇᴅ ᴄᴏɴᴄʀᴇᴛᴇ'}
+      orange-concrete: {material: ORANGE_CONCRETE, slot: 17, buy: 200, sell: 40, stack-size: 64, name: '&a&lᴏʀᴀɴɢᴇ ᴄᴏɴᴄʀᴇᴛᴇ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 10: GLASS & LIGHT 1 =====
+  page10:
+    items:
+      glass: {material: GLASS, slot: 11, buy: 125, sell: 25, stack-size: 64, name: '&a&lɢʟᴀꜱꜱ'}
+      tinted-glass: {material: TINTED_GLASS, slot: 12, buy: 400, sell: 80, stack-size: 64, name: '&a&lᴛɪɴᴛᴇᴅ ɢʟᴀꜱꜱ'}
+      sea-lantern: {material: SEA_LANTERN, slot: 13, buy: 500, sell: 100, stack-size: 64, name: '&a&lꜱᴇᴀ ʟᴀɴᴛᴇʀɴ'}
+      glowstone: {material: GLOWSTONE, slot: 14, buy: 450, sell: 90, stack-size: 64, name: '&a&lɢʟᴏᴡꜱᴛᴏɴᴇ'}
+      redstone-lamp: {material: REDSTONE_LAMP, slot: 15, buy: 500, sell: 100, stack-size: 64, name: '&a&lʀᴇᴅꜱᴛᴏɴᴇ ʟᴀᴍᴘ'}
+      amethyst-block: {material: AMETHYST_BLOCK, slot: 16, buy: , sell: , stack-size: 64, name: '&a&lᴀᴍᴇᴛʜʏꜱᴛ ʙʟᴏᴄᴋ'}
+      copper-block: {material: COPPER_BLOCK, slot: 17, buy: 1000, sell: 105, stack-size: 64, name: '&a&lᴄᴏᴘᴘᴇʀ ʙʟᴏᴄᴋ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 11: NATURAL LOGS (KAYU BATANG) =====
+  page11:
+    items:
+      jungle-log: {material: JUNGLE_LOG, slot: 11, buy: 150, sell: 30, stack-size: 64, name: '&a&lᴊᴜɴɢʟᴇ ʟᴏɢ'}
+      acacia-log: {material: ACACIA_LOG, slot: 12, buy: 150, sell: 30, stack-size: 64, name: '&a&lᴀᴄᴀᴄɪᴀ ʟᴏɢ'}
+      dark-oak-log: {material: DARK_OAK_LOG, slot: 13, buy: 150, sell: 30, stack-size: 64, name: '&a&lᴅᴀʀᴋ ᴏᴀᴋ ʟᴏɢ'}
+      mangrove-log: {material: MANGROVE_LOG, slot: 14, buy: 150, sell: 30, stack-size: 64, name: '&a&lᴍᴀɴɢʀᴏᴠᴇ ʟᴏɢ'}
+      cherry-log: {material: CHERRY_LOG, slot: 15, buy: 175, sell: 35, stack-size: 64, name: '&a&lᴄʜᴇʀʀʏ ʟᴏɢ'}
+      pale-oak-log: {material: PALE_OAK_LOG, slot: 16, buy: 175, sell: 35, stack-size: 64, name: '&a&lᴘᴀʟᴇ ᴏᴀᴋ ʟᴏɢ'}
+      bamboo-block: {material: BAMBOO_BLOCK, slot: 17, buy: 175, sell: 35, stack-size: 64, name: '&a&lʙᴀᴍʙᴏᴏ ʙʟᴏᴄᴋ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 12: NETHER STEMS & NATURAL BLOCKS 1 =====
+  page12:
+    items:
+      crimson-stem: {material: CRIMSON_STEM, slot: 11, buy: 250, sell: 50, stack-size: 64, name: '&a&lᴄʀɪᴍꜱᴏɴ ꜱᴛᴇᴍ'}
+      warped-stem: {material: WARPED_STEM, slot: 12, buy: 250, sell: 50, stack-size: 64, name: '&a&lᴡᴀʀᴘᴇᴅ ꜱᴛᴇᴍ'}
+      grass-block: {material: GRASS_BLOCK, slot: 13, buy: 100, sell: 20, stack-size: 64, name: '&a&lɢʀᴀꜱꜱ ʙʟᴏᴄᴋ'}
+      dirt: {material: DIRT, slot: 14, buy: 50, sell: 10, stack-size: 64, name: '&a&lᴅɪʀᴛ'}
+      coarse-dirt: {material: COARSE_DIRT, slot: 15, buy: 75, sell: 15, stack-size: 64, name: '&a&lᴄᴏᴀʀꜱᴇ ᴅɪʀᴛ'}
+      podzol: {material: PODZOL, slot: 16, buy: 125, sell: 25, stack-size: 64, name: '&a&lᴘᴏᴅᴢᴏʟ'}
+      mycelium: {material: MYCELIUM, slot: 17, buy: 150, sell: 30, stack-size: 64, name: '&a&lᴍʏᴄᴇʟɪᴜᴍ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 13: NATURAL BLOCKS 2 (MUD, SAND, ICE) =====
+  page13:
+    items:
+      mud: {material: MUD, slot: 11, buy: 100, sell: 20, stack-size: 64, name: '&a&lᴍᴜᴅ'}
+      packed-mud: {material: PACKED_MUD, slot: 12, buy: 125, sell: 25, stack-size: 64, name: '&a&lᴘᴀᴄᴋᴇᴅ ᴍᴜᴅ'}
+      moss-block: {material: MOSS_BLOCK, slot: 13, buy: 125, sell: 25, stack-size: 64, name: '&a&lᴍᴏꜱꜱ ʙʟᴏᴄᴋ'}
+      sand: {material: SAND, slot: 14, buy: 100, sell: 20, stack-size: 64, name: '&a&lꜱᴀɴᴅ'}
+      red-sand: {material: RED_SAND, slot: 15, buy: 125, sell: 25, stack-size: 64, name: '&a&lʀᴇᴅ ꜱᴀɴᴅ'}
+      gravel: {material: GRAVEL, slot: 16, buy: 100, sell: 20, stack-size: 64, name: '&a&lɢʀᴀᴠᴇʟ'}
+      blue-ice: {material: BLUE_ICE, slot: 17, buy: 500, sell: 100, stack-size: 64, name: '&a&lʙʟᴜᴇ ɪᴄᴇ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 14: CONCRETE 2 =====
+  page14:
+    items:
+      yellow-concrete: {material: YELLOW_CONCRETE, slot: 11, buy: 200, sell: 40, stack-size: 64, name: '&a&lʏᴇʟʟᴏᴡ ᴄᴏɴᴄʀᴇᴛᴇ'}
+      lime-concrete: {material: LIME_CONCRETE, slot: 12, buy: 200, sell: 40, stack-size: 64, name: '&a&lʟɪᴍᴇ ᴄᴏɴᴄʀᴇᴛᴇ'}
+      green-concrete: {material: GREEN_CONCRETE, slot: 13, buy: 200, sell: 40, stack-size: 64, name: '&a&lɢʀᴇᴇɴ ᴄᴏɴᴄʀᴇᴛᴇ'}
+      cyan-concrete: {material: CYAN_CONCRETE, slot: 14, buy: 200, sell: 40, stack-size: 64, name: '&a&lᴄʏᴀɴ ᴄᴏɴᴄʀᴇᴛᴇ'}
+      light-blue-concrete: {material: LIGHT_BLUE_CONCRETE, slot: 15, buy: 200, sell: 40, stack-size: 64, name: '&a&lʟɪɢʜᴛ ʙʟᴜᴇ ᴄᴏɴᴄʀᴇᴛᴇ'}
+      blue-concrete: {material: BLUE_CONCRETE, slot: 16, buy: 200, sell: 40, stack-size: 64, name: '&a&lʙʟᴜᴇ ᴄᴏɴᴄʀᴇᴛᴇ'}
+      purple-concrete: {material: PURPLE_CONCRETE, slot: 17, buy: 200, sell: 40, stack-size: 64, name: '&a&lᴘᴜʀᴘʟᴇ ᴄᴏɴᴄʀᴇᴛᴇ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 15: CONCRETE 3 & TERRACOTTA 2 =====
+  page15:
+    items:
+      magenta-concrete: {material: MAGENTA_CONCRETE, slot: 11, buy: 200, sell: 40, stack-size: 64, name: '&a&lᴍᴀɢᴇɴᴛᴀ ᴄᴏɴᴄʀᴇᴛᴇ'}
+      pink-concrete: {material: PINK_CONCRETE, slot: 12, buy: 200, sell: 40, stack-size: 64, name: '&a&lᴘɪɴᴋ ᴄᴏɴᴄʀᴇᴛᴇ'}
+      light-gray-terracotta: {material: LIGHT_GRAY_TERRACOTTA, slot: 13, buy: 200, sell: 40, stack-size: 64, name: '&a&lʟɪɢʜᴛ ɢʀᴀʏ ᴛᴇʀʀᴀᴄᴏᴛᴛᴀ'}
+      gray-terracotta: {material: GRAY_TERRACOTTA, slot: 14, buy: 200, sell: 40, stack-size: 64, name: '&a&lɢʀᴀʏ ᴛᴇʀʀᴀᴄᴏᴛᴛᴀ'}
+      black-terracotta: {material: BLACK_TERRACOTTA, slot: 15, buy: 200, sell: 40, stack-size: 64, name: '&a&lʙʟᴀᴄᴋ ᴛᴇʀʀᴀᴄᴏᴛᴛᴀ'}
+      brown-terracotta: {material: BROWN_TERRACOTTA, slot: 16, buy: 200, sell: 40, stack-size: 64, name: '&a&lʙʀᴏᴡɴ ᴛᴇʀʀᴀᴄᴏᴛᴛᴀ'}
+      red-terracotta: {material: RED_TERRACOTTA, slot: 17, buy: 200, sell: 40, stack-size: 64, name: '&a&lʀᴇᴅ ᴛᴇʀʀᴀᴄᴏᴛᴛᴀ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 16: TERRACOTTA 3 =====
+  page16:
+    items:
+      orange-terracotta: {material: ORANGE_TERRACOTTA, slot: 11, buy: 200, sell: 40, stack-size: 64, name: '&a&lᴏʀᴀɴɢᴇ ᴛᴇʀʀᴀᴄᴏᴛᴛᴀ'}
+      yellow-terracotta: {material: YELLOW_TERRACOTTA, slot: 12, buy: 200, sell: 40, stack-size: 64, name: '&a&lʏᴇʟʟᴏᴡ ᴛᴇʀʀᴀᴄᴏᴛᴛᴀ'}
+      lime-terracotta: {material: LIME_TERRACOTTA, slot: 13, buy: 200, sell: 40, stack-size: 64, name: '&a&lʟɪᴍᴇ ᴛᴇʀʀᴀᴄᴏᴛᴛᴀ'}
+      green-terracotta: {material: GREEN_TERRACOTTA, slot: 14, buy: 200, sell: 40, stack-size: 64, name: '&a&lɢʀᴇᴇɴ ᴛᴇʀʀᴀᴄᴏᴛᴛᴀ'}
+      cyan-terracotta: {material: CYAN_TERRACOTTA, slot: 15, buy: 200, sell: 40, stack-size: 64, name: '&a&lᴄʏᴀɴ ᴛᴇʀʀᴀᴄᴏᴛᴛᴀ'}
+      light-blue-terracotta: {material: LIGHT_BLUE_TERRACOTTA, slot: 16, buy: 200, sell: 40, stack-size: 64, name: '&a&lʟɪɢʜᴛ ʙʟᴜᴇ ᴛᴇʀʀᴀᴄᴏᴛᴛᴀ'}
+      blue-terracotta: {material: BLUE_TERRACOTTA, slot: 17, buy: 200, sell: 40, stack-size: 64, name: '&a&lʙʟᴜᴇ ᴛᴇʀʀᴀᴄᴏᴛᴛᴀ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 17: TERRACOTTA 4 & LAMPU (LIGHTING) =====
+  page17:
+    items:
+      purple-terracotta: {material: PURPLE_TERRACOTTA, slot: 11, buy: 200, sell: 40, stack-size: 64, name: '&a&lᴘᴜʀᴘʟᴇ ᴛᴇʀʀᴀᴄᴏᴛᴛᴀ'}
+      magenta-terracotta: {material: MAGENTA_TERRACOTTA, slot: 12, buy: 200, sell: 40, stack-size: 64, name: '&a&lᴍᴀɢᴇɴᴛᴀ ᴛᴇʀʀᴀᴄᴏᴛᴛᴀ'}
+      pink-terracotta: {material: PINK_TERRACOTTA, slot: 13, buy: 200, sell: 40, stack-size: 64, name: '&a&lᴘɪɴᴋ ᴛᴇʀʀᴀᴄᴏᴛᴛᴀ'}
+      shroomlight: {material: SHROOMLIGHT, slot: 14, buy: 500, sell: 100, stack-size: 64, name: '&a&lꜱʜʀᴏᴏᴍʟɪɢʜᴛ'}
+      ochre-froglight: {material: OCHRE_FROGLIGHT, slot: 15, buy: 600, sell: 120, stack-size: 64, name: '&a&lᴏᴄʜʀᴇ ꜰʀᴏɢʟɪɢʜᴛ'}
+      verdant-froglight: {material: VERDANT_FROGLIGHT, slot: 16, buy: 600, sell: 120, stack-size: 64, name: '&a&lᴠᴇʀᴅᴀɴᴛ ꜰʀᴏɢʟɪɢʜᴛ'}
+      pearlescent-froglight: {material: PEARLESCENT_FROGLIGHT, slot: 17, buy: 600, sell: 120, stack-size: 64, name: '&a&lᴘᴇᴀʀʟᴇꜱᴄᴇɴᴛ ꜰʀᴏɢʟɪɢʜᴛ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 18: LAMPU 2 & BLOCK UPDATE BARU (TUFF) =====
+  page18:
+    items:
+      lantern: {material: LANTERN, slot: 11, buy: 350, sell: 70, stack-size: 64, name: '&a&lʟᴀɴᴛᴇʀɴ'}
+      soul-lantern: {material: SOUL_LANTERN, slot: 12, buy: 400, sell: 80, stack-size: 64, name: '&a&lꜱᴏᴜʟ ʟᴀɴᴛᴇʀɴ'}
+      end-rod: {material: END_ROD, slot: 13, buy: 450, sell: 90, stack-size: 64, name: '&a&lᴇɴᴅ ʀᴏᴅ'}
+      copper-bulb: {material: COPPER_BULB, slot: 14, buy: 600, sell: 120, stack-size: 64, name: '&a&lᴄᴏᴘᴘᴇʀ ʙᴜʟʙ'}
+      tuff: {material: TUFF, slot: 15, buy: 150, sell: 30, stack-size: 64, name: '&a&lᴛᴜꜰꜰ'}
+      polished-tuff: {material: POLISHED_TUFF, slot: 16, buy: 200, sell: 40, stack-size: 64, name: '&a&lᴘᴏʟɪꜱʜᴇᴅ ᴛᴜꜰꜰ'}
+      tuff-bricks: {material: TUFF_BRICKS, slot: 17, buy: 225, sell: 45, stack-size: 64, name: '&a&lᴛᴜꜰꜰ ʙʀɪᴄᴋꜱ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}
+
+  # ===== PAGE 19: BLOCK UPDATE BARU 2 (TUFF, COPPER, PALE OAK, RESIN) =====
+  page19:
+    items:
+      chiseled-tuff: {material: CHISELED_TUFF, slot: 11, buy: 250, sell: 50, stack-size: 64, name: '&a&lᴄʜɪꜱᴇʟᴇᴅ ᴛᴜꜰꜰ'}
+      chiseled-tuff-bricks: {material: CHISELED_TUFF_BRICKS, slot: 12, buy: 250, sell: 50, stack-size: 64, name: '&a&lᴄʜɪꜱᴇʟᴇᴅ ᴛᴜꜰꜰ ʙʀɪᴄᴋꜱ'}
+      cut-copper: {material: CUT_COPPER, slot: 13, buy: 500, sell: 100, stack-size: 64, name: '&a&lᴄᴜᴛ ᴄᴏᴘᴘᴇʀ'}
+      chiseled-copper: {material: CHISELED_COPPER, slot: 14, buy: 550, sell: 110, stack-size: 64, name: '&a&lᴄʜɪꜱᴇʟᴇᴅ ᴄᴏᴘᴘᴇʀ'}
+      copper-grate: {material: COPPER_GRATE, slot: 15, buy: 550, sell: 110, stack-size: 64, name: '&a&lᴄᴏᴘᴘᴇʀ ɢʀᴀᴛᴇ'}
+      pale-oak-planks: {material: PALE_OAK_PLANKS, slot: 16, buy: 125, sell: 25, stack-size: 64, name: '&a&lᴘᴀʟᴇ ᴏᴀᴋ ᴘʟᴀɴᴋꜱ'}
+      resin-bricks: {material: RESIN_BRICKS, slot: 17, buy: 300, sell: 60, stack-size: 64, name: '&a&lʀᴇꜱɪɴ ʙʀɪᴄᴋꜱ'}
+      deco-glass-pane-1: {type: dummy, material: GLASS_PANE, slot: 20, name: ' '}
+      deco-gray-pane: {type: dummy, material: GRAY_STAINED_GLASS_PANE, slot: 21, name: ' '}
+      deco-pink-pane-1: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 22, name: ' '}
+      deco-yellow-candle: {type: dummy, material: YELLOW_CANDLE, slot: 23, name: ' '}
+      deco-pink-pane-2: {type: dummy, material: PINK_STAINED_GLASS_PANE, slot: 24, name: ' '}
+      deco-blue-candle: {type: dummy, material: BLUE_CANDLE, slot: 25, name: ' '}
+      deco-glass-pane-2: {type: dummy, material: GLASS_PANE, slot: 26, name: ' '}
+      deco-lily: {type: dummy, material: LILY_OF_THE_VALLEY, slot: 27, name: ' '}

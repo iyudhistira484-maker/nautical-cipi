@@ -12,7 +12,7 @@ import yaml
 from PIL import Image
 
 import generate_gui
-from tools.apply_cipi_gui import ascii_only, pick_dm_layout
+from tools.apply_cipi_gui import ascii_only, item_commands, pick_dm_layout
 from tools.nautical_gui import (
     ITEM_SPECS,
     _glyph_rows,
@@ -44,15 +44,16 @@ class TestNauticalGuiV39(unittest.TestCase):
         cls.layouts = build_layouts()
 
     def test_01_canvas_dimensions_and_ascent(self) -> None:
-        self.assertEqual(len(self.layouts), 14)
+        self.assertEqual(len(self.layouts), 27)
         for key, spec in self.layouts.items():
             with self.subTest(layout=key):
-                self.assertEqual(spec.width, 182)
+                expected_w = 214 if spec.overhang_reef else 182
+                self.assertEqual(spec.width, expected_w)
                 self.assertEqual(spec.height, 32 + 18 * spec.rows)
                 self.assertGreaterEqual(spec.height, 18)
                 self.assertLessEqual(spec.height, 256)
                 img = render_gui_frame(spec, 0)
-                self.assertEqual(img.size, (182, 32 + 18 * spec.rows))
+                self.assertEqual(img.size, (expected_w, 32 + 18 * spec.rows))
 
     def test_02_all_slot_interiors_opaque_no_vanilla_gray_bleed(self) -> None:
         for key, spec in self.layouts.items():
@@ -91,10 +92,10 @@ class TestNauticalGuiV39(unittest.TestCase):
 
     def test_05_codepoints_have_zero_collision(self) -> None:
         cps = sorted(generate_gui.CODEPOINTS.values())
-        self.assertEqual(len(cps), 35)
+        self.assertEqual(len(cps), 48)
         self.assertEqual(len(cps), len(set(cps)))
         self.assertEqual(cps[0], 0xF000)
-        self.assertEqual(cps[-1], 0xF022)
+        self.assertEqual(cps[-1], 0xF02F)
         ranks = json.loads((ROOT / "ranks.json").read_text(encoding="utf-8"))
         base_cp = int(ranks["unicode_page"], 16) << 8
         total = len(ranks["ranks"]) + len(ranks.get("extras", []))
@@ -104,10 +105,19 @@ class TestNauticalGuiV39(unittest.TestCase):
         for cp in cps:
             self.assertFalse(0xE000 <= cp <= 0xEFFF)
             self.assertFalse(0xF800 <= cp <= 0xFFFF)
-        self.assertEqual(generate_gui.SHIFT_NEG_11_RAW, "\uf808\uf802")
+        # Exact -11px shift verified against live CraftEngine v148 offset-characters table
+        self.assertEqual(generate_gui.SHIFT_NEG_11_RAW, "\uf80a")
+        ce_cfg = yaml.safe_load((ROOT / "templates" / "CraftEngine-config.v148.ready.yml").read_text(encoding="utf-8"))
+        offsets = ce_cfg["image"]["offset-characters"]
+
+        def _cp(v: str) -> int:
+            return ord(v) if len(v) == 1 else int(v.removeprefix("\\u"), 16)
+
+        self.assertEqual(_cp(offsets[-11]), 0xF80A)
+        self.assertEqual((_cp(offsets[-9]), _cp(offsets[-3])), (0xF808, 0xF802))  # old bug = -9 + -3 = -12px, NOT -11px
 
     def test_06_animated_item_strips_and_mcmeta_crisp_alpha(self) -> None:
-        self.assertEqual(len(ITEM_SPECS), 23)
+        self.assertEqual(len(ITEM_SPECS), 33)
         for key, spec in ITEM_SPECS.items():
             tex, mcmeta = render_item_texture(key)
             with self.subTest(item=key):
@@ -141,7 +151,7 @@ class TestNauticalGuiV39(unittest.TestCase):
 
     def test_08_generated_craftengine_yaml_and_textures(self) -> None:
         images = yaml.safe_load((CE_GUI / "configuration" / "images.yml").read_text(encoding="utf-8"))["images"]
-        self.assertEqual(len(images), 35)
+        self.assertEqual(len(images), 48)
         for img_id, cfg in images.items():
             with self.subTest(image=img_id):
                 self.assertEqual(cfg["font"], "minecraft:default")
@@ -149,14 +159,18 @@ class TestNauticalGuiV39(unittest.TestCase):
                 self.assertGreaterEqual(cfg["height"], cfg["ascent"])
                 self.assertTrue(cfg["bedrock"]["ui_image"])
                 rel = cfg["file"].split(":", 1)[1]
-                self.assertTrue(rel.startswith("font/gui_v39c/"))
+                self.assertTrue(rel.startswith("font/gui_v39d/"))
                 png = CE_GUI / "resourcepack" / "assets" / "cipi_gui" / "textures" / rel
                 self.assertTrue(png.is_file())
+                import re as _re
+
+                short = img_id.split(":", 1)[1]
+                spec = self.layouts[_re.sub(r"_f[123]$", "", short)]
                 with Image.open(png) as im:
-                    self.assertEqual(im.size, (182, cfg["height"]))
+                    self.assertEqual(im.size, (spec.width, cfg["height"]))
 
         items_doc = yaml.safe_load((CE_GUI / "configuration" / "items.yml").read_text(encoding="utf-8"))
-        self.assertEqual(len(items_doc["items"]), 23)
+        self.assertEqual(len(items_doc["items"]), 33)
         self.assertIn("tooltip_display", items_doc["templates"]["cipi_gui:gui_icon"]["data"])
         for item_id, cfg in items_doc["items"].items():
             mat = cfg["arguments"]["material"]
@@ -176,7 +190,7 @@ class TestNauticalGuiV39(unittest.TestCase):
         self.assertEqual(doc["open_command"], commands)
         self.assertNotIn("menu", commands)
         self.assertEqual(doc["size"], size)
-        self.assertTrue(doc["menu_title"].startswith(f"&f\uf808\uf802{cp}"))
+        self.assertTrue(doc["menu_title"].startswith(f"&f\uf80a{cp}"))
         claimed: dict[int, str] = {}
         for item_id, entry in doc["items"].items():
             self.assertTrue(entry["material"].startswith("craftengine-cipi_gui:"))
@@ -203,11 +217,13 @@ class TestNauticalGuiV39(unittest.TestCase):
             self.assertEqual(doc["items"][card]["material"], "craftengine-cipi_gui:filler")
             self.assertTrue(doc["items"][card]["hide_tooltip"])
             self.assertTrue(doc["items"][card]["left_click_commands"])
-        self.assertIn("[player] buy", doc["items"]["card_store"]["left_click_commands"])
+        self.assertIn("[openmenu] socials", doc["items"]["card_store"]["left_click_commands"])
+        for card, target in (("card_warps", "warps"), ("card_rtp", "rtp"), ("card_vote", "vote"), ("card_spawner", "shopspawner")):
+            self.assertIn(f"[openmenu] {target}", doc["items"][card]["left_click_commands"])
 
         crate_p = ROOT / "build" / "cipi-gui-pack" / "DeluxeMenus" / "gui_menus" / "cipi_nautical_crate.yml"
         crate = self._assert_dm_menu(crate_p, ["cipicrate"], 27, "\uf004")
-        self.assertEqual(crate["items"]["open_button"]["slots"], [22])
+        self.assertEqual(crate["items"]["open_button"]["slots"], [18, 19])
         self.assertIn("[player] crates", crate["items"]["open_button"]["left_click_commands"])
 
     def test_10_apply_cipi_gui_preserves_logic_and_detects_esgui_overflow(self) -> None:
@@ -346,8 +362,12 @@ class TestNauticalGuiV39(unittest.TestCase):
             ROOT / "dist" / "preview-gui-crate.png",
             ROOT / "dist" / "preview-gui-shop.png",
             ROOT / "dist" / "preview-gui-store.png",
+            ROOT / "dist" / "preview-gui-guide.png",
+            ROOT / "dist" / "preview-gui-missions.png",
             ROOT / "dist" / "preview-gui-animated.gif",
             ROOT / "dist" / "gui-codepoints.md",
+            ROOT / "dist" / "CipiSMP-Live-Configs-Patched-v3.9.zip",
+            ROOT / "dist" / "live-patch-report.json",
         ]
         before = {p.name: sha256(p) for p in artifacts}
         generate_gui.main()
@@ -421,6 +441,126 @@ class TestNauticalGuiV39(unittest.TestCase):
         )
         self.assertFalse(has_plain_ascii_letters("<!i>&#64748Bʀᴀɴᴋ: %luckperms_prefix%"))
         self.assertTrue(has_plain_ascii_letters("&#64748BRank: %luckperms_prefix%"))
+
+    def test_15_live_patched_configs_preserve_logic_prices_and_slots(self) -> None:
+        import re as _re
+
+        live = ROOT / "live-configs"
+        patched = ROOT / "build" / "cipi-gui-pack" / "Live-Patched"
+
+        dm_cfg = yaml.safe_load((patched / "DeluxeMenus" / "config.yml").read_text(encoding="utf-8"))
+        orig_cfg = yaml.safe_load((live / "DeluxeMenus" / "config.yml").read_text(encoding="utf-8"))
+        self.assertTrue(dm_cfg["suppress_default_italics"])
+        for k, v in orig_cfg["gui_menus"].items():
+            self.assertEqual(dm_cfg["gui_menus"][k], v)
+        self.assertEqual(dm_cfg["gui_menus"]["cipimenu"]["file"], "cipi_nautical_menu.yml")
+        self.assertEqual(dm_cfg["gui_menus"]["cipicrate"]["file"], "cipi_nautical_crate.yml")
+
+        dm_files = sorted((live / "DeluxeMenus" / "gui_menus").glob("*.yml"))
+        self.assertEqual(len(dm_files), 11)
+        for f in dm_files:
+            with self.subTest(dm_file=f.name):
+                orig = yaml.safe_load(f.read_text(encoding="utf-8"))
+                new = yaml.safe_load((patched / "DeluxeMenus" / "gui_menus" / f.name).read_text(encoding="utf-8"))
+                self.assertEqual(new["size"], orig["size"])
+                self.assertEqual(new["open_command"], orig["open_command"])
+                self.assertEqual(new.get("register_command"), orig.get("register_command"))
+                m = _re.search(r"%image_raw_cipi_gui:([a-z0-9_]+)%", new["menu_title"])
+                self.assertIsNotNone(m)
+                self.assertEqual(self.layouts[m.group(1)].rows, orig["size"] // 9)
+                self.assertTrue(new["menu_title"].startswith("&f%shift_raw_-11%"))
+
+                lay = self.layouts[m.group(1)]
+                wells = set(lay.slot_accents) | set(lay.bar_wells)
+                claimed: dict[object, str] = {}
+                for iid, entry in new["items"].items():
+                    self.assertNotIn("STAINED_GLASS_PANE", str(entry["material"]).upper(), f"{f.name}:{iid} kaca belum transparan")
+                    is_fill = entry["material"] == "craftengine-cipi_gui:filler"
+                    raw = entry.get("slots", [entry.get("slot")])
+                    for s in raw if isinstance(raw, list) else [raw]:
+                        self.assertNotIn(s, claimed, f"{f.name} slot {s} tabrakan {claimed.get(s)} & {iid}")
+                        claimed[s] = iid
+                        if not is_fill and isinstance(s, int):
+                            self.assertIn((s % 9, s // 9), wells, f"{f.name}:{iid} slot {s} tidak punya bingkai di {lay.key}")
+                    if entry.get("display_name", "").strip():
+                        self.assertFalse(has_plain_ascii_letters(entry["display_name"]), f"{f.name}:{iid} name")
+                    for line in entry.get("lore", []):
+                        if isinstance(line, str):
+                            self.assertFalse(has_plain_ascii_letters(line), f"{f.name}:{iid} lore -> {line}")
+                    for cmd in item_commands(entry):
+                        if not cmd.strip().lower().startswith("[message]"):
+                            self.assertTrue(ascii_only(cmd), f"{f.name}:{iid} non-ASCII cmd {cmd}")
+
+                for iid, o_entry in orig["items"].items():
+                    n_entry = new["items"][iid]
+                    self.assertEqual(item_commands(n_entry), item_commands(o_entry), f"{f.name}:{iid} commands berubah")
+                    if "click_requirement" in o_entry:
+                        self.assertEqual(n_entry["click_requirement"], o_entry["click_requirement"])
+                    if "slot" in o_entry:
+                        self.assertEqual(n_entry.get("slot"), o_entry["slot"], f"{f.name}:{iid} slot berubah")
+                    if item_commands(o_entry) and any(
+                        t in " ".join(item_commands(o_entry)).lower()
+                        for t in ("[takemoney]", "eco take ", "cratekey give ")
+                    ):
+                        # Paid product items keep their recognizable vanilla material
+                        self.assertEqual(n_entry["material"], o_entry["material"])
+
+                if f.name == "rtp.yml":
+                    self.assertEqual(new["items"]["nether"]["slot"], 11)
+                    self.assertEqual(new["items"]["the_end"]["slot"], 15)
+                    self.assertEqual(new["items"]["overworld"]["left_click_commands"], orig["items"]["overworld"]["left_click_commands"])
+
+        # EconomyShopGUI: prices, slots, stack sizes & buy/sell material 100% identical
+        for f in sorted((live / "EconomyShopGUI" / "shops").glob("*.yml")):
+            with self.subTest(esgui_shop=f.name):
+                orig = yaml.safe_load(f.read_text(encoding="utf-8"))
+                new = yaml.safe_load((patched / "EconomyShopGUI" / "shops" / f.name).read_text(encoding="utf-8"))
+                self.assertIn("shop_section", new["title"])
+                for pg, pdoc in orig["pages"].items():
+                    for iid, o_item in pdoc["items"].items():
+                        n_item = new["pages"][pg]["items"][iid]
+                        for key in ("slot", "buy", "sell", "stack-size"):
+                            if key in o_item:
+                                self.assertEqual(n_item.get(key), o_item[key], f"{f.name}:{pg}:{iid}:{key}")
+                        if str(o_item.get("type", "")).lower() != "dummy":
+                            self.assertEqual(n_item["material"], o_item["material"])
+                            if "name" in o_item:
+                                self.assertFalse(has_plain_ascii_letters(n_item["name"]))
+
+        for f in sorted((live / "EconomyShopGUI" / "sections").glob("*.yml")):
+            orig = yaml.safe_load(f.read_text(encoding="utf-8"))
+            new = yaml.safe_load((patched / "EconomyShopGUI" / "sections" / f.name).read_text(encoding="utf-8"))
+            self.assertEqual(new["slot"], orig["slot"])
+            self.assertEqual(new["enable"], orig["enable"])
+            self.assertEqual(new["fill-item"]["material"], "AIR")
+            self.assertIn("shop_section", new["title"])
+
+        lang = yaml.safe_load((patched / "EconomyShopGUI" / "LanguageFiles" / "lang-en.yml").read_text(encoding="utf-8"))
+        self.assertIn("shop_sections_3", lang["inventory-main-shop-title"])
+        self.assertIn("generic_6", lang["inventory-sellgui-title"])
+        self.assertIn("confirm", lang["inventory-howmuchbuy-title"])
+
+    def test_16_reef_overhang_and_missions_finials(self) -> None:
+        for key in ("menu_main", "menu_store", "missions_6"):
+            spec = self.layouts[key]
+            self.assertTrue(spec.overhang_reef)
+            im = render_gui_frame(spec, 1)
+            px = im.load()
+            # Reef occupies outer strip x>=176; header finial stays on post (<=179)
+            reef_pixels = [(x, y) for y in range(shelf_png_y(spec.rows) + 1) for x in range(176, 214) if px[x, y][3] > 0]
+            self.assertGreater(len(reef_pixels), 250)
+            # Finial band y=1..9 must never extend past the right post (x<=179) on any layout
+            for x in range(180, 214):
+                for y in range(1, 9):
+                    self.assertEqual(px[x, y][3], 0, f"{key}: header melebar keluar tiang di {(x, y)}")
+        for key in ("missions", "missions_6"):
+            im = render_gui_frame(self.layouts[key], 0)
+            px = im.load()
+            # Both gold finials exposed at y=8 (above plaque starting y=10)
+            left_gold = sum(1 for x in range(2, 11) if px[x, 8][3] == 255 and px[x, 8][0] > 150)
+            right_gold = sum(1 for x in range(171, 180) if px[x, 8][3] == 255 and px[x, 8][0] > 150)
+            self.assertGreaterEqual(left_gold, 4, f"{key} finial kiri tertutup")
+            self.assertGreaterEqual(right_gold, 4, f"{key} finial kanan tertutup")
 
 
 if __name__ == "__main__":

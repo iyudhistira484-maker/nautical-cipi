@@ -1,0 +1,147 @@
+menu_title: '&0☀ Pengaturan'
+register_command: true
+open_command:
+- settings
+size: 27
+items:
+  header:
+    material: COMPARATOR
+    slot: 4
+    display_name: '&#00dfff&lPENGATURAN AKUN'
+    lore:
+    - '&7Atur pengalaman main kamu'
+    - '&7sesuka hati lewat menu ini!'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  border_black:
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' '
+    slots:
+    - 0
+    - 2
+    - 6
+    - 8
+    - 10
+    - 16
+    - 18
+    - 20
+    - 24
+    - 26
+  border_accent:
+    material: PURPLE_STAINED_GLASS_PANE
+    display_name: ' '
+    slots:
+    - 1
+    - 3
+    - 5
+    - 7
+    - 9
+    - 17
+    - 19
+    - 21
+    - 23
+    - 25
+  CHATTOGGLE:
+    material: WRITABLE_BOOK
+    slot: 13
+    display_name: '&#00dfff🏹 &lPESAN PRIBADI'
+    lore:
+    - '&8ᴘᴇɴɢᴀᴛᴜʀᴀɴ'
+    - ''
+    - '&6Info:'
+    - '&fGak suka di-private message?'
+    - '&fMatiin aja dengan klik di sini'
+    - ''
+    - '&#00dfff⚡ &fAkses cepat: &#00dfff/msgtoggle'
+    - ''
+    - '&e➠ &l&nKLIK&e ᴜɴᴛᴜᴋ ᴜʙᴀʜ'
+    left_click_commands:
+    - '[player] msgtoggle'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  tpatoggle:
+    material: ENDER_PEARL
+    slot: 15
+    display_name: '&#B1FF04✈ &lPERMINTAAN TELEPORT'
+    lore:
+    - '&8ᴘᴇɴɢᴀᴛᴜʀᴀɴ'
+    - ''
+    - '&6Info:'
+    - '&fGak suka ada yang minta'
+    - '&fteleport ke kamu? Matiin di sini'
+    - ''
+    - '&#B1FF04⚡ &fAkses cepat: &#B1FF04/tpatoggle'
+    - ''
+    - '&e➠ &l&nKLIK&e ᴜɴᴛᴜᴋ ᴜʙᴀʜ'
+    left_click_commands:
+    - '[player] tpatoggle'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  paytoggle:
+    material: EMERALD
+    slot: 12
+    display_name: '&#00ff11$ &lNOTIFIKASI PEMBAYARAN'
+    lore:
+    - '&8ᴘᴇɴɢᴀᴛᴜʀᴀɴ'
+    - ''
+    - '&6Info:'
+    - '&fGak suka lihat notifikasi'
+    - '&fkirim uang? Matiin aja di sini'
+    - ''
+    - '&#00ff11⚡ &fAkses cepat: &#00ff11/paytoggle'
+    - ''
+    - '&e➠ &l&nKLIK&e ᴜɴᴛᴜᴋ ᴜʙᴀʜ'
+    left_click_commands:
+    - '[player] paytoggle'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  scoreboard:
+    material: OAK_HANGING_SIGN
+    slot: 11
+    display_name: '&#FFE64D⚑ &lTAMPILAN SCOREBOARD'
+    lore:
+    - '&8ᴘᴇɴɢᴀᴛᴜʀᴀɴ'
+    - ''
+    - '&6Info:'
+    - '&fGak suka ada scoreboard?'
+    - '&fMatiin aja dengan klik di sini'
+    - ''
+    - '&#FFE64D⚡ &fAkses cepat: &#FFE64D/sbtoggle'
+    - ''
+    - '&e➠ &l&nKLIK&e ᴜɴᴛᴜᴋ ᴜʙᴀʜ'
+    left_click_commands:
+    - '[player] sbtoggle'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  crystal:
+    material: END_CRYSTAL
+    slot: 14
+    display_name: '&#F437FF☀ &lANIMASI CRYSTAL CEPAT'
+    lore:
+    - '&8ᴘᴇɴɢᴀᴛᴜʀᴀɴ'
+    - ''
+    - '&6Info:'
+    - '&fGak suka animasi crystal'
+    - '&fyang cepat? Matiin di sini'
+    - ''
+    - '&#F437FF⚡ &fAkses cepat: &#F437FF/fastercrystals'
+    - ''
+    - '&e➠ &l&nKLIK&e ᴜɴᴛᴜᴋ ᴜʙᴀʜ'
+    left_click_commands:
+    - '[player] fastercrystals'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  back:
+    material: BARRIER
+    slot: 22
+    display_name: '&c&lᴛᴜᴛᴜᴘ'
+    lore:
+    - '&7Klik buat nutup menu ini'
+    left_click_commands:
+    - '[close]'

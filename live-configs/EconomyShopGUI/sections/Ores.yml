@@ -1,0 +1,21 @@
+enable: true
+slot: 16
+title: '&d✿ &5&lᴄɪᴘɪѕʜᴏᴘ &8» &3&lᴛᴀᴍʙᴀɴɢ'
+hidden: false
+sub-section: false
+display-item: false
+fill-item:
+  material: CYAN_STAINED_GLASS_PANE
+  name: ' '
+nav-bar:
+  mode: INHERIT
+item:
+  material: DIAMOND
+  displayname: '&3&l✿ &3&lᴛᴀᴍʙᴀɴɢ'
+  name: '&3&l✿ &3&lᴛᴀᴍʙᴀɴɢ'
+  enchantment-glint: true
+  lore:
+  - '&8&m                    '
+  - '&7ʙɪᴊɪʜ & ᴘᴇʀᴍᴀᴛᴀ ʙᴇʀᴋɪʟᴀᴜ ✦'
+  - ''
+  - '&d▸ &fᴋʟɪᴋ ᴜɴᴛᴜᴋ ʙᴜᴋᴀ &d◂'

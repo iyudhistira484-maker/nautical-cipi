@@ -1,0 +1,625 @@
+menu_title: '&#c77dff✦ &#e0aaffᴄɪᴘɪꜱᴍᴘ &8• &#ff6bcbꜱᴍᴀʀᴛ ꜱᴘᴀᴡɴᴇʀ &#c77dff✦'
+open_command: shopspawner
+register_command: true
+size: 54
+update_interval: 5
+
+open_commands:
+  - '[sound] BLOCK_AMETHYST_BLOCK_CHIME'
+
+items:
+  # ================= BORDER & DEKORASI =================
+  'border_purple':
+    material: PURPLE_STAINED_GLASS_PANE
+    display_name: ' '
+    slots: [0,2,6,8,17,26,35,36,44,45,47,51,53]
+
+  'border_pink':
+    material: MAGENTA_STAINED_GLASS_PANE
+    display_name: ' '
+    slots: [1,3,5,7,46,48,50,52]
+
+  'inner_black':
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' '
+    slots: [37,38,39,41,42,43]
+
+  'title':
+    material: SPAWNER
+    slot: 4
+    display_name: '&#c77dff&lᴄɪᴘɪꜱᴍᴘ &#ff6bcb♡'
+    lore:
+      - '&8ꜱᴍᴀʀᴛ ꜱᴘᴀᴡɴᴇʀ ꜱʜᴏᴘ'
+      - ''
+      - '&#e0aaffʙᴇʟɪ ꜱᴘᴀᴡɴᴇʀ ᴍᴏʙ ᴘɪʟɪʜᴀɴᴍᴜ ✦'
+      - '&#e0aaffᴅᴀɴ ꜰᴀʀᴍ ꜱᴇᴘᴜᴀꜱ ʜᴀᴛɪ ♡'
+
+  'player_info':
+    material: 'head-%player_name%'
+    slot: 40
+    update: true
+    display_name: '&#ff6bcb♡ &#e0aaff%player_name%'
+    lore:
+      - ''
+      - '&#ffd166✦ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+
+  'label_farm':
+    material: IRON_INGOT
+    slot: 9
+    display_name: '&#c77dff✦ &#e0aaffᴄᴏᴍᴍᴏɴ'
+    lore:
+      - '&8ᴍᴜʀᴀʜ ᴅᴀɴ ᴍᴜᴅᴀʜ ᴅɪᴅᴀᴘᴀᴛ'
+
+  'label_hostile':
+    material: GOLD_INGOT
+    slot: 18
+    display_name: '&#c77dff✦ &#e0aaffʀᴀʀᴇ'
+    lore:
+      - '&8ʟᴜᴍᴀʏᴀɴ ʟᴀɴɢᴋᴀ'
+
+  'label_rare':
+    material: NETHERITE_INGOT
+    slot: 27
+    display_name: '&#c77dff✦ &#e0aaffʟᴇɢᴇɴᴅᴀʀʏ'
+    lore:
+      - '&8ꜱᴀɴɢᴀᴛ ʟᴀɴɢᴋᴀ'
+
+  # ================= FARM MOB (slot 10-16) =================
+  'cow':
+    material: COW_SPAWN_EGG
+    slot: 10
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffᴄᴏᴡ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ᴄᴏᴍᴍᴏɴ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$100,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 100000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$100,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 100000'
+      - '[console] ss give spawner %player_name% cow 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffᴄᴏᴡ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'pig':
+    material: PIG_SPAWN_EGG
+    slot: 11
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffᴘɪɢ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ᴄᴏᴍᴍᴏɴ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$120,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 120000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$120,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 120000'
+      - '[console] ss give spawner %player_name% pig 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffᴘɪɢ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'sheep':
+    material: SHEEP_SPAWN_EGG
+    slot: 12
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffꜱʜᴇᴇᴘ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ᴄᴏᴍᴍᴏɴ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$150,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 150000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$150,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 150000'
+      - '[console] ss give spawner %player_name% sheep 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffꜱʜᴇᴇᴘ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'chicken':
+    material: CHICKEN_SPAWN_EGG
+    slot: 13
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffᴄʜɪᴄᴋᴇɴ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ᴄᴏᴍᴍᴏɴ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$200,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 200000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$200,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 200000'
+      - '[console] ss give spawner %player_name% chicken 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffᴄʜɪᴄᴋᴇɴ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'rabbit':
+    material: RABBIT_SPAWN_EGG
+    slot: 14
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffʀᴀʙʙɪᴛ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ᴄᴏᴍᴍᴏɴ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$250,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 250000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$250,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 250000'
+      - '[console] ss give spawner %player_name% rabbit 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffʀᴀʙʙɪᴛ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'squid':
+    material: SQUID_SPAWN_EGG
+    slot: 15
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffꜱǫᴜɪᴅ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ᴄᴏᴍᴍᴏɴ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$300,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 300000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$300,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 300000'
+      - '[console] ss give spawner %player_name% squid 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffꜱǫᴜɪᴅ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'iron_golem':
+    material: IRON_BLOCK
+    slot: 29
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffɪʀᴏɴ ɢᴏʟᴇᴍ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ʟᴇɢᴇɴᴅᴀʀʏ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$2,200,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 2200000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$2,200,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 2200000'
+      - '[console] ss give spawner %player_name% iron_golem 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffɪʀᴏɴ ɢᴏʟᴇᴍ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  # ================= HOSTILE MOB (slot 19-25) =================
+  'zombie':
+    material: ZOMBIE_SPAWN_EGG
+    slot: 16
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffᴢᴏᴍʙɪᴇ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ᴄᴏᴍᴍᴏɴ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$400,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 400000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$400,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 400000'
+      - '[console] ss give spawner %player_name% zombie 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffᴢᴏᴍʙɪᴇ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'skeleton':
+    material: SKELETON_SPAWN_EGG
+    slot: 19
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffꜱᴋᴇʟᴇᴛᴏɴ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ʀᴀʀᴇ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$500,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 500000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$500,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 500000'
+      - '[console] ss give spawner %player_name% skeleton 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffꜱᴋᴇʟᴇᴛᴏɴ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'spider':
+    material: SPIDER_SPAWN_EGG
+    slot: 20
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffꜱᴘɪᴅᴇʀ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ʀᴀʀᴇ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$600,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 600000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$600,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 600000'
+      - '[console] ss give spawner %player_name% spider 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffꜱᴘɪᴅᴇʀ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'creeper':
+    material: CREEPER_SPAWN_EGG
+    slot: 22
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffᴄʀᴇᴇᴘᴇʀ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ʀᴀʀᴇ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$800,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 800000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$800,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 800000'
+      - '[console] ss give spawner %player_name% creeper 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffᴄʀᴇᴇᴘᴇʀ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'cave_spider':
+    material: CAVE_SPIDER_SPAWN_EGG
+    slot: 21
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffᴄᴀᴠᴇ ꜱᴘɪᴅᴇʀ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ʀᴀʀᴇ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$700,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 700000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$700,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 700000'
+      - '[console] ss give spawner %player_name% cave_spider 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffᴄᴀᴠᴇ ꜱᴘɪᴅᴇʀ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'slime':
+    material: SLIME_SPAWN_EGG
+    slot: 23
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffꜱʟɪᴍᴇ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ʀᴀʀᴇ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$1,000,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 1000000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$1,000,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 1000000'
+      - '[console] ss give spawner %player_name% slime 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffꜱʟɪᴍᴇ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'witch':
+    material: WITCH_SPAWN_EGG
+    slot: 25
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffᴡɪᴛᴄʜ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ʀᴀʀᴇ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$1,500,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 1500000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$1,500,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 1500000'
+      - '[console] ss give spawner %player_name% witch 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffᴡɪᴛᴄʜ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  # ================= NETHER & RARE (slot 28-34) =================
+  'zombified_piglin':
+    material: ZOMBIFIED_PIGLIN_SPAWN_EGG
+    slot: 24
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffᴢᴏᴍʙɪꜰɪᴇᴅ ᴘɪɢʟɪɴ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ʀᴀʀᴇ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$1,200,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 1200000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$1,200,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 1200000'
+      - '[console] ss give spawner %player_name% zombified_piglin 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffᴢᴏᴍʙɪꜰɪᴇᴅ ᴘɪɢʟɪɴ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'magma_cube':
+    material: MAGMA_CUBE_SPAWN_EGG
+    slot: 28
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffᴍᴀɢᴍᴀ ᴄᴜʙᴇ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ʟᴇɢᴇɴᴅᴀʀʏ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$1,800,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 1800000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$1,800,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 1800000'
+      - '[console] ss give spawner %player_name% magma_cube 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffᴍᴀɢᴍᴀ ᴄᴜʙᴇ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'enderman':
+    material: ENDERMAN_SPAWN_EGG
+    slot: 32
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffᴇɴᴅᴇʀᴍᴀɴ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ʟᴇɢᴇɴᴅᴀʀʏ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$3,600,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 3600000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$3,600,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 3600000'
+      - '[console] ss give spawner %player_name% enderman 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffᴇɴᴅᴇʀᴍᴀɴ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'blaze':
+    material: BLAZE_SPAWN_EGG
+    slot: 31
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffʙʟᴀᴢᴇ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ʟᴇɢᴇɴᴅᴀʀʏ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$3,000,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 3000000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$3,000,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 3000000'
+      - '[console] ss give spawner %player_name% blaze 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffʙʟᴀᴢᴇ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'guardian':
+    material: GUARDIAN_SPAWN_EGG
+    slot: 30
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffɢᴜᴀʀᴅɪᴀɴ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ʟᴇɢᴇɴᴅᴀʀʏ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$2,600,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 2600000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$2,600,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 2600000'
+      - '[console] ss give spawner %player_name% guardian 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffɢᴜᴀʀᴅɪᴀɴ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'ghast':
+    material: GHAST_SPAWN_EGG
+    slot: 33
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffɢʜᴀꜱᴛ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ʟᴇɢᴇɴᴅᴀʀʏ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$4,200,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 4200000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$4,200,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 4200000'
+      - '[console] ss give spawner %player_name% ghast 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffɢʜᴀꜱᴛ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'wither_skeleton':
+    material: WITHER_SKELETON_SPAWN_EGG
+    slot: 34
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffᴡɪᴛʜᴇʀ ꜱᴋᴇʟᴇᴛᴏɴ ꜱᴘᴀᴡɴᴇʀ'
+    lore:
+      - '&8ʟᴇɢᴇɴᴅᴀʀʏ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$5,000,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 5000000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$5,000,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 5000000'
+      - '[console] ss give spawner %player_name% wither_skeleton 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffᴡɪᴛʜᴇʀ ꜱᴋᴇʟᴇᴛᴏɴ ꜱᴘᴀᴡɴᴇʀ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  # ================= TOMBOL TUTUP =================
+  'close':
+    material: BARRIER
+    slot: 49
+    display_name: '&#ff6b6b✖ &#ff9999ᴛᴜᴛᴜᴘ'
+    lore:
+      - '&8ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇɴᴜᴛᴜᴘ ᴍᴇɴᴜ'
+    left_click_commands:
+      - '[sound] UI_BUTTON_CLICK'
+      - '[close]'

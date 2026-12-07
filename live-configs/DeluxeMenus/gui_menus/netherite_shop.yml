@@ -1,0 +1,309 @@
+menu_title: '&#c77dff✦ &#e0aaffᴄɪᴘɪꜱᴍᴘ &8• &#ff6bcbɴᴇᴛʜᴇʀɪᴛᴇ ꜱʜᴏᴘ &#c77dff✦'
+open_command: shopneth
+register_command: true
+size: 54
+update_interval: 5
+
+open_commands:
+  - '[sound] BLOCK_AMETHYST_BLOCK_CHIME'
+
+items:
+  # ================= BORDER & DEKORASI =================
+  'border_purple':
+    material: PURPLE_STAINED_GLASS_PANE
+    display_name: ' '
+    slots: [0,2,6,8,9,17,18,26,27,35,36,44,45,47,51,53]
+
+  'border_pink':
+    material: MAGENTA_STAINED_GLASS_PANE
+    display_name: ' '
+    slots: [1,3,5,7,46,48,50,52]
+
+  'inner_black':
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' '
+    slots: [10,16,19,20,21,23,24,25,34,37,38,39,40,41,42,43]
+
+  'title':
+    material: NETHER_STAR
+    slot: 4
+    display_name: '&#c77dff&lᴄɪᴘɪꜱᴍᴘ &#ff6bcb♡'
+    lore:
+      - '&8ɴᴇᴛʜᴇʀɪᴛᴇ ꜱʜᴏᴘ'
+      - ''
+      - '&#e0aaffʜᴀɴʏᴀ ᴀʀᴍᴏʀ ᴅᴀɴ ᴛᴏᴏʟꜱ ɴᴇᴛʜᴇʀɪᴛᴇ ✦'
+
+  'player_info':
+    material: 'head-%player_name%'
+    slot: 13
+    update: true
+    display_name: '&#ff6bcb♡ &#e0aaff%player_name%'
+    lore:
+      - ''
+      - '&#ffd166✦ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+
+  'label_tools':
+    material: NETHERITE_SCRAP
+    slot: 22
+    display_name: '&#c77dff✦ &#e0aaffᴛᴏᴏʟꜱ &#c77dff✦'
+    lore:
+      - '&8ᴀʟᴀᴛ ɴᴇᴛʜᴇʀɪᴛᴇ'
+
+  'deco_ingot':
+    material: NETHERITE_INGOT
+    slot: 31
+    display_name: '&#c77dff✦ &#e0aaffᴄɪᴘɪꜱᴍᴘ ǫᴜᴀʟɪᴛʏ &#c77dff✦'
+    lore:
+      - '&8ʜᴀʀɢᴀ ᴘʀᴇᴍɪᴜᴍ, ᴋᴜᴀʟɪᴛᴀꜱ ᴛᴇʀʙᴀɪᴋ ♡'
+
+  # ================= ARMOR =================
+  'helmet':
+    material: NETHERITE_HELMET
+    slot: 11
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ʜᴇʟᴍᴇᴛ'
+    lore:
+      - '&8ᴀʀᴍᴏʀ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$35,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 35000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$35,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 35000'
+      - '[console] give %player_name% netherite_helmet 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ʜᴇʟᴍᴇᴛ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'chestplate':
+    material: NETHERITE_CHESTPLATE
+    slot: 12
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ᴄʜᴇꜱᴛᴘʟᴀᴛᴇ'
+    lore:
+      - '&8ᴀʀᴍᴏʀ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$60,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 60000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$60,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 60000'
+      - '[console] give %player_name% netherite_chestplate 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ᴄʜᴇꜱᴛᴘʟᴀᴛᴇ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'leggings':
+    material: NETHERITE_LEGGINGS
+    slot: 14
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ʟᴇɢɢɪɴɢꜱ'
+    lore:
+      - '&8ᴀʀᴍᴏʀ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$50,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 50000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$50,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 50000'
+      - '[console] give %player_name% netherite_leggings 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ʟᴇɢɢɪɴɢꜱ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'boots':
+    material: NETHERITE_BOOTS
+    slot: 15
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ʙᴏᴏᴛꜱ'
+    lore:
+      - '&8ᴀʀᴍᴏʀ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$30,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 30000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$30,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 30000'
+      - '[console] give %player_name% netherite_boots 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ʙᴏᴏᴛꜱ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  # ================= TOOLS =================
+  'sword':
+    material: NETHERITE_SWORD
+    slot: 28
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ꜱᴡᴏʀᴅ'
+    lore:
+      - '&8ᴛᴏᴏʟꜱ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$40,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    hide_attributes: true
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 40000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$40,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 40000'
+      - '[console] give %player_name% netherite_sword 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ꜱᴡᴏʀᴅ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'pickaxe':
+    material: NETHERITE_PICKAXE
+    slot: 29
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ᴘɪᴄᴋᴀxᴇ'
+    lore:
+      - '&8ᴛᴏᴏʟꜱ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$45,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    hide_attributes: true
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 45000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$45,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 45000'
+      - '[console] give %player_name% netherite_pickaxe 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ᴘɪᴄᴋᴀxᴇ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'axe':
+    material: NETHERITE_AXE
+    slot: 30
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ᴀxᴇ'
+    lore:
+      - '&8ᴛᴏᴏʟꜱ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$40,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    hide_attributes: true
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 40000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$40,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 40000'
+      - '[console] give %player_name% netherite_axe 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ᴀxᴇ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'shovel':
+    material: NETHERITE_SHOVEL
+    slot: 32
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ꜱʜᴏᴠᴇʟ'
+    lore:
+      - '&8ᴛᴏᴏʟꜱ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$25,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    hide_attributes: true
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 25000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$25,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 25000'
+      - '[console] give %player_name% netherite_shovel 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ꜱʜᴏᴠᴇʟ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  'hoe':
+    material: NETHERITE_HOE
+    slot: 33
+    update: true
+    display_name: '&#c77dff✦ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ʜᴏᴇ'
+    lore:
+      - '&8ᴛᴏᴏʟꜱ • ᴄɪᴘɪꜱᴍᴘ'
+      - ''
+      - '&#ffd166✦ ʜᴀʀɢᴀ &8» &#ffd166$20,000'
+      - '&#ff6bcb♡ ꜱᴀʟᴅᴏ ᴋᴀᴍᴜ &8» &#80ed99$%vault_eco_balance_formatted%'
+      - ''
+      - '&#c77dff➤ ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴇʟɪ'
+    hide_attributes: true
+    left_click_requirement:
+      requirements:
+        money:
+          type: has money
+          amount: 20000
+          deny_commands:
+            - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#ff6b6bᴜᴀɴɢ ᴋᴀᴍᴜ ᴛɪᴅᴀᴋ ᴄᴜᴋᴜᴘ! ʙᴜᴛᴜʜ &#ffd166$20,000'
+            - '[sound] ENTITY_VILLAGER_NO'
+    left_click_commands:
+      - '[takemoney] 20000'
+      - '[console] give %player_name% netherite_hoe 1'
+      - '[message] &#c77dff&lᴄɪᴘɪꜱᴍᴘ &8» &#80ed99ʙᴇʀʜᴀꜱɪʟ ᴍᴇᴍʙᴇʟɪ &#e0aaffɴᴇᴛʜᴇʀɪᴛᴇ ʜᴏᴇ &#80ed99♡'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+
+  # ================= TOMBOL TUTUP =================
+  'close':
+    material: BARRIER
+    slot: 49
+    display_name: '&#ff6b6b✖ &#ff9999ᴛᴜᴛᴜᴘ'
+    lore:
+      - '&8ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇɴᴜᴛᴜᴘ ᴍᴇɴᴜ'
+    left_click_commands:
+      - '[sound] UI_BUTTON_CLICK'
+      - '[close]'

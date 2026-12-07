@@ -35,6 +35,9 @@ from .gui_palette import (
     RGBA,
     ROSE,
     SKY,
+    SLATE,
+    SLATE_DEEP,
+    SLATE_HI,
     SUCKER_HI,
     SUCKER_MID,
     TENT_BODY,
@@ -390,6 +393,64 @@ def _scene_spawner(d: ImageDraw.ImageDraw, x: int, y: int, w: int, h: int, f: in
     d.line((cx - 9, top + 6, cx + 9, top + 6), fill=rgba("#64748B"))
 
 
+def _scene_nether(d: ImageDraw.ImageDraw, x: int, y: int, w: int, h: int, f: int) -> None:
+    """Flat 3-tone crimson Nether: blackstone spikes, fortress windows & animated lavafall."""
+    lava_y = y + h - 5
+    d.rectangle((x, y, x + w - 1, y + h - 1), fill=rgba("#3B0A14"))
+    d.rectangle((x, y + h // 2, x + w - 1, lava_y - 1), fill=rgba("#58111D"))
+    for sx, sh in ((x + 4, 6), (x + 9, 4), (x + w - 16, 7), (x + w - 11, 5)):
+        d.polygon([(sx - 2, y), (sx + 2, y), (sx, y + sh)], fill=rgba("#1C1917"))
+        d.point((sx - 1, y + 1), fill=rgba("#44403C"))
+    d.rectangle((x, lava_y, x + w - 1, y + h - 1), fill=rgba("#EA580C"))
+    d.line((x, lava_y, x + w - 1, lava_y), fill=GOLD_HI)
+    d.line((x, lava_y + 2, x + w - 1, lava_y + 2), fill=rgba("#F97316"))
+    lx = x + 4 + ((f * 5) % max(6, w - 8))
+    d.line((lx, lava_y + 3, min(x + w - 1, lx + 3), lava_y + 3), fill=GOLD_HI)
+    # Crimson nylium ledge
+    d.rectangle((x, lava_y - 3, x + w // 2 - 3, lava_y - 1), fill=rgba("#450A0A"))
+    d.line((x, lava_y - 3, x + w // 2 - 3, lava_y - 3), fill=rgba("#DC2626"))
+    d.line((x, lava_y - 2, x + w // 2 - 3, lava_y - 2), fill=rgba("#881337"))
+    # Fortress silhouette
+    fx0, fx1 = x + w // 2 - 1, x + w - 12
+    if fx1 - fx0 >= 10:
+        top = y + 7
+        d.rectangle((fx0, top + 4, fx1, lava_y - 1), fill=rgba("#1C1917"))
+        d.rectangle((fx0 + 2, top, fx0 + 5, top + 4), fill=rgba("#1C1917"))
+        d.rectangle((fx1 - 5, top + 1, fx1 - 2, top + 4), fill=rgba("#1C1917"))
+        d.line((fx0 + 1, top + 4, fx1 - 1, top + 4), fill=rgba("#57534E"))
+        for wy in (top + 7, lava_y - 5):
+            for wx in (fx0 + 3, fx1 - 5):
+                d.rectangle((wx, wy, wx + 1, wy + 1), fill=rgba("#FB923C") if f % 2 == 0 else GOLD_HI)
+    wx = x + w - 6
+    d.line((wx - 1, y + 4, wx - 1, lava_y - 1), fill=rgba("#F97316"))
+    d.line((wx, y + 4, wx, lava_y - 1), fill=GOLD_HI)
+    d.point((wx, y + 5 + ((f * 3) % max(4, lava_y - y - 6))), fill=WHITE)
+
+
+def _scene_end(d: ImageDraw.ImageDraw, x: int, y: int, w: int, h: int, f: int) -> None:
+    """Flat 3-tone End void: end-stone island, obsidian pillars & bobbing end crystals."""
+    d.rectangle((x, y, x + w - 1, y + h - 1), fill=rgba("#0B0716"))
+    for mx, my in ((x + 5, y + 5), (x + w - 8, y + 9), (x + 12, y + h - 8), (x + w - 15, y + 3)):
+        d.point((mx, my), fill=rgba("#6D28D9") if (mx + f) % 2 else rgba("#4C1D95"))
+    base = y + h - 4
+    pillars = [(x + 9, 14), (x + w - 13, 19)] if w >= 36 else [(x + 7, 13), (x + w - 10, 17)]
+    for px0, ph in pillars:
+        top = max(y + 2, base - ph)
+        d.rectangle((px0 - 2, top, px0 + 2, base - 2), fill=rgba("#09090B"))
+        d.line((px0 - 1, top + 1, px0 - 1, base - 3), fill=rgba("#27272A"))
+        d.line((px0 + 2, top + 1, px0 + 2, base - 3), fill=rgba("#3F3F46"))
+        cy = top - 4 - ((f + px0) % 2)
+        d.rectangle((px0 - 1, cy, px0 + 1, cy + 2), fill=LILAC)
+        d.point((px0, cy + 1), fill=PINK)
+        d.point((px0, cy), fill=WHITE)
+        d.line((px0, cy + 3, px0, top - 1), fill=rgba("#7C3AED"))
+    d.rectangle((x + 3, base - 2, x + w - 4, base), fill=rgba("#FEF9C3"))
+    d.line((x + 3, base - 2, x + w - 4, base - 2), fill=WHITE)
+    d.rectangle((x + 6, base + 1, x + w - 7, min(y + h - 1, base + 2)), fill=rgba("#D6D3A1"))
+    if base + 3 <= y + h - 1:
+        d.rectangle((x + w // 2 - 4, base + 3, x + w // 2 + 4, base + 3), fill=rgba("#A8A29E"))
+
+
 SCENES = {
     "survival": _scene_survival,
     "island": _scene_island,
@@ -399,6 +460,8 @@ SCENES = {
     "ranks": _scene_ranks,
     "keys": _scene_keys,
     "spawner": _scene_spawner,
+    "nether": _scene_nether,
+    "end": _scene_end,
 }
 
 
@@ -599,6 +662,17 @@ def draw_kraken_decor(img: Image.Image, rows: int, frame: int) -> None:
     _raster_tentacle(img, inner_left, mirror=False, inner_dir=1)
     _raster_tentacle(img, inner_left, mirror=True, inner_dir=-1)
 
+    # Low floor tentacle resting along the bottom lip (Jinno Kraken Crate floor detail).
+    d_floor = ImageDraw.Draw(img)
+    fy = bottom - 4
+    d_floor.rectangle((8, fy - 1, W - 9, bottom - 1), fill=KRAKEN_OUTLINE)
+    d_floor.rectangle((9, fy, W - 10, bottom - 2), fill=TENT_BODY)
+    d_floor.line((9, fy, W - 10, fy), fill=TENT_HI)
+    d_floor.line((9, bottom - 2, W - 10, bottom - 2), fill=TENT_LO)
+    for sx in range(15, W - 14, 7):
+        d_floor.point((sx, fy + 1), fill=SUCKER_MID)
+        d_floor.point((sx + 1, fy + 1), fill=SUCKER_HI)
+
     draw_kelp(img, 14, bottom - 1, flip=False)
     draw_tube_coral(img, W - 30, bottom - 1, flip=False)
     # Extra blue coral peeking on left & green kelp on right for asymmetry like reference
@@ -613,3 +687,74 @@ def draw_kraken_decor(img: Image.Image, rows: int, frame: int) -> None:
     for bx, by, big in seeds:
         yy = band_top + ((by + band_h - 2 * frame) % band_h)
         draw_bubble(d, bx, yy, big=big)
+
+
+def draw_reef_overhang(rows: int, frame: int = 0) -> Image.Image:
+    """38 x (32+18*rows) outer-right reef strip pasted at PNG x=176 (container x>=173).
+
+    All 9 chest slot wells end at PNG x=173, so kelp, blue tube corals, rock & rising
+    bubbles spilling outside the right frame NEVER touch a single item pixel.
+    """
+    W, H = 38, 32 + 18 * rows
+    img = Image.new("RGBA", (W, H), TRANSPARENT)
+    d = ImageDraw.Draw(img)
+    base = 18 * rows + 20
+
+    # Sea-rock footing hugging the outside of the right wooden post
+    d.polygon([(0, base + 2), (0, base - 4), (6, base - 7), (15, base - 6), (23, base - 2), (27, base + 2)], fill=SLATE_DEEP)
+    d.polygon([(2, base), (3, base - 4), (8, base - 6), (15, base - 5), (21, base - 1)], fill=SLATE)
+    d.line((4, base - 4, 9, base - 6), fill=SLATE_HI)
+
+    # Blue tube corals (flat 3-tone cel shading + 1px hard outline)
+    for tx, th, tw in ((2, 14, 4), (8, 23, 4), (14, 17, 4)):
+        lean = 1 if th >= 20 else 0
+        x_top = tx + lean
+        d.rectangle((tx - 1, base - th + 1, tx + tw, base - 2), fill=INK)
+        d.rectangle((tx, base - th + 1, tx + tw - 1, base - 2), fill=CORAL_MID)
+        d.line((tx, base - th + 1, tx, base - 2), fill=CORAL_HI)
+        d.line((tx + tw - 1, base - th + 1, tx + tw - 1, base - 2), fill=CORAL_LO)
+        d.rectangle((x_top - 1, base - th, x_top + tw, base - th + 1), fill=INK)
+        d.rectangle((x_top, base - th, x_top + tw - 1, base - th), fill=CORAL_HI)
+        d.point((x_top + 1, base - th), fill=CORAL_LO)
+
+    # Tall swaying kelp ribbons (solid 2px core + 1px highlight, 4-phase smooth sway)
+    blades = [(19, 34), (24, 46), (29, 40), (33, 27)] if rows > 3 else [(19, 26), (24, 36), (29, 30), (33, 21)]
+    for bi, (bx, bh) in enumerate(blades):
+        prev_x = bx
+        for i in range(bh):
+            phase = (i // 7 + frame + bi) % 4
+            sway = (0, 1, 1, 0)[phase] if i >= 6 else 0
+            xx = bx + sway
+            yy = base - 3 - i
+            if yy < 10:
+                break
+            if i > 0 and xx != prev_x:
+                d.line((prev_x, yy + 1, xx, yy), fill=KELP_MID)
+            d.point((xx - 1, yy), fill=KELP_LO)
+            d.point((xx, yy), fill=KELP_MID)
+            d.point((xx + 1, yy), fill=KELP_HI)
+            if i % 8 == 5:
+                side = 1 if (i // 8 + bi) % 2 == 0 else -1
+                lx = xx + side * 3
+                d.line((xx + side, yy, lx, yy - 2), fill=KELP_LO)
+                d.line((xx + side, yy - 1, lx, yy - 2), fill=KELP_MID)
+                d.point((lx, yy - 3), fill=KELP_HI)
+            prev_x = xx
+
+    # Pink coral bud & tiny orange starfish on rock
+    d.point((17, base - 5), fill=ROSE)
+    d.point((17, base - 6), fill=PINK)
+    d.point((18, base - 5), fill=PINK)
+    sx, sy = 6, base - 2
+    for dx, dy in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)):
+        d.point((sx + dx, sy + dy), fill=rgba("#FB923C"))
+    d.point((sx, sy), fill=GOLD_HI)
+
+    # Rising bubbles right above the kelp canopy (2px per frame)
+    band_top = max(14, base - 62)
+    band_h = max(12, base - 30 - band_top)
+    for bx, seed, big in ((35, 6, False), (31, 22, True), (36, 34, False)):
+        yy = band_top + ((seed + band_h - 2 * frame) % band_h)
+        if yy < base - 10:
+            draw_bubble(d, bx, yy, big=big)
+    return img

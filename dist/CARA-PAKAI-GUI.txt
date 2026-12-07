@@ -20,28 +20,71 @@ DESAIN BARU (FLAT PIXEL ART, TANPA GRADASI / NEON BERANTAKAN):
     - Rak kayu pemisah + grid inventory 9x3 kaca air cyan + tray hotbar cyan.
     - CraftEngine BedrockGuiGenerator otomatis memakai generic_54.png ini untuk
       membuat container_1..6.png di Bedrock/HP!
- 4. 14 layout (35 glyph U+F000..U+F022) + 23 ikon CraftEngine (64x64 HD 4x):
-    - 21 ikon ANIMASI .png.mcmeta 8 frame (0.8 detik loop, interpolate: false).
+ 4. 27 layout (48 glyph U+F000..U+F02F) + 33 ikon CraftEngine (64x64 HD 4x):
+    - 30 ikon ANIMASI .png.mcmeta 8 frame (0.8 detik loop, interpolate: false).
     - Semua ikon memakai outline 1px tegas & ramp warna datar 3-nada (alpha 0/255).
-    - FULL SMALL-CAPS di SEMUA display_name & lore item (CraftEngine + demo DM):
-      contoh: '&#F472B6&lᴄɪᴘɪ ꜱᴛᴏʀᴇ' / '&#94A3B8ᴋʟɪᴋ ᴜɴᴛᴜᴋ ᴍᴇᴍʙᴜᴋᴀ!'.
-      Kode warna (&#RRGGBB/&l) & placeholder %vault_...% otomatis dilindungi.
-    - apply-cipi-gui.py juga mengubah nama/lore tombol live ke full small-caps
-      secara default (tambahkan --keep-case bila ingin kapitalisasi asli).
+    - Shift judul DIPERBAIKI: \uf80a = tepat -11px (sebelumnya \uf808\uf802 = -12px, geser 1px).
+    - Karang + rumput laut bergoyang keluar bingkai kanan (menu_main, menu_store, missions_6)
+      digambar pada kanvas 214px mulai container x=173 -> NOL piksel menutupi item slot,
+      dan tetap 1 glyph (aman untuk Bedrock ui_image CraftEngine).
+    - Island Missions scroll vertikal ('missions' 4 baris & 'missions_6' 6 baris):
+      rol berdiri kiri-kanan, finial emas di puncak tiang, plaque kayu di tiang kanan.
+    - Kraken Crate: tentakel lantai di bibir bawah + tombol ungu OPEN di KIRI BAWAH (slot 18-19).
+    - FULL SMALL-CAPS di SEMUA display_name & lore item (kode warna & PAPI %...% dilindungi).
 
-CARA PASANG (2 MENIT):
- A. Ekstrak isi ZIP ke folder 'plugins/' (membuat CraftEngine/resources/cipi_gui/;
-    TIDAK menimpa cipi_ranks, TAB, LuckPerms, Essentials, atau config DM/ESGUI live).
- B. Pastikan di plugins/CraftEngine/config.yml:
-      resource-pack.cache-resource-files: false
-      bedrock.container.pocket-layout: classic
- C. Hapus 'plugins/CraftEngine/cache/mcpacks_default.json' agar pack lama tidak nyangkut.
- D. Di KONSOL server jalankan:
-      ce reload all
-      dm reload
- E. Rejoin -> Accept resource pack -> coba:
-      /cipimenu   (menu utama 6 baris: Warps, RTP, Vote, Spawner, Store tengah)
-      /cipicrate  (menu Kraken Crate 3 baris dengan tombol OPEN)
+================================================================
+HASIL AUDIT & PATCH KONFIGURASI LIVE (dari upload main 3b822b5)
+================================================================
+Folder 'Live-Patched/' (juga di CipiSMP-Live-Configs-Patched-v3.9.zip) berisi
+konfigurasi live kamu yang SUDAH dipatch dan SIAP TIMPA:
+ - DeluxeMenus (11 menu): guide, rtp, rules, settings, socials, stats, vote,
+   warps, shopkey, shopneth (netherite_shop), shopspawner (smart_spawner_shop).
+   * Setiap menu punya panel parchment berjudul sendiri dengan bingkai slot berwarna
+     yang PAS 1:1 dengan posisi item aslinya (size & slot TIDAK diubah!).
+   * Semua kaca stained-glass jadi transparan (craftengine-cipi_gui:filler).
+   * Semua command, permission, harga [takemoney]/eco & lore tetap utuh + full small-caps.
+   * config.yml: suppress_default_italics: true ditambahkan (sebelumnya belum ada!)
+     + mendaftarkan /cipimenu & /cipicrate tanpa menimpa ID menu yang sudah ada.
+   * rtp.yml: ditambah tombol NETHER (slot 11 -> betterrtp world world_nether) &
+     THE END (slot 15 -> betterrtp world world_the_end), sesuai WorldType di BetterRTP.
+     Tombol OVERWORLD asli di slot 13 tetap persis sama.
+ - EconomyShopGUI v7 (7 kategori + 7 shop + config.yml + lang-en.yml):
+   * lang-en.yml: inventory-main-shop-title -> shop_sections_3 (3 baris),
+     sellgui -> generic_6, layar buy/sell/stacks -> confirm (3 baris).
+   * sections/*.yml & shops/*.yml -> shop_section (6 baris); harga & slot produk 100% utuh.
+   * Filler kaca -> AIR agar parchment tampil bersih di Java DAN Bedrock/HP.
+   * Nav-bar (saldo, prev, back, next, info) pas dengan bingkai kayu baris bawah.
+
+CATATAN PENTING LIVE (tidak diubah otomatis demi keamanan):
+ - vote.yml tombol 'vote_now' menjalankan '[player] vote' lalu '[close]' di dalam
+   menu /vote itu sendiri (loop menutup diri). Command asli dipertahankan; jika
+   plugin voting punya command link (mis. /votelinks), ganti '[player] vote' di
+   DeluxeMenus/gui_menus/vote.yml dengan command tersebut.
+
+CARA PASANG (PILIH SALAH SATU):
+ OPSI 1 — SIAP PAKAI (disarankan karena sudah dicocokkan ke config live kamu):
+   1. Backup dulu folder plugins/DeluxeMenus & plugins/EconomyShopGUI di server.
+   2. Ekstrak CipiSMP-Nautical-GUI-Pack-v3.9.zip:
+      - CraftEngine/resources/cipi_gui/ -> timpa ke plugins/CraftEngine/resources/cipi_gui/
+      - Live-Patched/DeluxeMenus/*      -> timpa ke plugins/DeluxeMenus/
+      - Live-Patched/EconomyShopGUI/*   -> timpa ke plugins/EconomyShopGUI/
+        (hanya berisi YAML: config.yml, sections/, shops/, LanguageFiles/lang-en.yml;
+         TIDAK menyentuh database transaksi, cache, atau file bahasa lain).
+ OPSI 2 — PATCH CONFIG TERBARU SENDIRI (jika config live berubah lagi nanti):
+      python3 apply-cipi-gui.py --plugins /path/to/plugins --out /path/to/plugins-patched --install-hub --add-rtp-worlds
+      (tambahkan --in-place untuk menulis langsung dengan backup otomatis *.bak-cipi)
+
+ SETELAH FILE MASUK:
+   1. Pastikan di plugins/CraftEngine/config.yml:
+        resource-pack.cache-resource-files: false
+        bedrock.container.pocket-layout: classic
+   2. Hapus 'plugins/CraftEngine/cache/mcpacks_default.json' agar pack lama tidak nyangkut.
+   3. Di KONSOL server jalankan:
+        ce reload all
+        dm reload
+        eshop reload   (atau restart bila ESGUI meminta restart untuk nav/title)
+   4. Rejoin -> Accept resource pack -> coba:
+        /cipimenu  /guide  /rtp  /warps  /shop  /shopkey  /shopneth  /shopspawner  /cipicrate
 
 CATATAN OVERRIDE VANILLA:
   Karena generic_54.png & inventory.png ikut di-reskin, chest biasa di dunia &
@@ -64,23 +107,22 @@ CARA MEMAKAI DI DELUXEMENUS LAIN:
   TIDAK membaca MiniMessage <shift:...> -> selalu pakai %shift_raw_-11%.
 
 ECONOMYSHOPGUI (lihat EconomyShopGUI/cipi-esgui-snippet.yml):
-  sections size 27 -> shop_sections_3
-  sections size 36 -> shop_sections
-  halaman shop size 54 -> shop_section (45 produk baris 0..4, nav baris 5:
-    prev=45, info=47, back=49, close=51, next=53 agar pas di bingkai tombol).
+  menu utama 3 baris (lang-en.yml) -> shop_sections_3
+  halaman kategori size 54         -> shop_section (nav live: col0 saldo, col2 prev,
+    col4 back, col6 next, col8 info — slot 1-indexed 1,3,5,7,9 di shops-nav-bar).
+  layar konfirmasi size 27         -> confirm
 
 DAFTAR UKURAN:
-  generic_1       -> size 9  (1 baris)
-  generic_2       -> size 18 (2 baris)
-  confirm         -> size 27 (3 baris)
-  menu_crate      -> size 27 (3 baris, Kraken)
-  shop_sections_3 -> size 27 (3 baris)
-  generic_3       -> size 27 (3 baris)
-  menu_sub        -> size 36 (4 baris)
-  menu_store      -> size 36 (4 baris)
-  shop_sections   -> size 36 (4 baris)
-  generic_4       -> size 36 (4 baris)
-  generic_5       -> size 45 (5 baris)
-  menu_main       -> size 54 (6 baris)
-  shop_section    -> size 54 (6 baris)
-  generic_6       -> size 54 (6 baris)
+  generic_1..6    -> size 9..54 (grid parchment seragam)
+  confirm         -> size 27 | menu_crate -> size 27 (Kraken, OPEN di slot 18-19)
+  menu_rtp        -> size 27 (live /rtp: header 4, nether 11, overworld 13, end 15, tutup 22)
+  menu_warps      -> size 27 (live /warps) | menu_rules -> size 27 (live /rules)
+  menu_settings   -> size 27 (live /settings) | menu_socials -> size 27 (live /socials, /store)
+  menu_vote       -> size 27 (live /vote) | shop_sections_3 -> size 27
+  menu_sub        -> size 36 | menu_store -> size 36 | shop_sections -> size 36
+  menu_guide      -> size 36 (live /guide) | menu_stats -> size 36 (live /stats)
+  missions        -> size 36 (scroll vertikal Jinno)
+  menu_shopkey    -> size 45 (live /shopkey)
+  menu_main       -> size 54 (/cipimenu + karang kanan) | shop_section -> size 54
+  menu_shopneth   -> size 54 (live /shopneth) | menu_shopspawner -> size 54 (live /shopspawner)
+  missions_6      -> size 54 (scroll vertikal Jinno + karang kanan)

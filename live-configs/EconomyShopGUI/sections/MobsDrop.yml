@@ -1,0 +1,22 @@
+enable: true
+slot: 14
+title: '&d✿ &5&lᴄɪᴘɪѕʜᴏᴘ &8» &c&lᴍᴏʙ ᴅʀᴏᴘ'
+hidden: false
+sub-section: false
+display-item: false
+fill-item:
+  material: RED_STAINED_GLASS_PANE
+  name: ' '
+nav-bar:
+  mode: INHERIT
+item:
+  material: ROTTEN_FLESH
+  displayname: '&c&l✿ &c&lᴍᴏʙ ᴅʀᴏᴘ'
+  name: '&c&l✿ &c&lᴍᴏʙ ᴅʀᴏᴘ'
+  enchantment-glint: true
+  lore:
+  - '&8&m                    '
+  - '&7ᴊᴜᴀʟ ʜᴀѕɪʟ ᴅʀᴏᴘ ᴍᴏʙ ᴋᴀᴍᴜ ♡'
+  - '&7ʜᴀɴʏᴀ ʙɪѕᴀ ᴅɪᴊᴜᴀʟ, ᴛɪᴅᴀᴋ ʙɪѕᴀ ᴅɪʙᴇʟɪ'
+  - ''
+  - '&d▸ &fᴋʟɪᴋ ᴜɴᴛᴜᴋ ʙᴜᴋᴀ &d◂'

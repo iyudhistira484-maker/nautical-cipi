@@ -1,0 +1,195 @@
+pages:
+  page1:
+    gui-rows: 3
+    items:
+      '1':
+        material: BAMBOO
+        buy: 6
+        sell: 3.6
+        slot: 11
+      '2':
+        material: BEE_NEST
+        buy: 150
+        sell: 90
+        slot: 12
+      '3':
+        material: PINK_PETALS
+        buy: 8
+        sell: 4.8
+        slot: 13
+      '4':
+        material: APPLE
+        buy: 250
+        sell: 80
+        slot: 14
+      '5':
+        material: BEETROOT
+        buy: 6
+        sell: 3.6
+        slot: 15
+      '6':
+        material: BEETROOT_SEEDS
+        buy: 4
+        sell: 2.4
+        slot: 16
+      '7':
+        material: BROWN_MUSHROOM
+        buy: 12
+        sell: 7.2
+        slot: 17
+
+  page2:
+    gui-rows: 3
+    items:
+      '1':
+        material: CACTUS
+        buy: 5
+        sell: 3.0
+        slot: 11
+      '2':
+        material: CARROT
+        buy: 60
+        sell: 40
+        slot: 12
+      '3':
+        material: CHORUS_FLOWER
+        buy: 40
+        sell: 24
+        slot: 13
+      '4':
+        material: CHORUS_FRUIT
+        buy: 25
+        sell: 15
+        slot: 14
+      '5':
+        material: COCOA_BEANS
+        buy: 10
+        sell: 6.0
+        slot: 15
+      '6':
+        material: CRIMSON_FUNGUS
+        buy: 10
+        sell: 6.0
+        slot: 16
+      '7':
+        material: EGG
+        buy: 8
+        sell: 4.8
+        slot: 17
+
+  page3:
+    gui-rows: 3
+    items:
+      '1':
+        material: KELP
+        buy: 4
+        sell: 2.4
+        slot: 11
+      '2':
+        material: LEATHER
+        buy: 12
+        sell: 7.2
+        slot: 12
+      '3':
+        material: MELON
+        buy: 40
+        sell: 30
+        slot: 13
+      '4':
+        material: MELON_SEEDS
+        buy: 5
+        sell: 3
+        slot: 14
+      '5':
+        material: MELON_SLICE
+        buy: 10
+        sell: 7
+        slot: 15
+      '6':
+        material: NETHER_WART
+        buy: 20
+        sell: 12
+        slot: 16
+      '7':
+        material: PITCHER_POD
+        buy: 25
+        sell: 15
+        slot: 17
+
+  page4:
+    gui-rows: 3
+    items:
+      '1':
+        material: POTATO
+        buy: 80
+        sell: 60
+        slot: 11
+      '2':
+        material: PUMPKIN
+        buy: 100
+        sell: 80
+        slot: 12
+      '3':
+        material: PUMPKIN_SEEDS
+        buy: 4
+        sell: 2.4
+        slot: 13
+      '4':
+        material: RED_MUSHROOM
+        buy: 12
+        sell: 7.2
+        slot: 14
+      '5':
+        material: SUGAR_CANE
+        buy: 60
+        sell: 40
+        slot: 15
+      '6':
+        material: TORCHFLOWER_SEEDS
+        buy: 150
+        sell: 90
+        slot: 16
+      '7':
+        material: WARPED_FUNGUS
+        buy: 10
+        sell: 6.0
+        slot: 17
+
+  page5:
+    gui-rows: 3
+    items:
+      '1':
+        material: WHEAT
+        buy: 80
+        sell: 60
+        slot: 11
+      '2':
+        material: WHEAT_SEEDS
+        buy: 6
+        sell: 3
+        slot: 12
+      '3':
+        material: GLOW_INK_SAC
+        buy: 20
+        sell: 12
+        slot: 13
+      '4':
+        material: INK_SAC
+        buy: 8
+        sell: 4.8
+        slot: 14
+      '5':
+        material: BONE
+        buy: 10
+        sell: 6.0
+        slot: 15
+      '6':
+        material: GOLDEN_CARROT
+        buy: -1
+        sell: -1
+        slot: 16
+      '7':
+        material: SEA_PICKLE
+        buy: 25
+        sell: 17
+        slot: 17

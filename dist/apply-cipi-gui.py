@@ -4,22 +4,28 @@
 Usage (from anywhere):
     python3 apply_cipi_gui.py --plugins /path/to/plugins --out /path/to/plugins-cipi-patched
     python3 apply_cipi_gui.py --plugins /path/to/plugins --in-place   # creates *.bak-cipi
+    python3 apply_cipi_gui.py --plugins /path/to/plugins --out /path/out --install-hub --add-rtp-worlds
 
 What it NEVER touches:
   - open_command / register_command / open_requirement / view_requirement
   - left/right/shift/middle click commands & click_requirement (pure ASCII preserved)
-  - EconomyShopGUI prices, sell/buy multipliers, pages, items, stock, permissions
+  - EconomyShopGUI prices, sell/buy multipliers, pages, item slots, stock, permissions
   - Non-chest inventories (hopper/anvil/dropper/crafting) -> skipped & reported
 
 What it DOES:
-  - Replaces chest menu titles with matching-size Nautical GUI titles
-    ('&f%shift_raw_-11%%image_raw_cipi_gui:<layout>%' — no MiniMessage needed).
-  - Replaces empty stained-glass filler items with invisible craftengine-cipi_gui:filler.
-  - Replaces close/back/next/prev & known feature buttons with animated CraftEngine
-    icons while keeping every original command, requirement, display_name & lore.
-  - Ensures DeluxeMenus suppress_default_italics: true.
-  - Reports EconomyShopGUI sections whose page count exceeds inventory capacity
-    (the 'Test' shop out-of-range warning seen in the live 14:00 startup log).
+  - Replaces chest menu titles with matching Nautical GUI titles
+    ('&f%shift_raw_-11%%image_raw_cipi_gui:<layout>%' — exact -11 via CraftEngine PAPI).
+  - Maps the 11 live CipiSMP DeluxeMenus files to bespoke framed parchment panels
+    whose accent wells match their exact live slot positions 1:1.
+  - Replaces ALL stained-glass / glass-pane fillers with invisible craftengine-cipi_gui:filler.
+  - Swaps navigation & feature buttons to animated CraftEngine icons while keeping every
+    original command, requirement & lore; paid product items keep their real material.
+  - Converts every display_name & lore line to full Unicode small-caps (color codes & PAPI safe).
+  - Ensures DeluxeMenus suppress_default_italics: true (live config.yml lacked this key).
+  - Patches EconomyShopGUI v7 real file layout: sections/*.yml titles, LanguageFiles/lang-*.yml
+    inventory titles, config.yml nav-bars (AIR fillers so Java & Bedrock both show parchment).
+  - Reports EconomyShopGUI pages whose highest slot exceeds configured size, and warns when
+    a menu button calls the menu's own open_command (live vote.yml '[player] vote' loop).
 """
 from __future__ import annotations
 
@@ -62,8 +68,10 @@ except ImportError:  # standalone dist/apply-cipi-gui.py executed outside the re
 
 
 NS = "cipi_gui"
+TITLE_PREFIX = "&f%shift_raw_-11%%image_raw_cipi_gui:"
 LEGACY_RE = re.compile(r"(?:&|§)(?:#[0-9a-fA-F]{6}|[0-9a-fk-orx])|§x(?:§[0-9a-fA-F]){6}")
 MINIMESSAGE_RE = re.compile(r"<[^>]*>")
+BAR_LINE_RE = re.compile(r"^(?:(?:&|§)[0-9a-fk-orA-FK-OR])*\s*$|^(?:(?:&|§)[0-9a-fk-orA-FK-OR])*[\s\-_=─━┃│▰▱•·]*$")
 COMMAND_KEYS = (
     "click_commands",
     "left_click_commands",
@@ -73,16 +81,8 @@ COMMAND_KEYS = (
     "middle_click_commands",
 )
 
-FILLER_MATERIALS = {
-    "GRAY_STAINED_GLASS_PANE",
-    "LIGHT_GRAY_STAINED_GLASS_PANE",
-    "BLACK_STAINED_GLASS_PANE",
-    "WHITE_STAINED_GLASS_PANE",
-    "BLUE_STAINED_GLASS_PANE",
-    "CYAN_STAINED_GLASS_PANE",
-    "STAINED_GLASS_PANE",
-    "AIR",
-}
+EXTRA_FILLER_MATERIALS = {"GLASS_PANE", "STAINED_GLASS_PANE", "AIR"}
+STAINED_PANE_RE = re.compile(r"^[A-Z_]+_STAINED_GLASS_PANE$")
 
 MODEL_OVERRIDE_KEYS = (
     "custom_model_data",
@@ -95,6 +95,50 @@ MODEL_OVERRIDE_KEYS = (
     "nbt_int",
     "nbt_strings",
     "nbt_ints",
+)
+
+# Exact live CipiSMP menu -> bespoke framed layout (from live-configs upload 3b822b5)
+LIVE_DM_LAYOUTS: dict[str, str] = {
+    "guide": "menu_guide",
+    "rtp": "menu_rtp",
+    "rules": "menu_rules",
+    "settings": "menu_settings",
+    "socials": "menu_socials",
+    "stats": "menu_stats",
+    "vote": "menu_vote",
+    "warps": "menu_warps",
+    "shopkey": "menu_shopkey",
+    "shopneth": "menu_shopneth",
+    "netherite_shop": "menu_shopneth",
+    "shopspawner": "menu_shopspawner",
+    "smart_spawner_shop": "menu_shopspawner",
+    "cipimenu": "menu_main",
+    "cipi_nautical_menu": "menu_main",
+    "cipicrate": "menu_crate",
+    "cipi_nautical_crate": "menu_crate",
+}
+
+
+def gui_title(layout: str) -> str:
+    short = layout.split(":", 1)[-1]
+    return f"{TITLE_PREFIX}{short}%"
+
+
+def _is_filler_material(mat: str) -> bool:
+    m = mat.upper()
+    return m in EXTRA_FILLER_MATERIALS or bool(STAINED_PANE_RE.match(m))
+
+
+# Backwards-compatible frozenset for callers/tests importing FILLER_MATERIALS
+FILLER_MATERIALS = frozenset(
+    list(EXTRA_FILLER_MATERIALS)
+    + [
+        f"{c}_STAINED_GLASS_PANE"
+        for c in (
+            "WHITE", "ORANGE", "MAGENTA", "LIGHT_BLUE", "YELLOW", "LIME", "PINK", "GRAY",
+            "LIGHT_GRAY", "CYAN", "PURPLE", "BLUE", "BROWN", "GREEN", "RED", "BLACK",
+        )
+    ]
 )
 
 
@@ -113,6 +157,20 @@ def ascii_only(text: object) -> bool:
         return False
 
 
+def clean_lore(lines: list, small_caps: bool = True) -> list:
+    """Remove decorative strikethrough bar lines ('&8&m     ') & convert to small-caps."""
+    out: list = []
+    for line in lines:
+        if isinstance(line, str):
+            if "&m" in line.lower() or "§m" in line.lower():
+                if not re.sub(r"(?:&|§)[0-9a-fk-orA-FK-OR]", "", line).strip():
+                    continue
+            out.append(to_small_caps(line) if small_caps else line)
+        else:
+            out.append(line)
+    return out
+
+
 @dataclass
 class PatchReport:
     changed_files: list[str] = field(default_factory=list)
@@ -124,11 +182,22 @@ class PatchReport:
         self.item_swaps[kind] = self.item_swaps.get(kind, 0) + 1
 
 
+def item_commands(entry: dict) -> list[str]:
+    out: list[str] = []
+    for k in COMMAND_KEYS:
+        v = entry.get(k)
+        if isinstance(v, str):
+            out.append(v)
+        elif isinstance(v, list):
+            out.extend(str(x) for x in v)
+    return out
+
+
 def _entry_is_filler(entry: dict) -> bool:
     if classify_dm_item(entry) == "filler":
         return True
     mat = str(entry.get("material", "")).upper()
-    return mat in FILLER_MATERIALS and not item_commands(entry)
+    return _is_filler_material(mat) and not item_commands(entry)
 
 
 def _scene_art_fits(menu: dict, art_rows: int = 5, max_buttons: int = 10) -> bool:
@@ -158,44 +227,54 @@ def pick_dm_layout(filename: str, menu: dict) -> str | None:
     rows = size // 9
     cmds_raw = menu.get("open_command", menu.get("open_commands", []))
     cmds = [cmds_raw] if isinstance(cmds_raw, str) else list(cmds_raw or [])
-    tokens = " ".join([filename.lower()] + [str(c).lower() for c in cmds])
+    stem = filename.lower().removesuffix(".yml").removesuffix(".yaml")
 
+    # 1. Exact live menu IDs first (validate row count matches bespoke panel)
+    for cand in [stem, *[str(c).lower().lstrip("/") for c in cmds]]:
+        lay = LIVE_DM_LAYOUTS.get(cand)
+        if lay:
+            expected_rows = {
+                "menu_guide": 4, "menu_stats": 4, "menu_shopkey": 5,
+                "menu_shopneth": 6, "menu_shopspawner": 6, "menu_main": 6,
+            }.get(lay, 3)
+            if rows == expected_rows:
+                return f"{NS}:{lay}"
+
+    tokens = " ".join([stem] + [str(c).lower() for c in cmds])
     if rows == 6:
         if re.search(r"(^|\s)(menu|main|utama)(\s|$)", tokens):
             return f"{NS}:menu_main" if _scene_art_fits(menu) else f"{NS}:generic_6"
+        if "mission" in tokens or "quest" in tokens:
+            return f"{NS}:missions_6"
         if "shop" in tokens:
             return f"{NS}:shop_section"
         return f"{NS}:generic_6"
     if rows == 5:
         return f"{NS}:generic_5"
     if rows == 4:
+        if "mission" in tokens or "quest" in tokens:
+            return f"{NS}:missions"
         if any(k in tokens for k in ("shopkey", "store", "rank", "crate", "key")):
             return f"{NS}:menu_store"
         if "shop" in tokens:
             return f"{NS}:shop_sections"
         return f"{NS}:menu_sub"
     if rows == 3:
-        if any(k in tokens for k in ("confirm", "konfirmasi")):
+        if any(k in tokens for k in ("confirm", "konfirmasi", "buy", "sell")):
             return f"{NS}:confirm"
         if any(k in tokens for k in ("crate", "crates", "gacha", "hades")):
             return f"{NS}:menu_crate"
-        if any(k in tokens for k in ("buy", "sell")):
-            return f"{NS}:confirm"
         if "shop" in tokens:
             return f"{NS}:shop_sections_3"
         return f"{NS}:generic_3"
     return f"{NS}:generic_{rows}"
 
 
-def item_commands(entry: dict) -> list[str]:
-    out: list[str] = []
-    for k in COMMAND_KEYS:
-        v = entry.get(k)
-        if isinstance(v, str):
-            out.append(v)
-        elif isinstance(v, list):
-            out.extend(str(x) for x in v)
-    return out
+def _is_paid_product(cmds_lc: str) -> bool:
+    return any(
+        tok in cmds_lc
+        for tok in ("[takemoney]", "eco take ", "ss give spawner", "[console] give ", "cratekey give ")
+    )
 
 
 def classify_dm_item(entry: dict) -> str | None:
@@ -206,18 +285,21 @@ def classify_dm_item(entry: dict) -> str | None:
     cmds_lc = " ".join(cmds).lower()
     name = strip_colors(entry.get("display_name", ""))
     lore_text = " ".join(strip_colors(x) for x in (entry.get("lore") or []))
+    text = f"{name} {lore_text}"
 
     # 1. Pure filler pane (no commands at all, blank/color-only name)
-    if mat in FILLER_MATERIALS and not cmds and name in ("", "&r", "r"):
+    if _is_filler_material(mat) and not cmds and name in ("", "&r", "r"):
         return "filler"
 
-    # 2. Navigation (keep all commands & text!)
-    if any("[close]" in c.lower() for c in cmds):
-        return "close"
+    # 2. Paid product items keep their real vanilla material (armor, spawn eggs, candles)
+    if _is_paid_product(cmds_lc):
+        return None
+
+    # 3. Navigation (keep all commands & text!)
     if mat in ("BARRIER", "RED_STAINED_GLASS_PANE", "RED_CONCRETE", "RED_WOOL"):
         if any(w in name for w in ("batal", "cancel", "no", "tidak")):
             return "confirm_no"
-        if any(w in name for w in ("tutup", "close", "keluar", "exit")):
+        if any(w in name for w in ("tutup", "close", "keluar", "exit")) or "[close]" in cmds_lc:
             return "close"
     if mat in ("LIME_DYE", "GREEN_CONCRETE", "LIME_CONCRETE", "EMERALD") and any(
         w in name for w in ("konfirmasi", "confirm", "setuju", "ya", "yes")
@@ -226,17 +308,56 @@ def classify_dm_item(entry: dict) -> str | None:
     if mat in ("ARROW", "SPECTRAL_ARROW", "TIPPED_ARROW", "OAK_DOOR", "SPRUCE_DOOR", "DARK_OAK_DOOR"):
         if any(w in name for w in ("kembali", "back", "return")) or mat.endswith("_DOOR"):
             return "back"
-        if any(w in name + " " + lore_text for w in ("berikut", "next", "lanjut")):
+        if any(w in text for w in ("berikut", "next", "lanjut")):
             return "next"
-        if any(w in name + " " + lore_text for w in ("sebelum", "prev")):
+        if any(w in text for w in ("sebelum", "prev")):
             return "prev"
         return "back"
 
-    # 3. Known CipiSMP feature buttons by their actual click commands
-    player_cmds = re.findall(r"\[(?:player|console)\]\s*([^\s;]+)", cmds_lc)
-    for pc in player_cmds:
-        base = pc.lstrip("/")
-        if base in ("shopkey", "crate", "crates", "keys"):
+    # 4. Exact command & feature matching (live CipiSMP + generic servers)
+    if "betterrtp" in cmds_lc:
+        if "nether" in cmds_lc:
+            return "nether"
+        if "the_end" in cmds_lc or "end" in cmds_lc:
+            return "end_eye"
+        return "rtp"
+    if "warp arena" in cmds_lc or "pvp" in text:
+        return "sword"
+    if "warp afk" in cmds_lc or "afk" in text:
+        return "bed"
+    if "leaderboard" in cmds_lc or "leaderboard" in text:
+        return "trophy"
+    if "warp crates" in cmds_lc:
+        return "crate"
+    if "crates preview" in cmds_lc or "lihat hadiah" in text:
+        return "book"
+    if "fastercrystals" in cmds_lc or "crystal" in text:
+        return "end_eye"
+    if "msgtoggle" in cmds_lc or "aturan chat" in text or "pesan pribadi" in text:
+        return "chat"
+    if "tpatoggle" in cmds_lc or "permintaan teleport" in text:
+        return "rtp"
+    if "paytoggle" in cmds_lc or "pembayaran" in text:
+        return "coin"
+    if "sbtoggle" in cmds_lc or "scoreboard" in text or "pengaturan" in text:
+        return "settings"
+    if "aturan client" in text:
+        return "sword"
+    if "kematian" in text:
+        return "skull"
+    if "waktu main" in text or "playtime" in text:
+        return "clock"
+    if "hati" in text or "hearts" in text:
+        return "heart"
+    if re.search(r"\bkill\b", text):
+        return "sword"
+
+    targets = re.findall(r"\[(?:player|console|openmenu)\]\s*([^\s;]+)", cmds_lc)
+    for pc in targets:
+        base = pc.lstrip("/").split()[0]
+        if base in ("shopkey", "keyshop", "keys"):
+            return "key"
+        if base in ("crate", "crates"):
             return "crate"
         if base == "shopneth":
             return "nether"
@@ -244,44 +365,199 @@ def classify_dm_item(entry: dict) -> str | None:
             return "spawner"
         if base == "vote":
             return "vote"
-        if base == "discord":
+        if base in ("discord", "socials"):
             return "discord"
+        if base == "store":
+            return "pearl"
         if base in ("rtp", "wild", "tpr"):
             return "rtp"
         if base in ("warps", "warp", "spawn"):
             return "compass"
         if base in ("shop", "eshop"):
             return "shop"
+        if base in ("rules", "guide"):
+            return "book"
+        if base == "settings":
+            return "settings"
+        if base == "stats":
+            return "profile"
         if base in ("shards", "shard"):
             return "shard"
         if base in ("bal", "balance", "money", "pay", "ah", "orders"):
             return "coin"
+
+    # 5. Fallback by visible Indonesian/English label (headers, stats & info items)
+    if "teleport acak" in text or "wilderness" in text:
+        return "rtp"
+    if "warps" in text:
+        return "compass"
+    if "peraturan" in text or "aturan umum" in text or "panduan" in text:
+        return "book"
+    if "rank" in text:
+        return "trophy"
+    if "koin" in text or "shard" in text:
+        return "shard"
+    if "uang" in text or "saldo" in text:
+        return "coin"
+    if "statistik" in text:
+        return "profile"
+    if "vote" in text:
+        return "vote"
+    if "discord" in text or "sosial media" in text:
+        return "discord"
+    if "store" in text:
+        return "pearl"
+    if "shop server" in text:
+        return "shop"
+    if "auction" in text:
+        return "coin"
+    if "[close]" in cmds_lc and not cmds_lc.replace("[close]", "").strip():
+        return "close"
     return None
 
 
-def swap_dm_item(entry: dict, icon: str, small_caps: bool = True) -> dict:
+def swap_dm_item(entry: dict, icon: str | None, small_caps: bool = True) -> dict:
     new_entry = copy.deepcopy(entry)
-    for k in MODEL_OVERRIDE_KEYS:
-        new_entry.pop(k, None)
-    new_entry["material"] = f"craftengine-{NS}:{icon}"
+    if icon is not None:
+        for k in MODEL_OVERRIDE_KEYS:
+            new_entry.pop(k, None)
+        new_entry["material"] = f"craftengine-{NS}:{icon}"
     if icon in ("filler", "wave_filler"):
         new_entry["display_name"] = " "
         new_entry.pop("lore", None)
         new_entry["hide_tooltip"] = True
         new_entry.pop("item_flags", None)
-    elif small_caps:
-        if isinstance(new_entry.get("display_name"), str):
+        new_entry.pop("enchantment_glint_override", None)
+    else:
+        if isinstance(new_entry.get("display_name"), str) and small_caps:
             new_entry["display_name"] = to_small_caps(new_entry["display_name"])
         if isinstance(new_entry.get("lore"), list):
-            new_entry["lore"] = [to_small_caps(x) if isinstance(x, str) else x for x in new_entry["lore"]]
+            new_entry["lore"] = clean_lore(new_entry["lore"], small_caps=small_caps)
     return new_entry
 
 
-def patch_deluxemenus(dm_dir: Path, report: PatchReport, write, small_caps: bool = True) -> None:
+def add_rtp_world_buttons(menu: dict, report: PatchReport) -> bool:
+    """Add Nether (slot 11) & The End (slot 15) buttons to live 27-slot rtp.yml.
+
+    BetterRTP live config explicitly enables world (NORMAL), world_nether (NETHER),
+    world_the_end (NORMAL). Existing 'overworld' at slot 13 stays untouched.
+    """
+    items = menu.get("items")
+    if not isinstance(items, dict) or menu.get("size") != 27 or "overworld" not in items:
+        return False
+    targets = {11, 15}
+    blocked: set[int] = set()
+    empty_fillers: list[str] = []
+    for key, entry in items.items():
+        if not isinstance(entry, dict):
+            continue
+        if _entry_is_filler(entry):
+            if isinstance(entry.get("slots"), list):
+                entry["slots"] = [s for s in entry["slots"] if s not in targets]
+                if not entry["slots"]:
+                    empty_fillers.append(key)
+            elif entry.get("slot") in targets:
+                empty_fillers.append(key)
+            continue
+        raw = entry.get("slots", [entry.get("slot", -1)])
+        for s in (raw if isinstance(raw, list) else [raw]):
+            if isinstance(s, int):
+                blocked.add(s)
+    for key in empty_fillers:
+        del items[key]
+    changed = False
+    if 11 not in blocked and "nether" not in items:
+        items["nether"] = {
+            "material": f"craftengine-{NS}:nether",
+            "slot": 11,
+            "priority": 5,
+            "display_name": to_small_caps("&#FB7185&lNETHER RTP"),
+            "lore": [
+                to_small_caps("&7Teleport acak ke dimensi Nether."),
+                "",
+                to_small_caps("&#FDE047▶ Klik untuk meluncur!"),
+            ],
+            "left_click_commands": ["[player] betterrtp world world_nether", "[close]"],
+        }
+        report.bump("nether")
+        changed = True
+    if 15 not in blocked and "the_end" not in items:
+        items["the_end"] = {
+            "material": f"craftengine-{NS}:end_eye",
+            "slot": 15,
+            "priority": 5,
+            "display_name": to_small_caps("&#C084FC&lTHE END RTP"),
+            "lore": [
+                to_small_caps("&7Teleport acak ke dimensi The End."),
+                "",
+                to_small_caps("&#FDE047▶ Klik untuk meluncur!"),
+            ],
+            "left_click_commands": ["[player] betterrtp world world_the_end", "[close]"],
+        }
+        report.bump("end_eye")
+        changed = True
+    return changed
+
+
+def install_hub_files(dm_dir: Path, report: PatchReport, write) -> None:
+    """Register /cipimenu & /cipicrate in DeluxeMenus/config.yml without overwriting existing IDs."""
+    try:
+        import generate_gui  # type: ignore
+
+        generate_gui.write_deluxemenus_demo()
+        generate_gui.write_deluxemenus_crate_demo()
+        src_gui = generate_gui.BUILD / "DeluxeMenus" / "gui_menus"
+        hub_files = {
+            "cipimenu": (src_gui / "cipi_nautical_menu.yml", "cipi_nautical_menu.yml"),
+            "cipicrate": (src_gui / "cipi_nautical_crate.yml", "cipi_nautical_crate.yml"),
+        }
+    except ImportError:
+        # Standalone dist/apply-cipi-gui.py: look alongside the script in dist/build output
+        here = Path(__file__).resolve().parent
+        candidates = [
+            here / "DeluxeMenus" / "gui_menus",
+            here.parent / "build" / "cipi-gui-pack" / "DeluxeMenus" / "gui_menus",
+        ]
+        src_gui = next((c for c in candidates if (c / "cipi_nautical_menu.yml").is_file()), None)
+        if src_gui is None:
+            report.warnings.append("--install-hub: cipi_nautical_menu.yml tidak ditemukan di sebelah script")
+            return
+        hub_files = {
+            "cipimenu": (src_gui / "cipi_nautical_menu.yml", "cipi_nautical_menu.yml"),
+            "cipicrate": (src_gui / "cipi_nautical_crate.yml", "cipi_nautical_crate.yml"),
+        }
+
+    gui_dir = dm_dir / "gui_menus"
+    for menu_id, (src_file, fname) in hub_files.items():
+        if src_file.is_file():
+            write(gui_dir / fname, yaml.safe_load(src_file.read_text(encoding="utf-8")))
+            report.changed_files.append(f"DeluxeMenus/gui_menus/{fname}")
+
     cfg_path = dm_dir / "config.yml"
     if cfg_path.is_file():
         cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
-        if cfg.get("suppress_default_italics") is False:
+        cfg["suppress_default_italics"] = True
+        gm = cfg.setdefault("gui_menus", {})
+        for menu_id, fname in (("cipimenu", "cipi_nautical_menu.yml"), ("cipicrate", "cipi_nautical_crate.yml")):
+            if menu_id not in gm:
+                gm[menu_id] = {"file": fname}
+        write(cfg_path, cfg)
+        if "DeluxeMenus/config.yml" not in report.changed_files:
+            report.changed_files.append("DeluxeMenus/config.yml (daftarkan cipimenu & cipicrate)")
+
+
+def patch_deluxemenus(
+    dm_dir: Path,
+    report: PatchReport,
+    write,
+    small_caps: bool = True,
+    install_hub: bool = False,
+    add_rtp_worlds: bool = False,
+) -> None:
+    cfg_path = dm_dir / "config.yml"
+    if cfg_path.is_file():
+        cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+        if cfg.get("suppress_default_italics") is not True:
             cfg["suppress_default_italics"] = True
             write(cfg_path, cfg)
             report.changed_files.append("DeluxeMenus/config.yml (suppress_default_italics: true)")
@@ -294,35 +570,53 @@ def patch_deluxemenus(dm_dir: Path, report: PatchReport, write, small_caps: bool
         data = yaml.safe_load(f.read_text(encoding="utf-8"))
         if not isinstance(data, dict):
             continue
-        # Support both single-menu files and multi-menu files (top-level menu_title)
-        menus: list[tuple[str, dict, dict]] = []
+        menus: list[tuple[str, dict]] = []
         if "menu_title" in data or "items" in data:
-            menus.append((f.stem, data, data))
+            menus.append((f.stem, data))
         else:
             for k, v in data.items():
                 if isinstance(v, dict) and ("items" in v or "menu_title" in v):
-                    menus.append((k, v, data))
+                    menus.append((k, v))
 
         file_changed = False
-        for menu_name, menu, _root in menus:
+        for menu_name, menu in menus:
             layout = pick_dm_layout(menu_name, menu)
             if layout is None:
                 report.skipped.append(f"DeluxeMenus/{f.name}:{menu_name} (bukan chest 9..54 / type khusus)")
                 continue
-            menu["menu_title"] = f"&f%shift_raw_-11%%image_raw_{layout}%"
+            if add_rtp_worlds and layout == f"{NS}:menu_rtp":
+                if add_rtp_world_buttons(menu, report):
+                    file_changed = True
+            menu["menu_title"] = gui_title(layout)
             file_changed = True
+
+            # Detect self-loop buttons (e.g. live vote.yml '[player] vote' inside /vote menu)
+            oc = menu.get("open_command", [])
+            oc_list = {str(x).lower().lstrip("/") for x in (oc if isinstance(oc, list) else [oc])}
             items = menu.get("items")
             if isinstance(items, dict):
                 for item_id, entry in list(items.items()):
                     if not isinstance(entry, dict):
                         continue
+                    for cmd in item_commands(entry):
+                        m = re.match(r"^\[player\]\s*/?([^\s;]+)\s*$", cmd.strip().lower())
+                        if m and m.group(1) in oc_list and "vote" in oc_list:
+                            report.warnings.append(
+                                f"DeluxeMenus/{f.name}:{item_id} menjalankan '{cmd}' di dalam menu /{m.group(1)} "
+                                f"(command asli dipertahankan; ganti ke command link voting plugin bila perlu)"
+                            )
                     icon = classify_dm_item(entry)
+                    swapped = swap_dm_item(entry, icon, small_caps=small_caps)
+                    if swapped != entry:
+                        items[item_id] = swapped
                     if icon:
-                        items[item_id] = swap_dm_item(entry, icon, small_caps=small_caps)
                         report.bump(icon)
         if file_changed:
-            write(f, data, header="# [CipiSMP v3.9] Nautical GUI title + animated icons (commands & requirements utuh)\n")
+            write(f, data, header="# [CipiSMP v3.9] Nautical GUI title + animated icons + full small-caps (commands & requirements utuh)\n")
             report.changed_files.append(f"DeluxeMenus/{f.relative_to(dm_dir).as_posix()}")
+
+    if install_hub:
+        install_hub_files(dm_dir, report, write)
 
 
 def pick_esgui_layout(data: dict, default_rows: int = 6, is_sections: bool = False) -> str:
@@ -344,119 +638,291 @@ def pick_esgui_layout(data: dict, default_rows: int = 6, is_sections: bool = Fal
     return f"{NS}:generic_{rows}"
 
 
-def patch_economyshopgui(es_dir: Path, report: PatchReport, write) -> None:
-    # 1. sections.yml
+def _esgui_icon_for_nav(entry: dict) -> str | None:
+    action = str(entry.get("action", "")).upper()
+    mat = str(entry.get("material", "")).upper()
+    name = strip_colors(entry.get("name", entry.get("displayname", "")))
+    if mat == "SUNFLOWER":
+        return "coin"
+    if mat == "NAME_TAG":
+        return "profile"
+    if mat == "BOOK":
+        return "book"
+    if mat in ("PINK_TULIP", "PINK_SHULKER_BOX"):
+        return "shop"
+    if mat == "LEVER" and action == "TOGGLE_MODE":
+        return "settings"
+    if action == "PAGE_BACK":
+        return "prev"
+    if action == "PAGE_NEXT":
+        return "next"
+    if action == "BACK":
+        return "close" if "tutup" in name else "back"
+    if action == "CLOSE":
+        return "close"
+    if action == "CONFIRM_TRANSACTION":
+        return "confirm_yes"
+    if "saldo" in name or "balance" in name:
+        return "coin"
+    if "%player_name%" in str(entry.get("name", "")):
+        return "profile"
+    if "cara pakai" in name:
+        return "book"
+    if "ᴄɪᴘɪ" in name or "cipishop" in name or "cipi" in name:
+        return "shop"
+    return None
+
+
+def _patch_esgui_item(entry: dict, report: PatchReport, small_caps: bool = True) -> bool:
+    """Patch one ESGUI item dict in-place: AIR for glass fillers, item-model for nav icons, small-caps text."""
+    if not isinstance(entry, dict):
+        return False
+    before = copy.deepcopy(entry)
+    mat = str(entry.get("material", "")).upper()
+    raw_name = str(entry.get("name", entry.get("displayname", "")))
+    has_action = "action" in entry or "type" in entry
+    if _is_filler_material(mat) and strip_colors(raw_name) in ("", "&r", "r") and not has_action:
+        entry["material"] = "AIR"
+        entry["name"] = " "
+        entry.pop("item-model", None)
+        report.bump("esgui_air_filler")
+    else:
+        icon = _esgui_icon_for_nav(entry)
+        if icon:
+            entry["item-model"] = f"{NS}:item/gui/{icon}"
+            report.bump(f"esgui_{icon}")
+        for nk in ("name", "displayname"):
+            if isinstance(entry.get(nk), str) and small_caps and entry[nk].strip():
+                entry[nk] = to_small_caps(entry[nk])
+        if isinstance(entry.get("lore"), list):
+            entry["lore"] = clean_lore(entry["lore"], small_caps=small_caps)
+    return entry != before
+
+
+def _check_esgui_overflow(f_name: str, data: dict, report: PatchReport) -> None:
+    size = data.get("size")
+    pages = data.get("pages")
+    if isinstance(pages, dict):
+        for pno, page in pages.items():
+            if not isinstance(page, dict):
+                continue
+            pitems = page.get("items", {})
+            psize = page.get("size", size)
+            if isinstance(pitems, dict) and isinstance(psize, int):
+                for pe in pitems.values():
+                    if isinstance(pe, dict):
+                        sl = pe.get("slot", pe.get("slots", -1))
+                        nums = (
+                            [sl]
+                            if isinstance(sl, int)
+                            else [x for x in sl if isinstance(x, int)]
+                            if isinstance(sl, list)
+                            else []
+                        )
+                        if nums and max(nums) >= psize:
+                            report.warnings.append(
+                                f"EconomyShopGUI/shops/{f_name} halaman {pno}: slot {max(nums)} >= size {psize} (penyebab warning out-of-range)"
+                            )
+    elif isinstance(size, int) and isinstance(data.get("items"), dict):
+        max_slot = -1
+        for entry in data["items"].values():
+            if isinstance(entry, dict) and isinstance(entry.get("slot"), int):
+                max_slot = max(max_slot, entry["slot"])
+        if max_slot >= size:
+            report.warnings.append(
+                f"EconomyShopGUI/shops/{f_name}: slot {max_slot} >= size {size} (penyebab warning out-of-range)"
+            )
+
+
+def patch_economyshopgui(es_dir: Path, report: PatchReport, write, small_caps: bool = True) -> None:
+    header = "# [CipiSMP v3.9] Nautical GUI + full small-caps (harga, slot & item 100% tidak diubah)\n"
+
+    # 1. Monolithic sections.yml (older ESGUI) if present
     sec_path = es_dir / "sections.yml"
     if sec_path.is_file():
         data = yaml.safe_load(sec_path.read_text(encoding="utf-8"))
         if isinstance(data, dict):
             changed = False
             if "title" in data:
-                data["title"] = f"&f%shift_raw_-11%%image_raw_{pick_esgui_layout(data, 4, True)}%"
+                data["title"] = gui_title(pick_esgui_layout(data, 4, True))
                 changed = True
             sections = data.get("sections")
             if isinstance(sections, dict):
-                for sec_id, sec in sections.items():
+                for sec in sections.values():
                     if isinstance(sec, dict):
                         size = sec.get("size", data.get("size", 27))
                         if isinstance(size, int) and size % 9 == 0 and 9 <= size <= 54:
-                            sec["title"] = f"&f%shift_raw_-11%%image_raw_{pick_esgui_layout({'size': size}, 4, True)}%"
+                            sec["title"] = gui_title(pick_esgui_layout({"size": size}, 4, True))
                             changed = True
             if changed:
-                write(sec_path, data, header="# [CipiSMP v3.9] Nautical GUI titles (harga, item & section utuh)\n")
+                write(sec_path, data, header=header)
                 report.changed_files.append("EconomyShopGUI/sections.yml")
 
-    # 2. shops/*.yml
+    # 2. Split sections/*.yml (live EconomyShopGUI v7: each section holds its page 'title')
+    sec_dir = es_dir / "sections"
+    if sec_dir.is_dir():
+        for f in sorted(sec_dir.glob("*.yml")):
+            data = yaml.safe_load(f.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                continue
+            changed = False
+            if "title" in data:
+                layout = pick_esgui_layout(data, 6, False)
+                new_title = gui_title(layout)
+                if data["title"] != new_title:
+                    data["title"] = new_title
+                    changed = True
+            if isinstance(data.get("fill-item"), dict):
+                if data["fill-item"].get("material") != "AIR":
+                    data["fill-item"]["material"] = "AIR"
+                    data["fill-item"]["name"] = " "
+                    changed = True
+                    report.bump("esgui_air_filler")
+            if isinstance(data.get("item"), dict):
+                if _patch_esgui_item(data["item"], report, small_caps=small_caps):
+                    changed = True
+            if changed:
+                write(f, data, header=header)
+                report.changed_files.append(f"EconomyShopGUI/sections/{f.name}")
+
+    # 3. shops/*.yml — prices, slots, materials & pages preserved; item names small-caps
     shops_dir = es_dir / "shops"
     if shops_dir.is_dir():
         for f in sorted(shops_dir.glob("*.yml")):
             data = yaml.safe_load(f.read_text(encoding="utf-8"))
             if not isinstance(data, dict):
                 continue
-            layout = pick_esgui_layout(data, 6, False)
+            _check_esgui_overflow(f.name, data, report)
+            changed = False
             if "title" in data or "pages" in data or "items" in data:
-                data["title"] = f"&f%shift_raw_-11%%image_raw_{layout}%"
-                write(f, data, header="# [CipiSMP v3.9] Nautical GUI title (harga & item 100% tidak diubah)\n")
+                layout = pick_esgui_layout(data, 6, False)
+                new_title = gui_title(layout)
+                if data.get("title") != new_title:
+                    data["title"] = new_title
+                    changed = True
+            pages = data.get("pages")
+            if isinstance(pages, dict):
+                for page in pages.values():
+                    if isinstance(page, dict) and isinstance(page.get("items"), dict):
+                        for entry in page["items"].values():
+                            if isinstance(entry, dict):
+                                if str(entry.get("type", "")).lower() == "dummy":
+                                    entry["material"] = "AIR"
+                                    entry["name"] = " "
+                                    changed = True
+                                else:
+                                    for nk in ("name", "displayname"):
+                                        if isinstance(entry.get(nk), str) and small_caps:
+                                            sc = to_small_caps(entry[nk])
+                                            if sc != entry[nk]:
+                                                entry[nk] = sc
+                                                changed = True
+                                    if isinstance(entry.get("lore"), list):
+                                        cl = clean_lore(entry["lore"], small_caps=small_caps)
+                                        if cl != entry["lore"]:
+                                            entry["lore"] = cl
+                                            changed = True
+            if changed:
+                write(f, data, header=header)
                 report.changed_files.append(f"EconomyShopGUI/shops/{f.name}")
-            # Detect the live 'Test' out-of-range page warning (page size < highest slot)
-            size = data.get("size")
-            items = data.get("items")
-            if isinstance(size, int):
-                if isinstance(items, dict):
-                    max_slot = -1
-                    for entry in items.values():
-                        if isinstance(entry, dict):
-                            slots = entry.get("slots", [entry.get("slot", -1)])
-                            if isinstance(slots, int):
-                                slots = [slots]
-                            if isinstance(slots, list):
-                                nums = [s for s in slots if isinstance(s, int)]
-                                if nums:
-                                    max_slot = max(max_slot, max(nums))
-                    if max_slot >= size:
-                        report.warnings.append(
-                            f"EconomyShopGUI/shops/{f.name}: slot {max_slot} >= size {size} (penyebab warning out-of-range)"
-                        )
-                pages = data.get("pages")
-                if isinstance(pages, dict):
-                    for pno, page in pages.items():
-                        if not isinstance(page, dict):
-                            continue
-                        pitems = page.get("items", {})
-                        psize = page.get("size", size)
-                        if isinstance(pitems, dict) and isinstance(psize, int):
-                            for pe in pitems.values():
-                                if isinstance(pe, dict):
-                                    sl = pe.get("slot", pe.get("slots", -1))
-                                    nums = (
-                                        [sl]
-                                        if isinstance(sl, int)
-                                        else [x for x in sl if isinstance(x, int)]
-                                        if isinstance(sl, list)
-                                        else []
-                                    )
-                                    if nums and max(nums) >= psize:
-                                        report.warnings.append(
-                                            f"EconomyShopGUI/shops/{f.name} halaman {pno}: slot {max(nums)} >= size {psize} (penyebab warning out-of-range)"
-                                        )
 
-    # 3. config.yml — only report keys (ESGUI version-specific); never guess-delete settings
+    # 4. config.yml — real ESGUI v7 keys (main-menu, *-nav-bar, buy/sell screens, language-file)
     cfg_path = es_dir / "config.yml"
+    lang_name = "lang-en.yml"
     if cfg_path.is_file():
         data = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
         changed = False
+        lang_name = str(data.get("language-file", "lang-en.yml"))
+
         for key in ("main-menu-title", "shop-menu-title"):
             if key in data:
                 rows = 4 if key == "main-menu-title" else 6
-                data[key] = f"&f%shift_raw_-11%%image_raw_{pick_esgui_layout({}, rows, key == 'main-menu-title')}%"
+                data[key] = gui_title(pick_esgui_layout({}, rows, key == "main-menu-title"))
                 changed = True
+
+        main_menu = data.get("main-menu")
+        if isinstance(main_menu, dict) and isinstance(main_menu.get("fill-item"), dict):
+            if main_menu["fill-item"].get("material") != "AIR":
+                main_menu["fill-item"]["material"] = "AIR"
+                main_menu["fill-item"]["name"] = " "
+                changed = True
+                report.bump("esgui_air_filler")
+
+        for bar_key in (
+            "main-menu-nav-bar",
+            "shops-nav-bar",
+            "transaction-screens-nav-bar",
+            "sellgui-nav-bar",
+        ):
+            bar = data.get(bar_key)
+            if isinstance(bar, dict) and isinstance(bar.get("items"), dict):
+                for entry in bar["items"].values():
+                    if _patch_esgui_item(entry, report, small_caps=small_caps):
+                        changed = True
+
+        for scr_key in ("buy-screen", "sell-screen", "buy-stacks-screen"):
+            scr = data.get(scr_key)
+            if isinstance(scr, dict) and isinstance(scr.get("items"), dict):
+                for entry in scr["items"].values():
+                    if isinstance(entry, dict) and str(entry.get("type", "")).upper() != "SELECTED_ITEM":
+                        if _patch_esgui_item(entry, report, small_caps=small_caps):
+                            changed = True
+
         if changed:
-            write(cfg_path, data, header="# [CipiSMP v3.9] Nautical GUI titles\n")
+            write(cfg_path, data, header="# [CipiSMP v3.9] Nautical GUI nav-bar & full small-caps (harga & ekonomi utuh)\n")
             report.changed_files.append("EconomyShopGUI/config.yml")
 
+        main_rows = 3
+        if isinstance(main_menu, dict) and isinstance(main_menu.get("gui-rows"), int):
+            main_rows = main_menu["gui-rows"]
+        sell_rows = 6
+        if isinstance(data.get("sellgui-screen"), dict) and isinstance(data["sellgui-screen"].get("gui-rows"), int):
+            sell_rows = data["sellgui-screen"]["gui-rows"]
+    else:
+        main_rows, sell_rows = 3, 6
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--plugins", required=True, type=Path, help="Folder plugins/ asli (berisi DeluxeMenus/ & EconomyShopGUI/)")
-    ap.add_argument("--out", type=Path, help="Folder output (default: <plugins>-cipi-patched)")
-    ap.add_argument("--in-place", action="store_true", help="Tulis langsung dengan backup *.bak-cipi per file")
-    ap.add_argument("--keep-case", action="store_true", help="Jangan ubah display_name/lore tombol ke full small-caps")
-    args = ap.parse_args()
+    # 5. LanguageFiles/<language-file> — inventory titles live here in ESGUI v7!
+    lang_path = es_dir / "LanguageFiles" / lang_name
+    if lang_path.is_file():
+        lang = yaml.safe_load(lang_path.read_text(encoding="utf-8"))
+        if isinstance(lang, dict):
+            changed = False
+            main_layout = f"{NS}:shop_sections_3" if main_rows == 3 else pick_esgui_layout({"size": main_rows * 9}, main_rows, True)
+            title_map = {
+                "inventory-main-shop-title": main_layout,
+                "inventory-sellgui-title": f"{NS}:generic_{max(1, min(6, sell_rows))}",
+                "inventory-buystacks-title": f"{NS}:confirm",
+                "inventory-howmuchbuy-title": f"{NS}:confirm",
+                "inventory-howmuchsell-title": f"{NS}:confirm",
+            }
+            for k, lay in title_map.items():
+                if k in lang:
+                    lang[k] = gui_title(lay)
+                    changed = True
+            if changed:
+                write(lang_path, lang, header="# [CipiSMP v3.9] Nautical GUI inventory titles\n")
+                report.changed_files.append(f"EconomyShopGUI/LanguageFiles/{lang_name}")
 
-    src = args.plugins.resolve()
-    if not src.is_dir():
-        raise SystemExit(f"Folder tidak ditemukan: {src}")
-    dst = src if args.in_place else (args.out or src.with_name(src.name + "-cipi-patched")).resolve()
-    if dst != src:
-        dst.mkdir(parents=True, exist_ok=True)
 
+def patch_plugins(
+    src: Path,
+    dst: Path,
+    small_caps: bool = True,
+    install_hub: bool = False,
+    add_rtp_worlds: bool = False,
+) -> PatchReport:
+    """Reusable API used by both CLI and generate_gui.py (deterministic Live-Patched build)."""
+    src = src.resolve()
+    dst = dst.resolve()
+    in_place = src == dst
+    dst.mkdir(parents=True, exist_ok=True)
     report = PatchReport()
 
     def write(src_file: Path, data: dict, header: str = "") -> None:
         rel = src_file.relative_to(src)
         out_file = dst / rel
         out_file.parent.mkdir(parents=True, exist_ok=True)
-        if dst == src and src_file.is_file():
+        if in_place and src_file.is_file():
             bak = src_file.with_suffix(src_file.suffix + ".bak-cipi")
             if not bak.exists():
                 shutil.copyfile(src_file, bak)
@@ -466,19 +932,45 @@ def main() -> int:
     dm = src / "DeluxeMenus"
     es = src / "EconomyShopGUI"
     if dm.is_dir():
-        patch_deluxemenus(dm, report, write, small_caps=not args.keep_case)
+        patch_deluxemenus(
+            dm, report, write,
+            small_caps=small_caps, install_hub=install_hub, add_rtp_worlds=add_rtp_worlds,
+        )
     else:
         report.skipped.append("DeluxeMenus/ tidak ditemukan")
     if es.is_dir():
-        patch_economyshopgui(es, report, write)
+        patch_economyshopgui(es, report, write, small_caps=small_caps)
     else:
         report.skipped.append("EconomyShopGUI/ tidak ditemukan")
+    return report
 
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--plugins", required=True, type=Path, help="Folder plugins/ asli (berisi DeluxeMenus/ & EconomyShopGUI/)")
+    ap.add_argument("--out", type=Path, help="Folder output (default: <plugins>-cipi-patched)")
+    ap.add_argument("--in-place", action="store_true", help="Tulis langsung dengan backup *.bak-cipi per file")
+    ap.add_argument("--keep-case", action="store_true", help="Jangan ubah display_name/lore ke full small-caps")
+    ap.add_argument("--install-hub", action="store_true", help="Pasang & daftarkan /cipimenu dan /cipicrate di DeluxeMenus/config.yml")
+    ap.add_argument("--add-rtp-worlds", action="store_true", help="Tambahkan tombol Nether & The End di rtp.yml (slot 11 & 15)")
+    args = ap.parse_args()
+
+    src = args.plugins.resolve()
+    if not src.is_dir():
+        raise SystemExit(f"Folder tidak ditemukan: {src}")
+    dst = src if args.in_place else (args.out or src.with_name(src.name + "-cipi-patched")).resolve()
+
+    report = patch_plugins(
+        src, dst,
+        small_caps=not args.keep_case,
+        install_hub=args.install_hub,
+        add_rtp_worlds=args.add_rtp_worlds,
+    )
     summary = {
-        "output_dir": str(dst),
-        "in_place": dst == src,
-        "changed_files": report.changed_files,
-        "item_swaps": report.item_swaps,
+        "output_dir": str(dst.resolve()),
+        "in_place": dst.resolve() == src,
+        "changed_files": sorted(dict.fromkeys(report.changed_files)),
+        "item_swaps": dict(sorted(report.item_swaps.items())),
         "skipped": report.skipped,
         "warnings": report.warnings,
     }

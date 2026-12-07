@@ -1,0 +1,120 @@
+pages:
+  page1:
+    gui-rows: 3
+    items:
+      '1':
+        material: IRON_PICKAXE
+        buy: 7000
+        sell: -1.0
+        slot: 11
+        enchantments:
+        - FORTUNE:1
+        - EFFICIENCY:2
+        - UNBREAKING:1
+      '2':
+        material: IRON_AXE
+        buy: 7000
+        sell: -1.0
+        slot: 12
+        enchantments:
+        - SHARPNESS:3
+        - EFFICIENCY:2
+        - UNBREAKING:2
+      '3':
+        material: IRON_SHOVEL
+        buy: 6000
+        sell: -1.0
+        slot: 13
+        enchantments:
+        - EFFICIENCY:2
+        - UNBREAKING:2
+      '4':
+        material: IRON_SWORD
+        buy: 7000
+        sell: -1.0
+        slot: 14
+        enchantments:
+        - SHARPNESS:2
+        - UNBREAKING:2
+        - FIRE_ASPECT:2
+      '5':
+        material: IRON_HOE
+        buy: 1000
+        sell: -1.0
+        slot: 14
+        enchantments:
+        - UNBREAKING:3
+      '6':
+        material: SHEARS
+        buy: 900
+        sell: -1.0
+        slot: 15
+        enchantments:
+        - UNBREAKING:3
+      '7':
+        material: FLINT_AND_STEEL
+        buy: 1000
+        sell: -1.0
+        slot: 16
+        enchantments:
+        - UNBREAKING:3
+
+  page2:
+    gui-rows: 3
+    items:
+      '1':
+        material: FISHING_ROD
+        buy: 700
+        sell: -1.0
+        slot: 11
+        enchantments:
+        - UNBREAKING:3
+        - LURE:2
+      '2':
+        material: IRON_HELMET
+        buy: 7000
+        sell: -1.0
+        slot: 12
+        enchantments:
+        - UNBREAKING:2
+        - PROTECTION:2
+      '3':
+        material: IRON_CHESTPLATE
+        buy: 7000
+        sell: -1.0
+        slot: 13
+        enchantments:
+        - UNBREAKING:2
+        - PROTECTION:2
+      '4':
+        material: IRON_LEGGINGS
+        buy: 7000
+        sell: -1.0
+        slot: 14
+        enchantments:
+        - UNBREAKING:2
+        - PROTECTION:2
+      '5':
+        material: IRON_BOOTS
+        buy: 7000
+        sell: -1.0
+        slot: 15
+        enchantments:
+        - UNBREAKING:2
+        - PROTECTION:2
+      '6':
+        material: IRON_SWORD
+        buy: 3000
+        sell: -1.0
+        slot: 16
+        enchantments:
+        - FIRE_ASPECT:1
+        - KNOCKBACK:1
+      '7':
+        material: gold_pickaxe
+        buy: 7000
+        sell: -1.0
+        slot: 17
+        enchantments:
+        - UNBREAKING:3
+        - EFFICIENCY:5

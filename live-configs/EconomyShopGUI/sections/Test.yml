@@ -1,0 +1,21 @@
+enable: true
+slot: 11
+title: '&d✿ &5&lᴄɪᴘɪѕʜᴏᴘ &8» &2&lʙʟᴏᴋ'
+hidden: false
+sub-section: false
+display-item: false
+fill-item:
+  material: LIME_STAINED_GLASS_PANE
+  name: ' '
+nav-bar:
+  mode: INHERIT
+item:
+  material: GRASS_BLOCK
+  displayname: '&a&l✿ &a&lʙʟᴏᴋ'
+  name: '&a&l✿ &a&lʙʟᴏᴋ'
+  enchantment-glint: true
+  lore:
+  - '&8&m                    '
+  - '&7ʙᴀɴɢᴜɴ ʀᴜᴍᴀʜ ɪᴍᴘɪᴀɴᴍᴜ ♡'
+  - ''
+  - '&d▸ &fᴋʟɪᴋ ᴜɴᴛᴜᴋ ʙᴜᴋᴀ &d◂'

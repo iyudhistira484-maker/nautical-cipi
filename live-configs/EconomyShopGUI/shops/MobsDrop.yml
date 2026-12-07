@@ -1,0 +1,92 @@
+pages:
+  page1:
+    gui-rows: 3
+    items:
+      '1':
+        material: ROTTEN_FLESH
+        buy: -1
+        sell: 1
+        slot: 11
+      '2':
+        material: STRING
+        buy: -1
+        sell: 2
+        slot: 12
+      '3':
+        material: SPIDER_EYE
+        buy: -1
+        sell: 2
+        slot: 13
+      '4':
+        material: GUNPOWDER
+        buy: -1
+        sell: 3
+        slot: 14
+      '5':
+        material: ARROW
+        buy: -1
+        sell: 1
+        slot: 15
+      '6':
+        material: FEATHER
+        buy: -1
+        sell: 1
+        slot: 16
+      '7':
+        material: RABBIT_HIDE
+        buy: -1
+        sell: 2
+        slot: 17
+
+  page2:
+    gui-rows: 3
+    items:
+      '1':
+        material: RABBIT_FOOT
+        buy: -1
+        sell: 25
+        slot: 11
+      '2':
+        material: SLIME_BALL
+        buy: -1
+        sell: 8
+        slot: 12
+      '3':
+        material: MAGMA_CREAM
+        buy: -1
+        sell: 12
+        slot: 13
+      '4':
+        material: PRISMARINE_SHARD
+        buy: -1
+        sell: 8
+        slot: 14
+      '5':
+        material: PRISMARINE_CRYSTALS
+        buy: -1
+        sell: 8
+        slot: 15
+      '6':
+        material: PHANTOM_MEMBRANE
+        buy: -1
+        sell: 25
+        slot: 16
+      '7':
+        material: BLAZE_ROD
+        buy: -1
+        sell: 30
+        slot: 17
+
+  page3:
+    gui-rows: 3
+    items:
+      '1':
+        material: ENDER_PEARL
+        buy: -1
+        sell: 50
+        slot: 11
+      '2':
+        material: GHAST_TEAR
+        buy: -1
+        sell: 100
+        slot: 12

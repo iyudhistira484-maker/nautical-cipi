@@ -1,0 +1,187 @@
+menu_title: '&0☀ Statistik'
+register_command: true
+update_interval: 1
+size: 36
+open_command:
+- stats
+items:
+  header:
+    material: BOOK
+    slot: 4
+    display_name: '&#5AB5FF&lSTATISTIK KAMU'
+    lore:
+    - '&7Semua progress & pencapaianmu'
+    - '&7di server ini, dalam satu tempat!'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  border_black:
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' '
+    slots:
+    - 0
+    - 2
+    - 6
+    - 8
+    - 10
+    - 16
+    - 18
+    - 26
+    - 28
+    - 30
+    - 32
+    - 34
+  border_accent:
+    material: LIME_STAINED_GLASS_PANE
+    display_name: ' '
+    slots:
+    - 1
+    - 3
+    - 5
+    - 7
+    - 9
+    - 11
+    - 15
+    - 17
+    - 19
+    - 25
+    - 27
+    - 29
+    - 33
+    - 35
+  Playtime:
+    material: CLOCK
+    slot: 24
+    update: true
+    display_name: '&#5AB5FFWaktu Main %player_name%'
+    lore:
+    - '&8ꜱᴛᴀᴛɪꜱᴛɪᴋ'
+    - ''
+    - '&6Info:'
+    - '&fUdah berapa lama kamu'
+    - '&fmain di server ini?'
+    - ''
+    - '&#5ab5ff● &fWaktu Main: &#5AB5FF%statistic_hours_played%h %statistic_time_played:minutes%m %statistic_time_played:seconds%s'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  Deaths:
+    material: SKELETON_SKULL
+    slot: 23
+    update: true
+    display_name: '&#FFA042Kematian %player_name%'
+    lore:
+    - '&8ꜱᴛᴀᴛɪꜱᴛɪᴋ'
+    - ''
+    - '&6Info:'
+    - '&fUdah berapa kali kamu'
+    - '&fmati di server ini?'
+    - ''
+    - '&#ffa042● &fKematian: &#FFA042%statistic_deaths%'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  Kills:
+    material: NETHERITE_SWORD
+    slot: 22
+    update: true
+    display_name: '&#FF4343Kill %player_name%'
+    lore:
+    - '&8ꜱᴛᴀᴛɪꜱᴛɪᴋ'
+    - ''
+    - '&6Info:'
+    - '&fUdah berapa banyak musuh'
+    - '&fyang berhasil kamu bunuh?'
+    - ''
+    - '&#ff4343● &fKill: &#FF4343%statistic_player_kills%'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  Money:
+    material: EMERALD
+    slot: 14
+    update: true
+    display_name: '&#46FF43Uang %player_name%'
+    lore:
+    - '&8ꜱᴛᴀᴛɪꜱᴛɪᴋ'
+    - ''
+    - '&6Info:'
+    - '&fBerapa banyak uang'
+    - '&fyang kamu punya sekarang?'
+    - ''
+    - '&#46ff43● &fUang: &#46FF43$%vault_eco_balance_formatted%'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  Credits:
+    material: SUNFLOWER
+    slot: 20
+    update: true
+    display_name: '&#FFCE62Koin %player_name%'
+    lore:
+    - '&8ꜱᴛᴀᴛɪꜱᴛɪᴋ'
+    - ''
+    - '&6Info:'
+    - '&fBerapa banyak koin'
+    - '&fyang kamu punya sekarang?'
+    - ''
+    - '&#ffce60● &fKoin: &#FFCE62%coinsengine_balance_clean_coins%'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  Rank:
+    material: BELL
+    slot: 12
+    update: true
+    display_name: '&#ffd400Rank %player_name%'
+    lore:
+    - '&8ꜱᴛᴀᴛɪꜱᴛɪᴋ'
+    - ''
+    - '&6Info:'
+    - '&fRank apa yang lagi'
+    - '&fkamu pakai sekarang?'
+    - ''
+    - '&#ffd400● &fRank: &r%vault_prefix%'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  shards:
+    material: AMETHYST_SHARD
+    slot: 21
+    update: true
+    display_name: '&#ff54b1Shard %player_name%'
+    lore:
+    - '&8ꜱᴛᴀᴛɪꜱᴛɪᴋ'
+    - ''
+    - '&6Info:'
+    - '&fBerapa banyak shard'
+    - '&fyang kamu punya sekarang?'
+    - ''
+    - '&#ff54b1● &fShard: &#ff54b1%coinsengine_balance_raw_shards%'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  hearts:
+    material: RED_DYE
+    slot: 13
+    update: true
+    display_name: '&#ff0000Hati %player_name%'
+    lore:
+    - '&8ꜱᴛᴀᴛɪꜱᴛɪᴋ'
+    - ''
+    - '&6Info:'
+    - '&fBerapa banyak hati'
+    - '&fyang kamu punya sekarang?'
+    - ''
+    - '&#ff0000● &fHati: &#FF0000%lifesteal_hearts%'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  back:
+    material: BARRIER
+    slot: 31
+    display_name: '&c&lᴛᴜᴛᴜᴘ'
+    lore:
+    - '&7Klik buat nutup menu ini'
+    left_click_commands:
+    - '[close]'

@@ -1,0 +1,195 @@
+pages:
+  page1:
+    gui-rows: 3
+    items:
+      '1':
+        material: BEACON
+        buy: 25000.0
+        sell: -1.0
+        slot: 11
+      '2':
+        material: ENDER_CHEST
+        buy: 450.0
+        sell: 270.0
+        slot: 12
+      '3':
+        material: OMINOUS_BOTTLE
+        buy: 1500.0
+        sell: -1.0
+        slot: 13
+      '4':
+        material: MILK_BUCKET
+        buy: 65.0
+        sell: -1.0
+        slot: 14
+      '5':
+        material: CAKE
+        buy: 750.0
+        sell: -1.0
+        slot: 15
+      '6':
+        material: CANDLE
+        buy: 1450.0
+        sell: 870.0
+        slot: 16
+      '7':
+        material: SUSPICIOUS_STEW
+        buy: 25.0
+        sell: -1.0
+        slot: 17
+
+  page2:
+    gui-rows: 3
+    items:
+      '1':
+        material: SPLASH_POTION
+        buy: 100.0
+        sell: 60.0
+        slot: 11
+        potiontypes:
+        - STRONG_STRENGTH
+      '2':
+        material: NETHERITE_UPGRADE_SMITHING_TEMPLATE
+        buy: 45000.0
+        sell: -1.0
+        slot: 12
+      '3':
+        material: BUNDLE
+        buy: 50.0
+        sell: -1.0
+        slot: 13
+      '4':
+        material: LAVA_BUCKET
+        buy: -1
+        sell: -1
+        slot: 14
+      '5':
+        material: WATER_BUCKET
+        buy: 30.0
+        sell: 18.0
+        slot: 15
+      '6':
+        material: ENDER_EYE
+        buy: 35.0
+        sell: -1.0
+        slot: 16
+      '7':
+        material: CAMPFIRE
+        buy: 100.0
+        sell: -1.0
+        slot: 17
+
+  page3:
+    gui-rows: 3
+    items:
+      '1':
+        material: EYE_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 500.0
+        sell: -1.0
+        slot: 11
+      '2':
+        material: VEX_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 45000.0
+        sell: -1.0
+        slot: 12
+      '3':
+        material: FLOW_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 3500.0
+        sell: -1.0
+        slot: 13
+      '4':
+        material: SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 3500.0
+        sell: -1.0
+        slot: 14
+      '5':
+        material: SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE
+        buy: 75000.0
+        sell: -1.0
+        slot: 15
+      '6':
+        material: AXOLOTL_BUCKET
+        buy: 3500.0
+        sell: 900.0
+        slot: 16
+      '7':
+        material: WOLF_ARMOR
+        buy: 100.0
+        sell: -1.0
+        slot: 17
+
+  page4:
+    gui-rows: 3
+    items:
+      '1':
+        duration: 1
+        material: FIREWORK_ROCKET
+        buy: 15.0
+        sell: -1.0
+        slot: 11
+      '2':
+        duration: 2
+        material: FIREWORK_ROCKET
+        buy: 30.0
+        sell: -1.0
+        slot: 12
+      '3':
+        duration: 3
+        material: FIREWORK_ROCKET
+        buy: 45.0
+        sell: -1.0
+        slot: 13
+      '4':
+        material: NAUTILUS_SHELL
+        buy: 30.0
+        sell: 18.0
+        slot: 14
+      '5':
+        material: HEART_OF_THE_SEA
+        buy: 350.0
+        sell: -1.0
+        slot: 15
+      '6':
+        material: SHULKER_SHELL
+        buy: 1250.0
+        sell: -1.0
+        slot: 16
+      '7':
+        material: MUSIC_DISC_PIGSTEP
+        buy: 15000.0
+        sell: 9000.0
+        slot: 17
+
+  page5:
+    gui-rows: 3
+    items:
+      '1':
+        material: SPLASH_POTION
+        buy: 100.0
+        sell: -1.0
+        slot: 11
+        potiontypes:
+        - STRONG_SWIFTNESS
+      '2':
+        material: SPLASH_POTION
+        buy: 150.0
+        sell: -1.0
+        slot: 12
+        potiontypes:
+        - LONG_INVISIBILITY
+      '3':
+        material: BREEZE_ROD
+        buy: 30.0
+        sell: -1.0
+        slot: 13
+      '4':
+        material: BELL
+        buy: 1500.0
+        sell: 900.0
+        slot: 14
+      '5':
+        material: VILLAGER_SPAWN_EGG
+        displayname: '&aᴠɪʟʟᴀɢᴇʀ'
+        buy: 5000
+        sell: 3000
+        slot: 15

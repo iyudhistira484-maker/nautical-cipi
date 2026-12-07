@@ -1,0 +1,21 @@
+enable: true
+slot: 17
+title: '&d✿ &5&lᴄɪᴘɪѕʜᴏᴘ &8» &5&lʟᴀɪɴ-ʟᴀɪɴ'
+hidden: false
+sub-section: false
+display-item: false
+fill-item:
+  material: PURPLE_STAINED_GLASS_PANE
+  name: ' '
+nav-bar:
+  mode: INHERIT
+item:
+  material: ender_chest
+  displayname: '&5&l✿ &5&lʟᴀɪɴ-ʟᴀɪɴ'
+  name: '&5&l✿ &5&lʟᴀɪɴ-ʟᴀɪɴ'
+  enchantment-glint: true
+  lore:
+  - '&8&m                    '
+  - '&7ʙᴀʀᴀɴɢ ʟᴜᴄᴜ ѕᴇʀʙᴀ ᴀᴅᴀ ♡'
+  - ''
+  - '&d▸ &fᴋʟɪᴋ ᴜɴᴛᴜᴋ ʙᴜᴋᴀ &d◂'

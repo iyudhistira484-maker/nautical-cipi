@@ -1,0 +1,427 @@
+#=========================================================
+# ᴄɪᴘɪ ꜱᴍᴘ ᴋᴇʏ ꜱʜᴏᴘ - DeluxeMenus 1.14.1
+# File : plugins/DeluxeMenus/gui_menus/shopkey.yml
+# Buka : /shopkey atau /keyshop
+# Layout 45 slot: atas = lihat hadiah, tengah = beli 1, bawah = beli x10
+#=========================================================
+menu_title: '&d✿ &5&lᴄɪᴘɪ ꜱᴍᴘ &8» &d&lᴋᴇʏ ꜱʜᴏᴘ'
+open_command:
+- shopkey
+- keyshop
+register_command: true
+size: 45
+update_interval: 2
+items:
+  title:
+    material: ENDER_CHEST
+    slot: 4
+    update: true
+    display_name: '&d✿ &5&lᴄɪᴘɪ ꜱᴍᴘ &8» &d&lᴋᴇʏ ꜱʜᴏᴘ &d✿'
+    lore:
+    - '&8&m                          '
+    - '&7ꜱᴀʟᴅᴏᴍᴜ &8» &a%vault_eco_balance_commas%'
+    - '&8&m                          '
+    - '&d▸ &fᴋʟɪᴋ ᴋᴜɴᴄɪ ʙᴜᴀᴛ ʙᴇʟɪ 1'
+    - '&d▸ &fᴛᴏᴍʙᴏʟ ʙᴀᴡᴀʜ ʙᴜᴀᴛ ʙᴇʟɪ x10'
+    - '&d▸ &fᴛᴏᴍʙᴏʟ ᴀᴛᴀꜱ ʙᴜᴀᴛ ʟɪʜᴀᴛ ʜᴀᴅɪᴀʜ'
+  key_common:
+    material: LIME_CANDLE
+    slot: 20
+    update: true
+    display_name: '&a&l✿ &fᴄᴏᴍᴍᴏɴ ᴋᴇʏ &a&l✿'
+    lore:
+    - '&8&m                          '
+    - '&7ʜᴀʀɢᴀ 1 ᴋᴇʏ &8» &a1.500'
+    - '&7ʜᴀʀɢᴀ 10 ᴋᴇʏ &8» &a15.000'
+    - '&8&m                          '
+    - '&7ᴋᴇʏ ᴋᴀᴍᴜ &8» &a&l%excellentcrates_key_balance_common%'
+    - '&8&m                          '
+    - '&a▸ &fᴋʟɪᴋ ᴋɪʀɪ &8» &7ʙᴇʟɪ 1'
+    - '&a▸ &fꜱʜɪꜰᴛ + ᴋʟɪᴋ ᴋɪʀɪ &8» &7ʙᴇʟɪ 10'
+    - '&a▸ &fᴋʟɪᴋ ᴋᴀɴᴀɴ &8» &7ʟɪʜᴀᴛ ʜᴀᴅɪᴀʜ'
+    left_click_requirement:
+      requirements:
+        has_money:
+          type: has money
+          amount: 1500
+          deny_commands:
+          - '[message] &c✿ ᴜᴀɴɢᴍᴜ ᴋᴜʀᴀɴɢ &f1.500 &cʙᴜᴀᴛ ʙᴇʟɪ 1 ᴋᴇʏ ᴄᴏᴍᴍᴏɴ.'
+    left_click_commands:
+    - '[console] cratekey give %player_name% common 1'
+    - '[console] eco take %player_name% 1500'
+    - '[message] &a✿ &fʙᴇʀʜᴀꜱɪʟ ʙᴇʟɪ &d1 &fᴋᴇʏ &aᴄᴏᴍᴍᴏɴ&f!'
+    - '[refresh]'
+    shift_left_click_requirement:
+      requirements:
+        has_money:
+          type: has money
+          amount: 15000
+          deny_commands:
+          - '[message] &c✿ ᴜᴀɴɢᴍᴜ ᴋᴜʀᴀɴɢ &f15.000 &cʙᴜᴀᴛ ʙᴇʟɪ 10 ᴋᴇʏ ᴄᴏᴍᴍᴏɴ.'
+    shift_left_click_commands:
+    - '[console] cratekey give %player_name% common 10'
+    - '[console] eco take %player_name% 15000'
+    - '[message] &a✿ &fʙᴇʀʜᴀꜱɪʟ ʙᴇʟɪ &d10 &fᴋᴇʏ &aᴄᴏᴍᴍᴏɴ&f!'
+    - '[refresh]'
+    right_click_commands:
+    - '[console] crates preview common %player_name%'
+    - '[close]'
+  preview_common:
+    material: BOOK
+    slot: 11
+    display_name: '&a&l✿ &fʟɪʜᴀᴛ ʜᴀᴅɪᴀʜ'
+    lore:
+    - '&7ɪꜱɪ ᴄʀᴀᴛᴇ &aᴄᴏᴍᴍᴏɴ'
+    - '&a▸ &fᴋʟɪᴋ ʙᴜᴀᴛ ʙᴜᴋᴀ ᴅᴀꜰᴛᴀʀ'
+    click_commands:
+    - '[console] crates preview common %player_name%'
+    - '[close]'
+  buy10_common:
+    material: LIME_CANDLE
+    slot: 29
+    amount: 10
+    update: true
+    display_name: '&a&l✿ &fʙᴇʟɪ x10 &a&l✿'
+    lore:
+    - '&7ʜᴀʀɢᴀ &8» &a15.000'
+    - '&7ᴋᴇʏ &aᴄᴏᴍᴍᴏɴ &7x10'
+    - '&a▸ &fᴋʟɪᴋ ʙᴜᴀᴛ ʙᴇʟɪ'
+    click_requirement:
+      requirements:
+        has_money:
+          type: has money
+          amount: 15000
+          deny_commands:
+          - '[message] &c✿ ᴜᴀɴɢᴍᴜ ᴋᴜʀᴀɴɢ &f15.000 &cʙᴜᴀᴛ ʙᴇʟɪ 10 ᴋᴇʏ ᴄᴏᴍᴍᴏɴ.'
+    click_commands:
+    - '[console] cratekey give %player_name% common 10'
+    - '[console] eco take %player_name% 15000'
+    - '[message] &a✿ &fʙᴇʀʜᴀꜱɪʟ ʙᴇʟɪ &d10 &fᴋᴇʏ &aᴄᴏᴍᴍᴏɴ&f!'
+    - '[refresh]'
+  key_crimson:
+    material: RED_CANDLE
+    slot: 21
+    update: true
+    display_name: '&c&l✿ &fᴄʀɪᴍꜱᴏɴ ᴋᴇʏ &c&l✿'
+    lore:
+    - '&8&m                          '
+    - '&7ʜᴀʀɢᴀ 1 ᴋᴇʏ &8» &c6.000'
+    - '&7ʜᴀʀɢᴀ 10 ᴋᴇʏ &8» &c60.000'
+    - '&8&m                          '
+    - '&7ᴋᴇʏ ᴋᴀᴍᴜ &8» &c&l%excellentcrates_key_balance_crimson%'
+    - '&8&m                          '
+    - '&c▸ &fᴋʟɪᴋ ᴋɪʀɪ &8» &7ʙᴇʟɪ 1'
+    - '&c▸ &fꜱʜɪꜰᴛ + ᴋʟɪᴋ ᴋɪʀɪ &8» &7ʙᴇʟɪ 10'
+    - '&c▸ &fᴋʟɪᴋ ᴋᴀɴᴀɴ &8» &7ʟɪʜᴀᴛ ʜᴀᴅɪᴀʜ'
+    left_click_requirement:
+      requirements:
+        has_money:
+          type: has money
+          amount: 6000
+          deny_commands:
+          - '[message] &c✿ ᴜᴀɴɢᴍᴜ ᴋᴜʀᴀɴɢ &f6.000 &cʙᴜᴀᴛ ʙᴇʟɪ 1 ᴋᴇʏ ᴄʀɪᴍꜱᴏɴ.'
+    left_click_commands:
+    - '[console] cratekey give %player_name% crimson 1'
+    - '[console] eco take %player_name% 6000'
+    - '[message] &c✿ &fʙᴇʀʜᴀꜱɪʟ ʙᴇʟɪ &d1 &fᴋᴇʏ &cᴄʀɪᴍꜱᴏɴ&f!'
+    - '[refresh]'
+    shift_left_click_requirement:
+      requirements:
+        has_money:
+          type: has money
+          amount: 60000
+          deny_commands:
+          - '[message] &c✿ ᴜᴀɴɢᴍᴜ ᴋᴜʀᴀɴɢ &f60.000 &cʙᴜᴀᴛ ʙᴇʟɪ 10 ᴋᴇʏ ᴄʀɪᴍꜱᴏɴ.'
+    shift_left_click_commands:
+    - '[console] cratekey give %player_name% crimson 10'
+    - '[console] eco take %player_name% 60000'
+    - '[message] &c✿ &fʙᴇʀʜᴀꜱɪʟ ʙᴇʟɪ &d10 &fᴋᴇʏ &cᴄʀɪᴍꜱᴏɴ&f!'
+    - '[refresh]'
+    right_click_commands:
+    - '[console] crates preview crimson %player_name%'
+    - '[close]'
+  preview_crimson:
+    material: BOOK
+    slot: 12
+    display_name: '&c&l✿ &fʟɪʜᴀᴛ ʜᴀᴅɪᴀʜ'
+    lore:
+    - '&7ɪꜱɪ ᴄʀᴀᴛᴇ &cᴄʀɪᴍꜱᴏɴ'
+    - '&c▸ &fᴋʟɪᴋ ʙᴜᴀᴛ ʙᴜᴋᴀ ᴅᴀꜰᴛᴀʀ'
+    click_commands:
+    - '[console] crates preview crimson %player_name%'
+    - '[close]'
+  buy10_crimson:
+    material: RED_CANDLE
+    slot: 30
+    amount: 10
+    update: true
+    display_name: '&c&l✿ &fʙᴇʟɪ x10 &c&l✿'
+    lore:
+    - '&7ʜᴀʀɢᴀ &8» &c60.000'
+    - '&7ᴋᴇʏ &cᴄʀɪᴍꜱᴏɴ &7x10'
+    - '&c▸ &fᴋʟɪᴋ ʙᴜᴀᴛ ʙᴇʟɪ'
+    click_requirement:
+      requirements:
+        has_money:
+          type: has money
+          amount: 60000
+          deny_commands:
+          - '[message] &c✿ ᴜᴀɴɢᴍᴜ ᴋᴜʀᴀɴɢ &f60.000 &cʙᴜᴀᴛ ʙᴇʟɪ 10 ᴋᴇʏ ᴄʀɪᴍꜱᴏɴ.'
+    click_commands:
+    - '[console] cratekey give %player_name% crimson 10'
+    - '[console] eco take %player_name% 60000'
+    - '[message] &c✿ &fʙᴇʀʜᴀꜱɪʟ ʙᴇʟɪ &d10 &fᴋᴇʏ &cᴄʀɪᴍꜱᴏɴ&f!'
+    - '[refresh]'
+  key_gold:
+    material: GOLD_INGOT
+    slot: 22
+    update: true
+    display_name: '&6&l✿ &fɢᴏʟᴅ ᴋᴇʏ &6&l✿'
+    lore:
+    - '&8&m                          '
+    - '&7ʜᴀʀɢᴀ 1 ᴋᴇʏ &8» &620.000'
+    - '&7ʜᴀʀɢᴀ 10 ᴋᴇʏ &8» &6200.000'
+    - '&8&m                          '
+    - '&7ᴋᴇʏ ᴋᴀᴍᴜ &8» &6&l%excellentcrates_key_balance_gold%'
+    - '&8&m                          '
+    - '&6▸ &fᴋʟɪᴋ ᴋɪʀɪ &8» &7ʙᴇʟɪ 1'
+    - '&6▸ &fꜱʜɪꜰᴛ + ᴋʟɪᴋ ᴋɪʀɪ &8» &7ʙᴇʟɪ 10'
+    - '&6▸ &fᴋʟɪᴋ ᴋᴀɴᴀɴ &8» &7ʟɪʜᴀᴛ ʜᴀᴅɪᴀʜ'
+    left_click_requirement:
+      requirements:
+        has_money:
+          type: has money
+          amount: 20000
+          deny_commands:
+          - '[message] &c✿ ᴜᴀɴɢᴍᴜ ᴋᴜʀᴀɴɢ &f20.000 &cʙᴜᴀᴛ ʙᴇʟɪ 1 ᴋᴇʏ ɢᴏʟᴅ.'
+    left_click_commands:
+    - '[console] cratekey give %player_name% gold 1'
+    - '[console] eco take %player_name% 20000'
+    - '[message] &6✿ &fʙᴇʀʜᴀꜱɪʟ ʙᴇʟɪ &d1 &fᴋᴇʏ &6ɢᴏʟᴅ&f!'
+    - '[refresh]'
+    shift_left_click_requirement:
+      requirements:
+        has_money:
+          type: has money
+          amount: 200000
+          deny_commands:
+          - '[message] &c✿ ᴜᴀɴɢᴍᴜ ᴋᴜʀᴀɴɢ &f200.000 &cʙᴜᴀᴛ ʙᴇʟɪ 10 ᴋᴇʏ ɢᴏʟᴅ.'
+    shift_left_click_commands:
+    - '[console] cratekey give %player_name% gold 10'
+    - '[console] eco take %player_name% 200000'
+    - '[message] &6✿ &fʙᴇʀʜᴀꜱɪʟ ʙᴇʟɪ &d10 &fᴋᴇʏ &6ɢᴏʟᴅ&f!'
+    - '[refresh]'
+    right_click_commands:
+    - '[console] crates preview gold %player_name%'
+    - '[close]'
+  preview_gold:
+    material: BOOK
+    slot: 13
+    display_name: '&6&l✿ &fʟɪʜᴀᴛ ʜᴀᴅɪᴀʜ'
+    lore:
+    - '&7ɪꜱɪ ᴄʀᴀᴛᴇ &6ɢᴏʟᴅ'
+    - '&6▸ &fᴋʟɪᴋ ʙᴜᴀᴛ ʙᴜᴋᴀ ᴅᴀꜰᴛᴀʀ'
+    click_commands:
+    - '[console] crates preview gold %player_name%'
+    - '[close]'
+  buy10_gold:
+    material: GOLD_INGOT
+    slot: 31
+    amount: 10
+    update: true
+    display_name: '&6&l✿ &fʙᴇʟɪ x10 &6&l✿'
+    lore:
+    - '&7ʜᴀʀɢᴀ &8» &6200.000'
+    - '&7ᴋᴇʏ &6ɢᴏʟᴅ &7x10'
+    - '&6▸ &fᴋʟɪᴋ ʙᴜᴀᴛ ʙᴇʟɪ'
+    click_requirement:
+      requirements:
+        has_money:
+          type: has money
+          amount: 200000
+          deny_commands:
+          - '[message] &c✿ ᴜᴀɴɢᴍᴜ ᴋᴜʀᴀɴɢ &f200.000 &cʙᴜᴀᴛ ʙᴇʟɪ 10 ᴋᴇʏ ɢᴏʟᴅ.'
+    click_commands:
+    - '[console] cratekey give %player_name% gold 10'
+    - '[console] eco take %player_name% 200000'
+    - '[message] &6✿ &fʙᴇʀʜᴀꜱɪʟ ʙᴇʟɪ &d10 &fᴋᴇʏ &6ɢᴏʟᴅ&f!'
+    - '[refresh]'
+  key_prime:
+    material: DIAMOND
+    slot: 23
+    update: true
+    display_name: '&b&l✿ &fᴘʀɪᴍᴇ ᴋᴇʏ &b&l✿'
+    lore:
+    - '&8&m                          '
+    - '&7ʜᴀʀɢᴀ 1 ᴋᴇʏ &8» &b45.000'
+    - '&7ʜᴀʀɢᴀ 10 ᴋᴇʏ &8» &b450.000'
+    - '&8&m                          '
+    - '&7ᴋᴇʏ ᴋᴀᴍᴜ &8» &b&l%excellentcrates_key_balance_prime%'
+    - '&8&m                          '
+    - '&b▸ &fᴋʟɪᴋ ᴋɪʀɪ &8» &7ʙᴇʟɪ 1'
+    - '&b▸ &fꜱʜɪꜰᴛ + ᴋʟɪᴋ ᴋɪʀɪ &8» &7ʙᴇʟɪ 10'
+    - '&b▸ &fᴋʟɪᴋ ᴋᴀɴᴀɴ &8» &7ʟɪʜᴀᴛ ʜᴀᴅɪᴀʜ'
+    left_click_requirement:
+      requirements:
+        has_money:
+          type: has money
+          amount: 45000
+          deny_commands:
+          - '[message] &c✿ ᴜᴀɴɢᴍᴜ ᴋᴜʀᴀɴɢ &f45.000 &cʙᴜᴀᴛ ʙᴇʟɪ 1 ᴋᴇʏ ᴘʀɪᴍᴇ.'
+    left_click_commands:
+    - '[console] cratekey give %player_name% prime 1'
+    - '[console] eco take %player_name% 45000'
+    - '[message] &b✿ &fʙᴇʀʜᴀꜱɪʟ ʙᴇʟɪ &d1 &fᴋᴇʏ &bᴘʀɪᴍᴇ&f!'
+    - '[refresh]'
+    shift_left_click_requirement:
+      requirements:
+        has_money:
+          type: has money
+          amount: 450000
+          deny_commands:
+          - '[message] &c✿ ᴜᴀɴɢᴍᴜ ᴋᴜʀᴀɴɢ &f450.000 &cʙᴜᴀᴛ ʙᴇʟɪ 10 ᴋᴇʏ ᴘʀɪᴍᴇ.'
+    shift_left_click_commands:
+    - '[console] cratekey give %player_name% prime 10'
+    - '[console] eco take %player_name% 450000'
+    - '[message] &b✿ &fʙᴇʀʜᴀꜱɪʟ ʙᴇʟɪ &d10 &fᴋᴇʏ &bᴘʀɪᴍᴇ&f!'
+    - '[refresh]'
+    right_click_commands:
+    - '[console] crates preview prime %player_name%'
+    - '[close]'
+  preview_prime:
+    material: BOOK
+    slot: 14
+    display_name: '&b&l✿ &fʟɪʜᴀᴛ ʜᴀᴅɪᴀʜ'
+    lore:
+    - '&7ɪꜱɪ ᴄʀᴀᴛᴇ &bᴘʀɪᴍᴇ'
+    - '&b▸ &fᴋʟɪᴋ ʙᴜᴀᴛ ʙᴜᴋᴀ ᴅᴀꜰᴛᴀʀ'
+    click_commands:
+    - '[console] crates preview prime %player_name%'
+    - '[close]'
+  buy10_prime:
+    material: DIAMOND
+    slot: 32
+    amount: 10
+    update: true
+    display_name: '&b&l✿ &fʙᴇʟɪ x10 &b&l✿'
+    lore:
+    - '&7ʜᴀʀɢᴀ &8» &b450.000'
+    - '&7ᴋᴇʏ &bᴘʀɪᴍᴇ &7x10'
+    - '&b▸ &fᴋʟɪᴋ ʙᴜᴀᴛ ʙᴇʟɪ'
+    click_requirement:
+      requirements:
+        has_money:
+          type: has money
+          amount: 450000
+          deny_commands:
+          - '[message] &c✿ ᴜᴀɴɢᴍᴜ ᴋᴜʀᴀɴɢ &f450.000 &cʙᴜᴀᴛ ʙᴇʟɪ 10 ᴋᴇʏ ᴘʀɪᴍᴇ.'
+    click_commands:
+    - '[console] cratekey give %player_name% prime 10'
+    - '[console] eco take %player_name% 450000'
+    - '[message] &b✿ &fʙᴇʀʜᴀꜱɪʟ ʙᴇʟɪ &d10 &fᴋᴇʏ &bᴘʀɪᴍᴇ&f!'
+    - '[refresh]'
+  key_amethyst:
+    material: AMETHYST_SHARD
+    slot: 24
+    update: true
+    display_name: '&d&l✿ &fᴀᴍᴇᴛʜʏꜱᴛ ᴋᴇʏ &d&l✿'
+    lore:
+    - '&8&m                          '
+    - '&7ʜᴀʀɢᴀ 1 ᴋᴇʏ &8» &d120.000'
+    - '&7ʜᴀʀɢᴀ 10 ᴋᴇʏ &8» &d1.200.000'
+    - '&8&m                          '
+    - '&7ᴋᴇʏ ᴋᴀᴍᴜ &8» &d&l%excellentcrates_key_balance_amethyst%'
+    - '&8&m                          '
+    - '&d▸ &fᴋʟɪᴋ ᴋɪʀɪ &8» &7ʙᴇʟɪ 1'
+    - '&d▸ &fꜱʜɪꜰᴛ + ᴋʟɪᴋ ᴋɪʀɪ &8» &7ʙᴇʟɪ 10'
+    - '&d▸ &fᴋʟɪᴋ ᴋᴀɴᴀɴ &8» &7ʟɪʜᴀᴛ ʜᴀᴅɪᴀʜ'
+    left_click_requirement:
+      requirements:
+        has_money:
+          type: has money
+          amount: 120000
+          deny_commands:
+          - '[message] &c✿ ᴜᴀɴɢᴍᴜ ᴋᴜʀᴀɴɢ &f120.000 &cʙᴜᴀᴛ ʙᴇʟɪ 1 ᴋᴇʏ ᴀᴍᴇᴛʜʏꜱᴛ.'
+    left_click_commands:
+    - '[console] cratekey give %player_name% amethyst 1'
+    - '[console] eco take %player_name% 120000'
+    - '[message] &d✿ &fʙᴇʀʜᴀꜱɪʟ ʙᴇʟɪ &d1 &fᴋᴇʏ &dᴀᴍᴇᴛʜʏꜱᴛ&f!'
+    - '[refresh]'
+    shift_left_click_requirement:
+      requirements:
+        has_money:
+          type: has money
+          amount: 1200000
+          deny_commands:
+          - '[message] &c✿ ᴜᴀɴɢᴍᴜ ᴋᴜʀᴀɴɢ &f1.200.000 &cʙᴜᴀᴛ ʙᴇʟɪ 10 ᴋᴇʏ ᴀᴍᴇᴛʜʏꜱᴛ.'
+    shift_left_click_commands:
+    - '[console] cratekey give %player_name% amethyst 10'
+    - '[console] eco take %player_name% 1200000'
+    - '[message] &d✿ &fʙᴇʀʜᴀꜱɪʟ ʙᴇʟɪ &d10 &fᴋᴇʏ &dᴀᴍᴇᴛʜʏꜱᴛ&f!'
+    - '[refresh]'
+    right_click_commands:
+    - '[console] crates preview amethyst %player_name%'
+    - '[close]'
+  preview_amethyst:
+    material: BOOK
+    slot: 15
+    display_name: '&d&l✿ &fʟɪʜᴀᴛ ʜᴀᴅɪᴀʜ'
+    lore:
+    - '&7ɪꜱɪ ᴄʀᴀᴛᴇ &dᴀᴍᴇᴛʜʏꜱᴛ'
+    - '&d▸ &fᴋʟɪᴋ ʙᴜᴀᴛ ʙᴜᴋᴀ ᴅᴀꜰᴛᴀʀ'
+    click_commands:
+    - '[console] crates preview amethyst %player_name%'
+    - '[close]'
+  buy10_amethyst:
+    material: AMETHYST_SHARD
+    slot: 33
+    amount: 10
+    update: true
+    display_name: '&d&l✿ &fʙᴇʟɪ x10 &d&l✿'
+    lore:
+    - '&7ʜᴀʀɢᴀ &8» &d1.200.000'
+    - '&7ᴋᴇʏ &dᴀᴍᴇᴛʜʏꜱᴛ &7x10'
+    - '&d▸ &fᴋʟɪᴋ ʙᴜᴀᴛ ʙᴇʟɪ'
+    click_requirement:
+      requirements:
+        has_money:
+          type: has money
+          amount: 1200000
+          deny_commands:
+          - '[message] &c✿ ᴜᴀɴɢᴍᴜ ᴋᴜʀᴀɴɢ &f1.200.000 &cʙᴜᴀᴛ ʙᴇʟɪ 10 ᴋᴇʏ ᴀᴍᴇᴛʜʏꜱᴛ.'
+    click_commands:
+    - '[console] cratekey give %player_name% amethyst 10'
+    - '[console] eco take %player_name% 1200000'
+    - '[message] &d✿ &fʙᴇʀʜᴀꜱɪʟ ʙᴇʟɪ &d10 &fᴋᴇʏ &dᴀᴍᴇᴛʜʏꜱᴛ&f!'
+    - '[refresh]'
+  close:
+    material: BARRIER
+    slot: 40
+    display_name: '&c✿ &fᴛᴜᴛᴜᴘ'
+    lore:
+    - '&7ᴋʟɪᴋ ʙᴜᴀᴛ ɴᴜᴛᴜᴘ ᴍᴇɴᴜ'
+    click_commands:
+    - '[close]'
+  inner:
+    material: PINK_STAINED_GLASS_PANE
+    display_name: ' '
+    slots:
+    - 10
+    - 16
+    - 19
+    - 25
+    - 28
+    - 34
+  ring:
+    material: MAGENTA_STAINED_GLASS_PANE
+    display_name: ' '
+    slots:
+    - 0-3
+    - 5-9
+    - 17
+    - 18
+    - 26
+    - 27
+    - 35
+    - 36-39
+    - 41-44

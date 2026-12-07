@@ -1,0 +1,124 @@
+open_command: warps
+register_command: true
+size: 27
+menu_title: '&0☀ Warps'
+items:
+  header:
+    material: COMPASS
+    slot: 4
+    display_name: '&#ffeb14&lWARPS SERVER'
+    lore:
+    - '&7Pilih tujuan teleport'
+    - '&7favoritmu di bawah ini!'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  border_black:
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' '
+    slots:
+    - 0
+    - 2
+    - 6
+    - 8
+    - 18
+    - 20
+    - 24
+    - 26
+  border_accent:
+    material: YELLOW_STAINED_GLASS_PANE
+    display_name: ' '
+    slots:
+    - 1
+    - 3
+    - 5
+    - 7
+    - 9
+    - 11
+    - 13
+    - 15
+    - 17
+    - 19
+    - 21
+    - 23
+    - 25
+  crates:
+    material: YELLOW_SHULKER_BOX
+    slot: 10
+    display_name: '&#ffeb14&lCRATES'
+    lore:
+    - '&8ᴡᴀʀᴘ ꜱᴇʀᴠᴇʀ'
+    - ''
+    - '&#ff7100Info:'
+    - '&fAdu keberuntungan buka crate'
+    - '&fdan bawa pulang hadiah kece!'
+    - ''
+    - '&e➠ &l&nKLIK&e ᴜɴᴛᴜᴋ ᴛᴇʟᴇᴘᴏʀᴛ'
+    left_click_commands:
+    - '[player] warp crates'
+    - '[close]'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  pvp_arena:
+    material: NETHERITE_SWORD
+    slot: 12
+    display_name: '&#F81342&lPVP ARENA'
+    lore:
+    - '&8ᴡᴀʀᴘ ꜱᴇʀᴠᴇʀ'
+    - ''
+    - '&#ff7100Info:'
+    - '&fAdu jago di PvP Arena'
+    - '&fdan sikat loot-nya!'
+    - ''
+    - '&e➠ &l&nKLIK&e ᴜɴᴛᴜᴋ ᴛᴇʟᴇᴘᴏʀᴛ'
+    left_click_commands:
+    - '[player] warp arena'
+    - '[close]'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  afk:
+    material: LIGHT_BLUE_BED
+    slot: 14
+    display_name: '&#00DFF7&lAFK ZONE'
+    lore:
+    - '&8ᴡᴀʀᴘ ꜱᴇʀᴠᴇʀ'
+    - ''
+    - '&#ff7100Info:'
+    - '&fSambil AFK, kamu bisa dapetin'
+    - '&fhadiah & shard gratis lho!'
+    - ''
+    - '&e➠ &l&nKLIK&e ᴜɴᴛᴜᴋ ᴛᴇʟᴇᴘᴏʀᴛ'
+    left_click_commands:
+    - '[player] warp afk'
+    - '[close]'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  leaderboard:
+    material: OAK_HANGING_SIGN
+    slot: 16
+    display_name: '&#ffd400&lLEADERBOARDS'
+    lore:
+    - '&8ᴡᴀʀᴘ ꜱᴇʀᴠᴇʀ'
+    - ''
+    - '&#ff7100Info:'
+    - '&fLihat siapa aja pemain'
+    - '&fpaling top di server Lifesteal ini!'
+    - ''
+    - '&e➠ &l&nKLIK&e ᴜɴᴛᴜᴋ ᴛᴇʟᴇᴘᴏʀᴛ'
+    left_click_commands:
+    - '[player] warp leaderboard'
+    - '[close]'
+    enchantment_glint_override: true
+    item_flags:
+    - HIDE_ENCHANTS
+  back:
+    material: BARRIER
+    slot: 22
+    display_name: '&c&lᴛᴜᴛᴜᴘ'
+    lore:
+    - '&7Klik buat nutup menu ini'
+    left_click_commands:
+    - '[close]'

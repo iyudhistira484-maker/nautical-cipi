@@ -47,5 +47,11 @@ def to_small_caps(text: str) -> str:
 
 
 def has_plain_ascii_letters(text: str) -> bool:
-    """True if any ASCII A-Z/a-z remains outside color codes and placeholders."""
-    return any("A" <= ch <= "Z" or "a" <= ch <= "z" for ch in _PROTECTED_RE.sub("", text))
+    """True if any unconverted ASCII letter remains outside color codes & placeholders.
+
+    Lowercase 'x' is excluded because Unicode has no small-capital X (SMALL_CAPS_MAP['x']=='x').
+    """
+    return any(
+        "A" <= ch <= "Z" or ("a" <= ch <= "z" and ch != "x")
+        for ch in _PROTECTED_RE.sub("", text)
+    )

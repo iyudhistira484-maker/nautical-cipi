@@ -1,0 +1,21 @@
+enable: true
+slot: 15
+title: '&d✿ &5&lᴄɪᴘɪѕʜᴏᴘ &8» &2&lᴘᴇʀᴛᴀɴɪᴀɴ'
+hidden: false
+sub-section: false
+display-item: false
+fill-item:
+  material: YELLOW_STAINED_GLASS_PANE
+  name: ' '
+nav-bar:
+  mode: INHERIT
+item:
+  material: SUGAR_CANE
+  displayname: '&e&l✿ &e&lᴘᴇʀᴛᴀɴɪᴀɴ'
+  name: '&e&l✿ &e&lᴘᴇʀᴛᴀɴɪᴀɴ'
+  enchantment-glint: true
+  lore:
+  - '&8&m                    '
+  - '&7ʙɪʙɪᴛ, ᴘᴀɴᴇɴ & ʜᴀѕɪʟ ᴋᴇʙᴜɴ ♡'
+  - ''
+  - '&d▸ &fᴋʟɪᴋ ᴜɴᴛᴜᴋ ʙᴜᴋᴀ &d◂'

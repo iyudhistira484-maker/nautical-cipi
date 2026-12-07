@@ -1,0 +1,21 @@
+enable: true
+slot: 13
+title: '&d✿ &5&lᴄɪᴘɪѕʜᴏᴘ &8» &6&lᴍᴀᴋᴀɴᴀɴ'
+hidden: false
+sub-section: false
+display-item: false
+fill-item:
+  material: ORANGE_STAINED_GLASS_PANE
+  name: ' '
+nav-bar:
+  mode: INHERIT
+item:
+  material: COOKED_BEEF
+  displayname: '&6&l✿ &6&lᴍᴀᴋᴀɴᴀɴ'
+  name: '&6&l✿ &6&lᴍᴀᴋᴀɴᴀɴ'
+  enchantment-glint: true
+  lore:
+  - '&8&m                    '
+  - '&7ᴄᴀᴍɪʟᴀɴ & ᴍᴀᴋᴀɴᴀɴ ᴇɴᴀᴋ ♡'
+  - ''
+  - '&d▸ &fᴋʟɪᴋ ᴜɴᴛᴜᴋ ʙᴜᴋᴀ &d◂'

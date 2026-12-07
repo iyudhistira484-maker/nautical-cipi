@@ -1,0 +1,33 @@
+# DeluxeMenus 1.14.1-Release main configuration file
+#
+# A full wiki on how to use this plugin can be found at:
+# https://wiki.helpch.at/helpchat-plugins/deluxemenus
+
+check_updates: true
+debug: LOW
+use_admin_commands_in_menus_list: false
+menus_list_page_size: 10
+metas_list_page_size: 15
+gui_menus:
+  guide:
+    file: guide.yml
+  rtp:
+    file: rtp.yml
+  rules:
+    file: rules.yml
+  settings:
+    file: settings.yml
+  socials:
+    file: socials.yml
+  stats:
+    file: stats.yml
+  vote:
+    file: vote.yml
+  warps:
+    file: warps.yml
+  shopkey:
+    file: shopkey.yml
+  shopneth:
+    file: netherite_shop.yml
+  shopspawner:
+    file: smart_spawner_shop.yml

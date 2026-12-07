@@ -1,0 +1,115 @@
+pages:
+  page1:
+    gui-rows: 3
+    items:
+      '1':
+        material: APPLE
+        buy: 250
+        sell: 80
+        slot: 11
+      '2':
+        material: BREAD
+        buy: 180
+        sell: 60
+        slot: 12
+      '3':
+        material: CAKE
+        buy: 750
+        sell: 250
+        slot: 13
+      '4':
+        material: COOKED_SALMON
+        buy: 220
+        sell: 70
+        slot: 14
+      '5':
+        material: COOKIE
+        buy: 150
+        sell: 50
+        slot: 15
+      '6':
+        material: GLISTERING_MELON_SLICE
+        buy: 300
+        sell: 90
+        slot: 16
+      '7':
+        material: GLOW_BERRIES
+        buy: 200
+        sell: 60
+        slot: 17
+  page2:
+    gui-rows: 3
+    items:
+      '1':
+        material: GOLDEN_CARROT
+        buy: 160
+        sell: 80
+        slot: 11
+      '2':
+        material: HONEY_BOTTLE
+        buy: 600
+        sell: 180
+        slot: 12
+      '3':
+        material: BAKED_POTATO
+        buy: 150
+        sell: 50
+        slot: 13
+      '4':
+        material: COOKED_BEEF
+        buy: 300
+        sell: 90
+        slot: 14
+      '5':
+        material: COOKED_CHICKEN
+        buy: 250
+        sell: 75
+        slot: 15
+      '6':
+        material: COOKED_MUTTON
+        buy: 280
+        sell: 85
+        slot: 16
+      '7':
+        material: COOKED_PORKCHOP
+        buy: 300
+        sell: 90
+        slot: 17
+  page3:
+    gui-rows: 3
+    items:
+      '1':
+        material: COOKED_RABBIT
+        buy: 350
+        sell: 110
+        slot: 11
+      '2':
+        material: BEEF
+        buy: 220
+        sell: 65
+        slot: 12
+      '3':
+        material: CHICKEN
+        buy: 180
+        sell: 55
+        slot: 13
+      '4':
+        material: MUTTON
+        buy: 220
+        sell: 65
+        slot: 14
+      '5':
+        material: PORKCHOP
+        buy: 220
+        sell: 65
+        slot: 15
+      '6':
+        material: RABBIT
+        buy: 250
+        sell: 75
+        slot: 16
+      '7':
+        material: BEETROOT_SOUP
+        buy: 400
+        sell: 120
+        slot: 17

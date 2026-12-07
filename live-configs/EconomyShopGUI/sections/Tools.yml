@@ -1,0 +1,22 @@
+enable: true
+slot: 12
+title: '&d✿ &5&lᴄɪᴘɪѕʜᴏᴘ &8» &9&lᴀʟᴀᴛ & ᴀʀᴍᴏʀ'
+hidden: false
+sub-section: false
+display-item: false
+fill-item:
+  material: LIGHT_BLUE_STAINED_GLASS_PANE
+  name: ' '
+nav-bar:
+  mode: INHERIT
+item:
+  material: diamond_pickaxe
+  displayname: '&b&l✿ &b&lᴀʟᴀᴛ & ᴀʀᴍᴏʀ'
+  name: '&b&l✿ &b&lᴀʟᴀᴛ & ᴀʀᴍᴏʀ'
+  enchantment-glint: true
+  lore:
+  - '&8&m                    '
+  - '&7ᴀʟᴀᴛ & ᴀʀᴍᴏʀ ʙɪᴀʀ ᴀᴍᴀɴ ♡'
+  - ''
+  - '&d▸ &fᴋʟɪᴋ ᴜɴᴛᴜᴋ ʙᴜᴋᴀ &d◂'
+  hide-attributes: true

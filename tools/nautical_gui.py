@@ -15,7 +15,7 @@ Visual language (hand-placed flat pixel art, ZERO gradient/AI-slop clutter):
 
 Coordinate contract (verified against CE 26.11 `item_browser` & `ChestScreen`):
   - Container pixel (cx, cy) == title-glyph PNG pixel (cx + 3, cy + 5)
-    using `<shift:-11>` (raw \\uf808\\uf802) and `ascent: 18`.
+    using `<shift:-11>` (raw \\uf80a) and `ascent: 18`.
   - Chest slot (col, row) 18x18 cell starts at PNG (11 + 18*col, 23 + 18*row);
     16x16 item rect at PNG (12 + 18*col, 24 + 18*row), always alpha=255.
   - Wooden shelf between chest & player inventory starts at PNG y = 18*rows + 22
@@ -33,7 +33,9 @@ from PIL import Image, ImageDraw
 from .font_5x5 import FONT_5X5
 from .gui_palette import *  # noqa: F401,F403 — flat studio palette & primitives
 from .gui_palette import RGBA, TRANSPARENT, chamfer_rect, outline_points, rgba
-from .gui_scenes import draw_kraken_decor, draw_scene_card, draw_text_5x5, text_5x5_width
+from .gui_scenes import draw_kraken_decor, draw_reef_overhang, draw_scene_card, draw_text_5x5, text_5x5_width
+
+PANEL_W = 182  # chest panel width in PNG coords; slot wells end at x=173
 
 # ---------------------------------------------------------------------------
 # Text — FULL SMALL FONT (5x5 everywhere, matching v3.8 scoreboard & card labels)
@@ -175,10 +177,11 @@ class GuiSpec:
     slot_accents: dict[tuple[int, int], str] = field(default_factory=dict)
     flat_slots: frozenset[tuple[int, int]] = frozenset()
     scenes: tuple[SceneCard, ...] = ()
+    overhang_reef: bool = False
 
     @property
     def width(self) -> int:
-        return 182
+        return PANEL_W + 32 if self.overhang_reef else PANEL_W
 
     @property
     def height(self) -> int:
@@ -278,7 +281,7 @@ def draw_wood_sign(img: Image.Image, cx: int, y0: int, title: str, metal: bool =
 
 def draw_scroll_header(img: Image.Image, title: str, frame: int = 0) -> None:
     d = ImageDraw.Draw(img)
-    W = img.width
+    W = PANEL_W
     # Roller cylinder
     rx0, rx1 = 9, W - 10
     d.rectangle((rx0, 6, rx1, 12), fill=ROLL_OUTLINE)
@@ -350,7 +353,7 @@ def draw_aqua_cell(d: ImageDraw.ImageDraw, cx: int, cy: int, hotbar: bool = Fals
 
 def _render_scroll(spec: GuiSpec, img: Image.Image, frame: int) -> None:
     d = ImageDraw.Draw(img)
-    W = spec.width
+    W = PANEL_W
     bot = shelf_png_y(spec.rows)  # 18*rows + 22
 
     # Parchment body (opaque so vanilla gray generic_54 & title never bleed)
@@ -410,7 +413,7 @@ def _render_scroll(spec: GuiSpec, img: Image.Image, frame: int) -> None:
 
 def _render_kraken(spec: GuiSpec, img: Image.Image, frame: int) -> None:
     d = ImageDraw.Draw(img)
-    W = spec.width
+    W = PANEL_W
     bot = shelf_png_y(spec.rows)
     # Dark plum interior panel (covers full width from y=4 so zero vanilla cream peeks)
     d.rectangle((3, 4, W - 4, bot), fill=KRAKEN_OUTLINE)
@@ -434,11 +437,11 @@ def _render_kraken(spec: GuiSpec, img: Image.Image, frame: int) -> None:
         d.line((cx, cy + 17, cx + 17, cy + 17), fill=deep)
         d.line((cx + 17, cy, cx + 17, cy + 17), fill=deep)
 
-    # Purple 'OPEN' button plaque at bottom-center slot (used with transparent clickable filler)
+    # Purple 'OPEN' button plaque at BOTTOM-LEFT resting on floor tentacle (Jinno reference)
     if spec.bottom_bar:
-        cx, cy = slot_cell_origin(4, spec.rows - 1)
-        bx0, bx1 = cx - 10, cx + 27
-        by0, by1 = cy + 3, cy + 13
+        cx, cy = slot_cell_origin(0, spec.rows - 1)
+        bx0, bx1 = cx + 3, cx + 35
+        by0, by1 = cy + 2, cy + 12
         d.rectangle((bx0, by0, bx1, by1), fill=KRAKEN_OUTLINE)
         d.rectangle((bx0 + 1, by0 + 1, bx1 - 1, by1 - 1), fill=LILAC_DEEP)
         d.line((bx0 + 1, by0 + 1, bx1 - 1, by0 + 1), fill=LILAC)
@@ -462,12 +465,81 @@ def _render_kraken(spec: GuiSpec, img: Image.Image, frame: int) -> None:
     draw_wood_sign(img, W // 2, 2, spec.title, metal=True)
 
 
+def _draw_vertical_roller(img: Image.Image, x0: int, x1: int, y0: int, y1: int) -> None:
+    d = ImageDraw.Draw(img)
+    d.rectangle((x0, y0, x1, y1), fill=ROLL_OUTLINE)
+    d.rectangle((x0 + 1, y0, x1 - 1, y1), fill=ROLL_MID)
+    d.line((x0 + 1, y0, x0 + 1, y1), fill=ROLL_HI)
+    d.line((x0 + 2, y0, x0 + 2, y1), fill=ROLL_HI)
+    d.line((x1 - 1, y0, x1 - 1, y1), fill=ROLL_LO)
+    for sy in range(y0 + 17, y1 - 2, 18):
+        d.line((x0 + 1, sy, x1 - 1, sy), fill=PARCH_SHADE)
+        d.line((x0 + 1, sy + 1, x1 - 1, sy + 1), fill=ROLL_HI)
+
+
+def _render_missions(spec: GuiSpec, img: Image.Image, frame: int) -> None:
+    """Island Missions vertical scroll (Jinno right panel): standing left/right rollers,
+    gold finials atop BOTH posts, small wooden sign hung on the upper-right roller."""
+    d = ImageDraw.Draw(img)
+    W = PANEL_W
+    bot = shelf_png_y(spec.rows)
+
+    d.rectangle((8, 9, W - 9, bot), fill=PARCH_MID)
+    d.line((9, 9, W - 10, 9), fill=PARCH_SHADE)
+    d.line((9, bot - 1, W - 10, bot - 1), fill=PARCH_SHADE)
+
+    if spec.bottom_bar:
+        bar_y = 23 + 18 * (spec.rows - 1) - 1
+        d.rectangle((10, bar_y, W - 11, bot - 2), fill=WOOD_OUTLINE)
+        d.rectangle((11, bar_y + 1, W - 12, bot - 3), fill=WOOD_MID)
+        d.line((11, bar_y + 1, W - 12, bar_y + 1), fill=WOOD_HI)
+        d.line((11, bot - 3, W - 12, bot - 3), fill=WOOD_DARK)
+
+    for r in range(spec.rows):
+        for c in range(9):
+            if spec.bottom_bar and r == spec.rows - 1:
+                acc = spec.bar_wells.get((c, r))
+            else:
+                acc = spec.slot_accents.get((c, r))
+            cx, cy = slot_cell_origin(c, r)
+            if acc:
+                draw_framed_well(d, cx, cy, acc)
+            elif spec.bottom_bar and r == spec.rows - 1:
+                d.rectangle((cx + 1, cy + 1, cx + 16, cy + 16), fill=WOOD_DEEP)
+                d.line((cx + 1, cy + 16, cx + 16, cy + 16), fill=WOOD_DARK)
+            else:
+                draw_parchment_cell(d, cx, cy)
+
+    for sc in spec.scenes:
+        draw_scene_card(img, sc.box, sc.scene, sc.label, sc.label_pos, sc.rim, frame, sc.raised)
+
+    _draw_vertical_roller(img, 3, 9, 7, bot)
+    _draw_vertical_roller(img, W - 10, W - 4, 7, bot)
+    d.line((3, bot, W - 4, bot), fill=WOOD_OUTLINE)
+    d.line((9, bot - 1, W - 10, bot - 1), fill=WOOD_HI)
+
+    draw_gold_ball(img, 2, 1, frame)
+    draw_gold_ball(img, W - 11, 1, (frame + 2) % 4)
+
+    # Sign hangs just BELOW the right finial (finial y=1..9; sign y=10..23 ends at cell border,
+    # item interiors start at y=24 so zero item pixels are covered).
+    tw = text_pixel_width(spec.title)
+    pw = max(54, tw + 14)
+    cx = (W - 3) - pw // 2 - 1
+    draw_wood_sign(img, cx, 10, spec.title)
+
+
 def render_gui_frame(spec: GuiSpec, frame: int = 0) -> Image.Image:
     img = Image.new("RGBA", (spec.width, spec.height), TRANSPARENT)
     if spec.theme == "kraken":
         _render_kraken(spec, img, frame)
+    elif spec.theme == "missions":
+        _render_missions(spec, img, frame)
     else:
         _render_scroll(spec, img, frame)
+    if spec.overhang_reef:
+        # PNG x=176 -> container x=173: strictly outside all 9 slot wells (end at PNG 173).
+        img.alpha_composite(draw_reef_overhang(spec.rows, frame), (PANEL_W - 6, 0))
     # Clear everything below chest bottom edge: wooden shelf & cyan player
     # inventory come from generic_54.png so there is zero double-draw seam.
     d = ImageDraw.Draw(img)
@@ -478,7 +550,7 @@ def render_gui_frame(spec: GuiSpec, frame: int = 0) -> Image.Image:
 
 
 # ---------------------------------------------------------------------------
-# Layout catalog (14 layouts: DeluxeMenus + EconomyShopGUI + Crates)
+# Layout catalog (27 layouts: DeluxeMenus live/demos + EconomyShopGUI + Missions + Crates)
 # ---------------------------------------------------------------------------
 
 
@@ -505,6 +577,7 @@ def build_layouts() -> dict[str, GuiSpec]:
             SceneCard((63, 47, 118, 81), "store", "STORE", "top", "rose", raised=True),
         ),
         bar_wells={(0, 5): "gold", (2, 5): "gold", (4, 5): "lilac", (6, 5): "sky", (8, 5): "rose"},
+        overhang_reef=True,
     )
 
     # 2. Sub-menu (4 rows) — Island Missions parchment grid + bottom bar
@@ -532,6 +605,7 @@ def build_layouts() -> dict[str, GuiSpec]:
         ),
         slot_accents={(1, 2): "pink", (4, 2): "gold", (7, 2): "lilac"},
         bar_wells={(0, 3): "gold", (4, 3): "lilac", (8, 3): "rose"},
+        overhang_reef=True,
     )
 
     # 4. EconomyShopGUI sections (4 rows & 3 rows)
@@ -559,7 +633,9 @@ def build_layouts() -> dict[str, GuiSpec]:
         title="SERVER SHOP",
         theme="scroll",
         bottom_bar=True,
-        bar_wells={(0, 5): "sky", (2, 5): "gold", (4, 5): "gold", (6, 5): "rose", (8, 5): "sky"},
+        # Matches live EconomyShopGUI shops-nav-bar (1-indexed slots 1..9 -> cols 0..8):
+        # col0 saldo, col2 prev, col4 back, col6 next, col8 shop info
+        bar_wells={(0, 5): "gold", (2, 5): "sky", (4, 5): "gold", (6, 5): "sky", (8, 5): "pink"},
     )
 
     # 6. Buy/Sell confirmation (3 rows)
@@ -569,7 +645,11 @@ def build_layouts() -> dict[str, GuiSpec]:
         title="KONFIRMASI",
         theme="scroll",
         bottom_bar=False,
-        slot_accents={(4, 0): "gold", (1, 1): "rose", (7, 1): "mint", (1, 2): "rose", (7, 2): "mint"},
+        slot_accents={
+            (4, 0): "gold", (4, 1): "gold",
+            (1, 1): "rose", (7, 1): "mint",
+            (3, 2): "sky", (4, 2): "lilac", (5, 2): "mint",
+        },
     )
 
     # 7. Kraken Crate (3 rows / size 27) — dark panel + animated bubbles
@@ -582,7 +662,108 @@ def build_layouts() -> dict[str, GuiSpec]:
         slot_accents={(4, 1): "gold", (2, 1): "lilac", (6, 1): "lilac"},
     )
 
-    # 8. Generic parchment grids 1..6 rows (uniform Island Missions tiles, zero slot assumptions)
+    # 8. Island Missions vertical scroll (Jinno right panel: 4 & 6 rows)
+    layouts["missions"] = GuiSpec(
+        key="missions",
+        rows=4,
+        title="MISSIONS",
+        theme="missions",
+        bottom_bar=True,
+        bar_wells={(0, 3): "gold", (4, 3): "mint", (8, 3): "rose"},
+    )
+    layouts["missions_6"] = GuiSpec(
+        key="missions_6",
+        rows=6,
+        title="MISSIONS",
+        theme="missions",
+        bottom_bar=True,
+        bar_wells={(0, 5): "gold", (2, 5): "sky", (4, 5): "mint", (6, 5): "sky", (8, 5): "rose"},
+        overhang_reef=True,
+    )
+
+    # 9. Live CipiSMP DeluxeMenus panels — slot wells match the exact live YAML slots 1:1
+    layouts["menu_rtp"] = GuiSpec(
+        key="menu_rtp", rows=3, title="TELEPORT ACAK", bottom_bar=True,
+        slot_accents={(4, 0): "gold", (2, 1): "rose", (4, 1): "mint", (6, 1): "lilac"},
+        bar_wells={(4, 2): "sky"},
+    )
+    layouts["menu_warps"] = GuiSpec(
+        key="menu_warps", rows=3, title="WARPS SERVER", bottom_bar=True,
+        slot_accents={(4, 0): "gold", (1, 1): "gold", (3, 1): "rose", (5, 1): "sky", (7, 1): "lilac"},
+        bar_wells={(4, 2): "rose"},
+    )
+    layouts["menu_rules"] = GuiSpec(
+        key="menu_rules", rows=3, title="PERATURAN", bottom_bar=True,
+        slot_accents={(4, 0): "rose", (2, 1): "mint", (4, 1): "gold", (6, 1): "sky"},
+        bar_wells={(4, 2): "rose"},
+    )
+    layouts["menu_settings"] = GuiSpec(
+        key="menu_settings", rows=3, title="PENGATURAN", bottom_bar=True,
+        slot_accents={(4, 0): "sky", (2, 1): "gold", (3, 1): "mint", (4, 1): "sky", (5, 1): "lilac", (6, 1): "gold"},
+        bar_wells={(4, 2): "rose"},
+    )
+    layouts["menu_socials"] = GuiSpec(
+        key="menu_socials", rows=3, title="SOSIAL & STORE", bottom_bar=True,
+        slot_accents={(4, 0): "sky", (2, 1): "sky", (6, 1): "gold"},
+        bar_wells={(4, 2): "rose"},
+    )
+    layouts["menu_vote"] = GuiSpec(
+        key="menu_vote", rows=3, title="VOTE HARIAN", bottom_bar=True,
+        slot_accents={(4, 0): "gold", (4, 1): "gold"},
+        bar_wells={(4, 2): "rose"},
+    )
+    layouts["menu_guide"] = GuiSpec(
+        key="menu_guide", rows=4, title="PANDUAN SERVER", bottom_bar=True,
+        slot_accents={
+            (4, 0): "gold",
+            (3, 1): "sky", (4, 1): "mint", (5, 1): "sky",
+            (3, 2): "rose", (4, 2): "gold", (5, 2): "mint",
+        },
+        bar_wells={(4, 3): "rose"},
+    )
+    layouts["menu_stats"] = GuiSpec(
+        key="menu_stats", rows=4, title="STATISTIK", bottom_bar=True,
+        slot_accents={
+            (4, 0): "sky",
+            (3, 1): "gold", (4, 1): "rose", (5, 1): "mint",
+            (2, 2): "gold", (3, 2): "lilac", (4, 2): "rose", (5, 2): "slate", (6, 2): "sky",
+        },
+        bar_wells={(4, 3): "rose"},
+    )
+    layouts["menu_shopkey"] = GuiSpec(
+        key="menu_shopkey", rows=5, title="KEY SHOP", bottom_bar=True,
+        slot_accents={
+            (4, 0): "lilac",
+            **{c_1: "sky" for c_1 in ((c, 1) for c in range(2, 7))},
+            (2, 2): "mint", (3, 2): "rose", (4, 2): "gold", (5, 2): "sky", (6, 2): "lilac",
+            **{c_3: "gold" for c_3 in ((c, 3) for c in range(2, 7))},
+        },
+        bar_wells={(4, 4): "rose"},
+    )
+    layouts["menu_shopneth"] = GuiSpec(
+        key="menu_shopneth", rows=6, title="NETHERITE SHOP", bottom_bar=True,
+        slot_accents={
+            (4, 0): "gold",
+            (2, 1): "lilac", (3, 1): "lilac", (4, 1): "pink", (5, 1): "lilac", (6, 1): "lilac",
+            (4, 2): "slate",
+            (1, 3): "lilac", (2, 3): "lilac", (3, 3): "lilac", (4, 3): "pink", (5, 3): "lilac", (6, 3): "lilac",
+        },
+        bar_wells={(4, 5): "rose"},
+    )
+    layouts["menu_shopspawner"] = GuiSpec(
+        key="menu_shopspawner", rows=6, title="SPAWNER SHOP", bottom_bar=True,
+        slot_accents={
+            (4, 0): "gold",
+            (0, 1): "slate", (0, 2): "slate", (0, 3): "slate",
+            **{k: "mint" for k in ((c, 1) for c in range(1, 8))},
+            **{k: "sky" for k in ((c, 2) for c in range(1, 8))},
+            **{k: "lilac" for k in ((c, 3) for c in range(1, 8))},
+            (4, 4): "pink",
+        },
+        bar_wells={(4, 5): "rose"},
+    )
+
+    # 10. Generic parchment grids 1..6 rows (uniform Island Missions tiles, zero slot assumptions)
     for rows in (1, 2, 3, 4, 5, 6):
         layouts[f"generic_{rows}"] = GuiSpec(
             key=f"generic_{rows}",
@@ -762,6 +943,16 @@ ITEM_SPECS: dict[str, ItemSpec] = {
     "confirm_no": ItemSpec("confirm_no", "red_dye", "&#E11D48&lʙᴀᴛᴀʟ", ("&#64748BKlik untuk batal",)),
     "filler": ItemSpec("filler", "gray_stained_glass_pane", " ", (), animated=False, hidden_tooltip=True),
     "wave_filler": ItemSpec("wave_filler", "blue_stained_glass_pane", " ", (), animated=True, hidden_tooltip=True),
+    "book": ItemSpec("book", "written_book", "&#D97706&lʙᴜᴋᴜ ᴘᴀɴᴅᴜᴀɴ", ("&#64748BPeraturan, panduan & info hadiah",)),
+    "settings": ItemSpec("settings", "comparator", "&#0284C7&lᴘᴇɴɢᴀᴛᴜʀᴀɴ", ("&#64748BUbah preferensi akun kamu",)),
+    "sword": ItemSpec("sword", "netherite_sword", "&#E11D48&lᴘᴠᴘ & ᴛᴇᴍᴘᴜʀ", ("&#64748BArena duel & statistik kill",)),
+    "bed": ItemSpec("bed", "light_blue_bed", "&#0284C7&lᴀꜰᴋ ᴢᴏɴᴇ", ("&#64748BIstirahat aman sambil AFK",)),
+    "trophy": ItemSpec("trophy", "bell", "&#D97706&lʟᴇᴀᴅᴇʀʙᴏᴀʀᴅ", ("&#64748BPeringkat & rank teratas",)),
+    "heart": ItemSpec("heart", "red_dye", "&#E11D48&lʜᴀᴛɪ", ("&#64748BStatistik nyawa & hati",)),
+    "clock": ItemSpec("clock", "clock", "&#0284C7&lᴡᴀᴋᴛᴜ ᴍᴀɪɴ", ("&#64748BTotal waktu bermain kamu",)),
+    "skull": ItemSpec("skull", "skeleton_skull", "&#475569&lᴋᴇᴍᴀᴛɪᴀɴ", ("&#64748BJumlah kematian kamu",)),
+    "end_eye": ItemSpec("end_eye", "ender_eye", "&#7C3AED&lᴛʜᴇ ᴇɴᴅ", ("&#64748BDimensi The End & crystal",)),
+    "chat": ItemSpec("chat", "writable_book", "&#0284C7&lᴄʜᴀᴛ & ᴘᴇꜱᴀɴ", ("&#64748BAturan chat & pesan pribadi",)),
 }
 
 
@@ -1090,6 +1281,150 @@ def _icon_wave_filler(f: int) -> Image.Image:
     return im
 
 
+def _icon_book(f: int) -> Image.Image:
+    im, d = _blank16()
+    d.rectangle((2, 2, 13, 14), fill=WOOD_DARK)
+    d.rectangle((3, 2, 13, 13), fill=ROSE_DEEP)
+    d.rectangle((3, 3, 12, 12), fill=rgba("#FEF9E6"))
+    d.line((7, 3, 7, 12), fill=WOOD_HI)
+    for ly in (5, 7, 9):
+        d.line((4, ly, 6, ly), fill=SLATE)
+        d.line((8, ly, 11, ly), fill=SLATE)
+    d.rectangle((3, 2, 12, 2), fill=ROSE_MID)
+    d.line((9, 12, 9, 14), fill=GOLD_MID)
+    if f % 4 in (1, 2):
+        _glint(d, 12, 4, GOLD_HI)
+    return _finish_icon(im)
+
+
+def _icon_settings(f: int) -> Image.Image:
+    im, d = _blank16()
+    # 8-tooth brass & steel gear; highlight tooth rotates each frame
+    d.rectangle((4, 4, 11, 11), fill=SLATE)
+    d.rectangle((3, 5, 12, 10), fill=SLATE)
+    d.rectangle((5, 3, 10, 12), fill=SLATE)
+    teeth = [(6, 1), (10, 2), (13, 6), (12, 10), (9, 13), (5, 13), (2, 9), (2, 5)]
+    for i, (tx, ty) in enumerate(teeth):
+        col = GOLD_HI if (i + f) % 8 in (0, 1) else GOLD_MID
+        d.rectangle((tx, ty, tx + 1, ty + 1), fill=col)
+    d.ellipse((5, 5, 10, 10), fill=GOLD_LO)
+    d.ellipse((6, 6, 9, 9), fill=SKY_MID)
+    d.point((7, 7), fill=ICE)
+    return _finish_icon(im)
+
+
+def _icon_sword(f: int) -> Image.Image:
+    im, d = _blank16()
+    for i in range(3, 12):
+        d.point((i + 1, 12 - i + 1), fill=SLATE_HI)
+        d.point((i + 1, 12 - i + 2), fill=SLATE)
+        d.point((i + 2, 12 - i + 1), fill=SLATE_DEEP)
+    d.line((3, 10, 6, 13), fill=GOLD_MID)
+    d.line((4, 12, 6, 10), fill=GOLD_HI)
+    d.point((2, 13), fill=WOOD_DARK)
+    d.point((3, 14), fill=WOOD_MID)
+    gx, gy = ((11, 4), (10, 5), (8, 7), (6, 9))[f // 2 % 4]
+    _glint(d, gx, gy, ROSE if f % 2 == 0 else WHITE)
+    return _finish_icon(im)
+
+
+def _icon_bed(f: int) -> Image.Image:
+    im, d = _blank16()
+    d.rectangle((2, 10, 3, 14), fill=WOOD_DARK)
+    d.rectangle((12, 9, 13, 14), fill=WOOD_DARK)
+    d.rectangle((2, 8, 13, 12), fill=SKY_DEEP)
+    d.rectangle((2, 7, 5, 9), fill=WHITE)
+    d.rectangle((6, 8, 13, 11), fill=SKY_MID)
+    d.line((6, 8, 13, 8), fill=ICE)
+    zz = f % 4
+    draw_text_5x5(im, 11, 3 - (1 if zz >= 2 else 0), "Z", fill=ICE, shadow=None, center=True)
+    return _finish_icon(im)
+
+
+def _icon_trophy(f: int) -> Image.Image:
+    im, d = _blank16()
+    d.rectangle((4, 3, 11, 7), fill=GOLD_MID)
+    d.rectangle((5, 3, 10, 4), fill=GOLD_HI)
+    d.rectangle((5, 8, 10, 9), fill=GOLD_LO)
+    d.line((2, 4, 3, 7), fill=GOLD_LO)
+    d.line((12, 4, 13, 7), fill=GOLD_LO)
+    d.rectangle((7, 9, 8, 12), fill=GOLD_MID)
+    d.rectangle((5, 12, 10, 14), fill=WOOD_DARK)
+    d.line((5, 12, 10, 12), fill=GOLD_LO)
+    if f % 4 in (1, 2):
+        _glint(d, 12, 2, WHITE)
+    return _finish_icon(im, WOOD_OUTLINE)
+
+
+def _icon_heart(f: int) -> Image.Image:
+    im, d = _blank16()
+    rows = (".XX..XX.", "XXXXXXX.", "XXXXXXXX", "XXXXXXXX", ".XXXXXX.", "..XXXX..", "...XX...")
+    oy = 3 if f % 4 in (1, 2) else 4
+    for ry, row in enumerate(rows):
+        for rx, ch in enumerate(row):
+            if ch == "X":
+                col = PINK if ry <= 1 else (ROSE_MID if ry <= 4 else ROSE_DEEP)
+                if rx == 2 and ry == 1:
+                    col = WHITE
+                d.point((4 + rx, oy + ry), fill=col)
+    return _finish_icon(im)
+
+
+def _icon_clock(f: int) -> Image.Image:
+    im, d = _blank16()
+    d.rectangle((7, 1, 8, 2), fill=GOLD_LO)
+    d.ellipse((2, 3, 13, 14), fill=GOLD_MID)
+    d.ellipse((3, 4, 12, 13), fill=rgba("#FEF9E6"))
+    hands = [((7, 5), (7, 8)), ((8, 6), (10, 8)), ((9, 9), (7, 8)), ((5, 10), (7, 8))]
+    (hx, hy), (cx, cy) = hands[f // 2 % 4]
+    d.line((cx, cy, hx, hy), fill=SLATE_DEEP)
+    d.point((cx, cy), fill=ROSE_MID)
+    d.point((5, 5), fill=WHITE)
+    return _finish_icon(im, WOOD_OUTLINE)
+
+
+def _icon_skull(f: int) -> Image.Image:
+    im, d = _blank16()
+    d.rectangle((4, 3, 11, 10), fill=rgba("#E2E8F0"))
+    d.rectangle((3, 5, 12, 9), fill=rgba("#E2E8F0"))
+    d.line((4, 3, 11, 3), fill=WHITE)
+    d.rectangle((5, 6, 6, 8), fill=SLATE_DEEP)
+    d.rectangle((9, 6, 10, 8), fill=SLATE_DEEP)
+    d.point((7, 9), fill=SLATE)
+    d.point((8, 9), fill=SLATE)
+    d.rectangle((5, 11, 10, 13), fill=rgba("#CBD5E1"))
+    for tx in (6, 8, 10):
+        d.line((tx, 11, tx, 13), fill=WHITE)
+    if f % 4 == 2:
+        d.point((5, 7), fill=ROSE_MID)
+    return _finish_icon(im)
+
+
+def _icon_end_eye(f: int) -> Image.Image:
+    im, d = _blank16()
+    d.ellipse((2, 2, 13, 13), fill=rgba("#4C1D95"))
+    d.ellipse((3, 3, 12, 12), fill=LILAC_MID)
+    d.rectangle((5, 6, 10, 9), fill=MINT_DEEP)
+    d.rectangle((6, 6, 9, 9), fill=MINT)
+    shift_x = (0, 1, 0, -1)[f // 2 % 4]
+    d.point((7 + shift_x, 7), fill=SLATE_DEEP)
+    d.point((8 + shift_x, 7), fill=SLATE_DEEP)
+    if f % 2 == 0:
+        _glint(d, 12, 4, PINK)
+    return _finish_icon(im)
+
+
+def _icon_chat(f: int) -> Image.Image:
+    im, d = _blank16()
+    chamfer_rect(d, 2, 3, 13, 11, 1, SKY_MID)
+    d.line((3, 3, 12, 3), fill=ICE)
+    d.polygon([(4, 11), (7, 11), (4, 14)], fill=SKY_DEEP)
+    dots = f // 2 % 4
+    for i, dx in enumerate((5, 8, 11)):
+        d.point((dx, 7), fill=WHITE if i < dots or dots == 0 else SKY_DEEP)
+    return _finish_icon(im)
+
+
 def render_item_logical(key: str, frame: int) -> Image.Image:
     if key == "filler":
         return Image.new("RGBA", (16, 16), TRANSPARENT)
@@ -1109,6 +1444,16 @@ def render_item_logical(key: str, frame: int) -> Image.Image:
         "shard": _icon_shard,
         "profile": _icon_profile,
         "shop": _icon_shop,
+        "book": _icon_book,
+        "settings": _icon_settings,
+        "sword": _icon_sword,
+        "bed": _icon_bed,
+        "trophy": _icon_trophy,
+        "heart": _icon_heart,
+        "clock": _icon_clock,
+        "skull": _icon_skull,
+        "end_eye": _icon_end_eye,
+        "chat": _icon_chat,
     }
     if key in table:
         return table[key](frame)
